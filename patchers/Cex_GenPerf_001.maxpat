@@ -1841,16 +1841,17 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "gp.sampler~ snare.aiff",
+					"text": "gp.sampler~ 7 snare.aiff",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
-						"signal"
+						"signal",
+						""
 					],
 					"patching_rect": [
 						920,
 						400,
-						166,
+						180,
 						22
 					],
 					"id": "obj-77"
@@ -1892,6 +1893,118 @@
 			},
 			{
 				"box": {
+					"maxclass": "comment",
+					"text": "7 sampler A",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1000,
+						345,
+						90,
+						20
+					],
+					"id": "obj-80",
+					"presentation": 1,
+					"presentation_rect": [
+						10,
+						459,
+						85,
+						20
+					]
+				}
+			},
+			{
+				"box": {
+					"maxclass": "waveform~",
+					"numinlets": 5,
+					"numoutlets": 6,
+					"outlettype": [
+						"float",
+						"float",
+						"float",
+						"float",
+						"list",
+						""
+					],
+					"patching_rect": [
+						920,
+						530,
+						140,
+						44
+					],
+					"id": "obj-81",
+					"presentation": 1,
+					"presentation_rect": [
+						95,
+						448,
+						230,
+						44
+					]
+				}
+			},
+			{
+				"box": {
+					"maxclass": "message",
+					"text": "set gp.smp.7",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						920,
+						505,
+						98,
+						22
+					],
+					"id": "obj-82"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "dropfile",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						920,
+						530,
+						140,
+						44
+					],
+					"id": "obj-83",
+					"presentation": 1,
+					"presentation_rect": [
+						95,
+						448,
+						230,
+						44
+					]
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend replace",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						920,
+						585,
+						117,
+						22
+					],
+					"id": "obj-84"
+				}
+			},
+			{
+				"box": {
 					"maxclass": "message",
 					"text": "replace",
 					"numinlets": 2,
@@ -1905,10 +2018,10 @@
 						63,
 						22
 					],
-					"id": "obj-80",
+					"id": "obj-85",
 					"presentation": 1,
 					"presentation_rect": [
-						110,
+						332,
 						448,
 						60,
 						22
@@ -1917,42 +2030,64 @@
 			},
 			{
 				"box": {
-					"maxclass": "comment",
-					"text": "7 sampler A",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						1000,
-						345,
-						90,
-						20
+					"maxclass": "message",
+					"text": "set $1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
 					],
-					"id": "obj-81",
+					"patching_rect": [
+						920,
+						615,
+						56,
+						22
+					],
+					"id": "obj-86"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "message",
+					"text": "snare.aiff",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						920,
+						645,
+						84,
+						22
+					],
+					"id": "obj-87",
 					"presentation": 1,
 					"presentation_rect": [
-						175,
-						449,
-						80,
-						20
+						332,
+						471,
+						110,
+						22
 					]
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "gp.sampler~ cym.aiff",
+					"text": "gp.sampler~ 8 cym.aiff",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
-						"signal"
+						"signal",
+						""
 					],
 					"patching_rect": [
 						1070,
 						400,
-						152,
+						166,
 						22
 					],
-					"id": "obj-82"
+					"id": "obj-88"
 				}
 			},
 			{
@@ -1970,7 +2105,7 @@
 						61,
 						22
 					],
-					"id": "obj-83"
+					"id": "obj-89"
 				}
 			},
 			{
@@ -1986,7 +2121,119 @@
 						68,
 						22
 					],
-					"id": "obj-84"
+					"id": "obj-90"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "comment",
+					"text": "8 sampler B",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1150,
+						345,
+						90,
+						20
+					],
+					"id": "obj-91",
+					"presentation": 1,
+					"presentation_rect": [
+						455,
+						459,
+						85,
+						20
+					]
+				}
+			},
+			{
+				"box": {
+					"maxclass": "waveform~",
+					"numinlets": 5,
+					"numoutlets": 6,
+					"outlettype": [
+						"float",
+						"float",
+						"float",
+						"float",
+						"list",
+						""
+					],
+					"patching_rect": [
+						1070,
+						530,
+						140,
+						44
+					],
+					"id": "obj-92",
+					"presentation": 1,
+					"presentation_rect": [
+						540,
+						448,
+						230,
+						44
+					]
+				}
+			},
+			{
+				"box": {
+					"maxclass": "message",
+					"text": "set gp.smp.8",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1070,
+						505,
+						98,
+						22
+					],
+					"id": "obj-93"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "dropfile",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						1070,
+						530,
+						140,
+						44
+					],
+					"id": "obj-94",
+					"presentation": 1,
+					"presentation_rect": [
+						540,
+						448,
+						230,
+						44
+					]
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend replace",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1070,
+						585,
+						117,
+						22
+					],
+					"id": "obj-95"
 				}
 			},
 			{
@@ -2004,10 +2251,10 @@
 						63,
 						22
 					],
-					"id": "obj-85",
+					"id": "obj-96",
 					"presentation": 1,
 					"presentation_rect": [
-						260,
+						777,
 						448,
 						60,
 						22
@@ -2016,44 +2263,71 @@
 			},
 			{
 				"box": {
-					"maxclass": "comment",
-					"text": "8 sampler B",
-					"numinlets": 1,
-					"numoutlets": 0,
-					"patching_rect": [
-						1150,
-						345,
-						90,
-						20
+					"maxclass": "message",
+					"text": "set $1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
 					],
-					"id": "obj-86",
+					"patching_rect": [
+						1070,
+						615,
+						56,
+						22
+					],
+					"id": "obj-97"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "message",
+					"text": "cym.aiff",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1070,
+						645,
+						70,
+						22
+					],
+					"id": "obj-98",
 					"presentation": 1,
 					"presentation_rect": [
-						325,
-						449,
-						80,
-						20
+						777,
+						471,
+						110,
+						22
 					]
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Campioni:",
+					"text": "Campioni: trascina un file audio sulla forma d'onda oppure usa replace",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
 						1100,
 						370,
-						80,
+						420,
 						20
 					],
-					"id": "obj-87",
+					"textcolor": [
+						0.6,
+						0.6,
+						0.6,
+						1
+					],
+					"id": "obj-99",
 					"presentation": 1,
 					"presentation_rect": [
 						10,
-						449,
-						90,
+						498,
+						460,
 						20
 					]
 				}
@@ -2076,11 +2350,11 @@
 						0.6,
 						1
 					],
-					"id": "obj-88",
+					"id": "obj-100",
 					"presentation": 1,
 					"presentation_rect": [
 						10,
-						478,
+						518,
 						600,
 						20
 					]
@@ -3195,7 +3469,43 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-18",
+						0
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						0
+					],
+					"destination": [
+						"obj-81",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-83",
+						0
+					],
+					"destination": [
+						"obj-84",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-84",
 						0
 					],
 					"destination": [
@@ -3207,11 +3517,47 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-85",
+						0
+					],
+					"destination": [
+						"obj-77",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						1
+					],
+					"destination": [
+						"obj-86",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-86",
+						0
+					],
+					"destination": [
+						"obj-87",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-54",
 						7
 					],
 					"destination": [
-						"obj-82",
+						"obj-88",
 						0
 					]
 				}
@@ -3219,11 +3565,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-82",
+						"obj-88",
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-89",
 						0
 					]
 				}
@@ -3231,7 +3577,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-89",
 						0
 					],
 					"destination": [
@@ -3247,7 +3593,7 @@
 						7
 					],
 					"destination": [
-						"obj-84",
+						"obj-90",
 						0
 					]
 				}
@@ -3255,11 +3601,83 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-85",
+						"obj-18",
 						0
 					],
 					"destination": [
-						"obj-82",
+						"obj-93",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-93",
+						0
+					],
+					"destination": [
+						"obj-92",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-94",
+						0
+					],
+					"destination": [
+						"obj-95",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-95",
+						0
+					],
+					"destination": [
+						"obj-88",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-96",
+						0
+					],
+					"destination": [
+						"obj-88",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-88",
+						1
+					],
+					"destination": [
+						"obj-97",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-97",
+						0
+					],
+					"destination": [
+						"obj-98",
 						0
 					]
 				}

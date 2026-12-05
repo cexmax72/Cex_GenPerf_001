@@ -92,7 +92,7 @@ I messaggi in uscita dal motore hanno la forma `N note 48`, `N gate 1 75` (veloc
 | 4 | `gp.kick~` | pitch base | inviluppo amp + pitch | decay |
 | 5 | `gp.snare~` | pitch del tono | inviluppo | decay del rumore |
 | 6 | `gp.hat~` | cutoff | inviluppo | decay (chiuso/aperto) |
-| 7–8 | `gp.sampler~ <file>` | rate (60 = originale) | ripartenza + inviluppo | offset di partenza 0–300 ms |
+| 7–8 | `gp.sampler~ <traccia> <file>` | rate (60 = originale) | ripartenza + inviluppo | offset di partenza da 0 a metà della durata del campione (max 300 ms) |
 
 - **gp.synth~**: saw + sub quadra.
 - **gp.kick~**: sinusoide con inviluppo di pitch e tanh~.
@@ -100,7 +100,13 @@ I messaggi in uscita dal motore hanno la forma `N note 48`, `N gate 1 75` (veloc
 - **gp.hat~**: rumore passa-alto.
 - **gp.sampler~**: groove~ + buffer~.
 
-I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il pulsante **replace** accanto alla traccia apre la scelta di un altro file, per esempio da `X:\Campioni`.
+I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il buffer di ciascun sampler si chiama `gp.smp.<traccia>` (`gp.smp.7`, `gp.smp.8`). Nel pannello, per ogni sampler, ci sono:
+
+- una `waveform~` collegata al buffer, con sopra un `dropfile`: trascinandoci un file audio lo si carica;
+- il pulsante **replace**, che apre la finestra di scelta del file;
+- il nome del file caricato.
+
+A caricamento completato, `info~` legge la durata del campione: il punto di partenza modulato non supera metà della durata (al più 300 ms).
 
 ### Uscite CV: `gp.cv~ N`
 
@@ -147,3 +153,4 @@ node other/genera_patch.js
 - 05/12/2026: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.
 - 05/12/2026: nuova interfaccia con panoramica grafica (v8ui) e pannello di dettaglio con live.dial / live.tab.
 - 05/12/2026: solo per traccia (pulsante S nella panoramica), combinabile su più tracce.
+- 05/12/2026: sampler con forma d'onda, nome del file e drag&drop; punto di partenza limitato alla durata del campione (prima un file corto poteva risultare muto).

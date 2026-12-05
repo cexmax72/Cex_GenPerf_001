@@ -46,6 +46,7 @@ Il pannello è diviso in tre zone.
 
   Un clic sulla riga seleziona la traccia.
 - **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
+- **Campioni**: forma d'onda del file caricato in ciascun sampler, con il suo nome. Per cambiarlo trascina un file audio sulla forma d'onda, oppure usa *replace*.
 - **Controlli**: `live.dial` raggruppati in Ritmo, Melodia e Modulazione, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
 
 ### Voci
@@ -56,7 +57,7 @@ Il pannello è diviso in tre zone.
 | 4 | `gp.kick~` | sinusoide con pitch envelope, tanh~ | decay |
 | 5 | `gp.snare~` | tono + rumore filtrato | decay del rumore |
 | 6 | `gp.hat~` | rumore passa-alto | decay (chiuso/aperto) |
-| 7–8 | `gp.sampler~ <file>` | groove~ su buffer~; il file si cambia con *replace* | punto di partenza |
+| 7–8 | `gp.sampler~ <traccia> <file>` | groove~ sul buffer~ `gp.smp.<traccia>` | punto di partenza (al più metà durata, max 300 ms) |
 
 ### Uscite CV: `gp.cv~`
 
@@ -99,3 +100,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 - **05/12/2026**: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.
 - **05/12/2026**: nuova interfaccia: panoramica grafica delle tracce e pannello di dettaglio con live.dial al posto della griglia di number box.
 - **05/12/2026**: aggiunto il solo per traccia (pulsante S), combinabile su più tracce.
+- **05/12/2026**: sampler: forma d'onda, nome del file e drag&drop nel pannello; punto di partenza limitato alla durata del campione (i file corti risultavano muti).

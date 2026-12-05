@@ -22,12 +22,12 @@ function io(text) {
 		't': [1, nargs], 'trigger': [1, nargs],
 		'pack': [Math.max(1, nargs), 1], 'unpack': [1, Math.max(1, nargs)],
 		'delay': [2, 1], 'f': [2, 1], '*': [2, 1], 'scale': [6, 1],
-		'buffer~': [1, 2], 'patcherargs': [1, 2],
+		'buffer~': [1, 2], 'info~': [1, 10], 'zl.slice': [2, 2], 'clip': [3, 1], 'patcherargs': [1, 2],
 		'sig~': [1, 1, [S]], 'line~': [2, 2, [S, 'bang']], 'saw~': [2, 1, [S]], 'rect~': [3, 1, [S]],
 		'cycle~': [2, 1, [S]], 'lores~': [3, 1, [S]], '*~': [2, 1, [S]], 'noise~': [1, 1, [S]],
 		'svf~': [3, 4, [S, S, S, S]], 'tanh~': [1, 1, [S]], 'groove~': [3, 2, [S, S]], 'send~': [1, 0],
 		'gp.synth~': [1, 1, [S]], 'gp.kick~': [1, 1, [S]], 'gp.snare~': [1, 1, [S]], 'gp.hat~': [1, 1, [S]],
-		'gp.sampler~': [1, 1, [S]], 'gp.cv~': [1, 0]
+		'gp.sampler~': [1, 2, [S, '']], 'gp.cv~': [1, 0]
 	};
 	if (c === 'expr') {
 		let n = 1;
@@ -279,34 +279,48 @@ function hat() {
 }
 
 function sampler() {
-	const P = new Patcher([200, 200, 760, 520]);
-	header(P, 'gp.sampler~ <file>', 'Drum sampler: groove~ su buffer~ locale. note = pitch (60 = originale), mod = punto di partenza (0..300 ms).');
-	P.comment('Ogni altro messaggio va al buffer~: "replace" apre la scelta del file, "replace nome.wav" lo carica.', 20, 50, 650);
+	const P = new Patcher([200, 200, 860, 560]);
+	header(P, 'gp.sampler~ <traccia> <file>', 'Drum sampler: groove~ sul buffer~ gp.smp.<traccia>. note = pitch (60 = originale), mod = punto di partenza.');
+	P.comment('Ogni altro messaggio va al buffer~: "replace" apre la scelta del file, "replace <percorso>" lo carica.', 20, 50, 650);
 	const inl = P.inlet(20, 80, 'note / gate / mod / replace');
 	const rt = P.obj('route note gate mod', 20, 120);
 	P.link(inl, 0, rt, 0);
-	const buf = P.obj('buffer~ #0buf', 480, 200);
-	// file iniziale: argomento dell'abstraction, oppure snare.aiff se la patch è aperta da sola
-	const pa = P.obj('patcherargs snare.aiff', 480, 140);
-	const rep = P.obj('prepend replace', 480, 170);
-	P.link(pa, 0, rep, 0); P.link(rep, 0, buf, 0);
+
+	// buffer con nome per traccia (gp.smp.7, gp.smp.8): visibile anche da waveform~ nella patch principale
+	const buf = P.obj('buffer~ gp.smp.#1', 480, 220);
 	P.link(rt, 3, buf, 0);
+	// file iniziale: secondo argomento, oppure snare.aiff se la patch è aperta da sola
+	const pa = P.obj('patcherargs 0 snare.aiff', 480, 120);
+	const sl = P.obj('zl.slice 1', 480, 150);
+	const rep = P.obj('prepend replace', 480, 185);
+	P.link(pa, 0, sl, 0); P.link(sl, 1, rep, 0); P.link(rep, 0, buf, 0);
+
+	// a lettura completata: durata e nome del file
+	const inf = P.obj('info~ gp.smp.#1', 480, 260);
+	P.link(buf, 1, inf, 0);
+	const half = P.obj('* 0.5', 480, 300);
+	const cl = P.obj('clip 0. 300.', 480, 330);
+	P.link(inf, 6, half, 0); P.link(half, 0, cl, 0);
+	const fname = P.outlet(640, 330, 'nome del file caricato');
+	P.link(inf, 7, fname, 0);
+	P.comment('partenza massima = metà durata, al più 300 ms', 560, 300, 260);
+
 	const ex = P.obj('expr exp(($f1-60.)*0.057762265)', 20, 160);
 	const rate = P.obj('sig~ 1.', 20, 190);
 	P.link(rt, 0, ex, 0); P.link(ex, 0, rate, 0);
 	const tr = P.obj('t l b', 250, 160);
-	const start = P.obj('f', 250, 200);
-	const ofs = P.obj('* 300.', 340, 160);
+	const start = P.obj('f', 250, 230);
+	const ofs = P.obj('* 0.', 340, 200);
 	P.link(rt, 1, tr, 0); P.link(tr, 1, start, 0);
-	P.link(rt, 2, ofs, 0); P.link(ofs, 0, start, 1);
-	const gr = P.obj('groove~ #0buf 1', 20, 240);
+	P.link(rt, 2, ofs, 0); P.link(cl, 0, ofs, 1); P.link(ofs, 0, start, 1);
+	const gr = P.obj('groove~ gp.smp.#1 1', 20, 270);
 	P.link(rate, 0, gr, 0); P.link(start, 0, gr, 0);
-	const env = P.msg('$1 1 $1 $2 0 250', 160, 240);
-	const el = P.obj('line~', 160, 270);
+	const env = P.msg('$1 1 $1 $2 0 250', 160, 270);
+	const el = P.obj('line~', 160, 300);
 	P.link(tr, 0, env, 0); P.link(env, 0, el, 0);
-	const vca = P.obj('*~', 20, 310);
-	const lvl = P.obj('*~ 0.8', 20, 340);
-	const out = P.outlet(20, 380, 'audio');
+	const vca = P.obj('*~', 20, 340);
+	const lvl = P.obj('*~ 0.8', 20, 370);
+	const out = P.outlet(20, 410, 'audio');
 	P.link(gr, 0, vca, 0); P.link(el, 0, vca, 1); P.link(vca, 0, lvl, 0); P.link(lvl, 0, out, 0);
 	return P;
 }
@@ -346,8 +360,8 @@ const TRACKS = [
 	['4 kick', 'gp.kick~'],
 	['5 snare', 'gp.snare~'],
 	['6 hihat', 'gp.hat~'],
-	['7 sampler A', 'gp.sampler~ snare.aiff'],
-	['8 sampler B', 'gp.sampler~ cym.aiff']
+	['7 sampler A', 'gp.sampler~ 7 snare.aiff'],
+	['8 sampler B', 'gp.sampler~ 8 cym.aiff']
 ];
 
 // pannello di dettaglio: [parametro, etichetta, min, max]
@@ -362,6 +376,8 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 const SCALE_NAMES = ['crom', 'magg', 'min', 'dor', 'frig', 'pent M', 'pent m', 'arm', 'esa'];
 const MOD_NAMES = ['S&H', 'random', 'LFO', 'rampa', 'inviluppo'];
 const GREY = [0.6, 0.6, 0.6, 1];
+
+const y0s = () => 448;
 
 function main() {
 	const P = new Patcher([40, 60, 1320, 820], { presentation: true });
@@ -456,15 +472,29 @@ function main() {
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 470);
 		P.link(rev, i, c, 0);
 		if (voice.startsWith('gp.sampler~')) {
-			const k = i - 6;
-			const rp = P.msg('replace', x + 80, 370, [110 + k * 150, 448, 60, 22]);
-			P.comment(label, x + 80, 345, 90, [175 + k * 150, 449, 80, 20]);
+			// forma d'onda del campione (trascinaci sopra una .wav/.aif), pulsante replace e nome del file
+			const k = i - 6, x0 = 10 + k * 445, y0 = 448;
+			P.comment(label, x + 80, 345, 90, [x0, y0 + 11, 85, 20]);
+			const wf = P.add({ maxclass: 'waveform~', numinlets: 5, numoutlets: 6,
+				outlettype: ['float', 'float', 'float', 'float', 'list', ''], patching_rect: [x, 530, 140, 44] },
+				[x0 + 85, y0, 230, 44]);
+			const wfset = P.msg('set gp.smp.' + (i + 1), x, 505);
+			P.link(lb, 0, wfset, 0); P.link(wfset, 0, wf, 0);
+			const drop = P.add({ maxclass: 'dropfile', numinlets: 1, numoutlets: 2, outlettype: ['', ''],
+				patching_rect: [x, 530, 140, 44] }, [x0 + 85, y0, 230, 44]);
+			const dpre = P.obj('prepend replace', x, 585);
+			P.link(drop, 0, dpre, 0); P.link(dpre, 0, v, 0);
+			const rp = P.msg('replace', x + 80, 370, [x0 + 322, y0, 60, 22]);
 			P.link(rp, 0, v, 0);
+			const fset = P.msg('set $1', x, 615);
+			const fname = P.msg(voice.split(' ')[2], x, 645, [x0 + 322, y0 + 23, 110, 22]);
+			P.link(v, 1, fset, 0); P.link(fset, 0, fname, 0);
 		}
 	});
-	P.comment('Campioni:', 1100, 370, 80, [10, 449, 90, 20]);
+	P.comment('Campioni: trascina un file audio sulla forma d\'onda oppure usa replace', 1100, 370, 420,
+		[10, y0s() + 50, 460, 20], { textcolor: GREY });
 	P.comment('CV: [receive~ gp.cv.<t>.pitch|gate|mod]  ->  [dac~ N] su interfaccia DC-coupled', 20, 700, 600,
-		[10, 478, 600, 20], { textcolor: GREY });
+		[10, y0s() + 70, 600, 20], { textcolor: GREY });
 	return P;
 }
 
