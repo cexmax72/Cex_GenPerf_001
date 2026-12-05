@@ -52,14 +52,78 @@ Il pannello è diviso in tre zone.
 
 ### Launchpad Mini MK3: `code/gp_launchpad.js`
 
-Il Launchpad usa la seconda interfaccia USB (`MIDIIN2/MIDIOUT2 (LPMiniMK3 MIDI)`) in modalità Programmer, attivata all'apertura della patch. Il pulsante **init** nel pannello lo riattiva se lo ricolleghi. I LED usano gli stessi colori RGB del pannello e vengono aggiornati solo quando cambiano.
+Il Launchpad Novation Mini MK3 è un controller del sequencer. La griglia mostra i pattern in tempo reale con i colori del pannello, e i pad selezionano e modificano le tracce.
 
-| Zona | Vista Pattern | Vista Edit |
+![Mappatura del Launchpad Mini MK3: vista Pattern e vista Edit](media/launchpad_mappatura.svg)
+
+#### Collegamento
+
+1. Collega il Launchpad via USB **prima** di aprire il progetto.
+2. Apri `Cex_GenPerf_001.maxproj`. La patch mette il Launchpad in modalità Programmer e accende la griglia.
+3. Se la griglia resta spenta, o se hai ricollegato il Launchpad a patch aperta, premi **init** in fondo al pannello.
+4. Chiudendo la patch, il Launchpad torna al funzionamento normale.
+
+La patch usa la **seconda** interfaccia USB del Launchpad: `MIDIIN2 (LPMiniMK3 MIDI)` e `MIDIOUT2 (LPMiniMK3 MIDI)`. Devono essere attive in *Options → MIDI Setup*. La prima interfaccia (`LPMiniMK3 MIDI`) serve ai DAW e resta libera, per esempio per Ableton Live.
+
+#### Riga in alto (tasti tondi)
+
+| Tasto | Funzione |
+|---|---|
+| 1 **Play** | avvia / ferma il sequencer; resta allineato con Play nel pannello (verde = in riproduzione) |
+| 2 **Reset** | riporta tutte le tracce al passo 1 |
+| 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) |
+| 4 **Edit** | passa alla vista Edit |
+| 5 **Solo** | nella vista Pattern, la colonna destra fa solo invece di mute (ambra = attivo) |
+| 6 **<** | Pattern: pagina precedente · Edit: traccia precedente |
+| 7 **>** | Pattern: pagina successiva · Edit: traccia successiva |
+| logo | si colora come la traccia selezionata |
+
+#### Vista Pattern
+
+Ogni riga della griglia è una traccia: la **1 in alto**, la **8 in basso**. I colori sono quelli del pannello: viola per i synth (1–3), corallo per le drum sintetizzate (4–6), verde acqua per i sampler (7–8).
+
+- Gli 8 pad di una riga mostrano 8 passi del pattern:
+  - colore pieno = colpo, più intenso quanto più alta è la probabilità;
+  - colore tenue = passo vuoto;
+  - spento = oltre la lunghezza della traccia;
+  - **bianco** = playhead, che si accende pieno quando il colpo suona.
+- **<** e **>** scorrono le pagine: passi 1–8, 9–16, 17–24, 25–32.
+- **Premere un pad** seleziona la sua traccia. La traccia compare nel pannello di dettaglio di Max ed è quella su cui lavora la vista Edit.
+- **Colonna destra** (tasti tondi):
+  - **mute** della traccia: rosso = muta;
+  - con **Solo** acceso diventa **solo**: ambra = in solo. Puoi mettere in solo più tracce insieme.
+- Le tracce che non suonano, perché in mute o escluse dal solo, appaiono attenuate.
+
+#### Vista Edit
+
+Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a barra: premi il pad del valore che vuoi. Il pad **bianco** indica il valore attuale, mentre i pad colorati a sinistra mostrano quanto è "piena" la barra.
+
+| Riga | Parametro | Valori degli 8 pad (da sinistra) |
 |---|---|---|
-| Griglia 8×8 | una riga per traccia (1 in alto): 8 passi della pagina corrente, colore pieno = colpo, bianco = playhead. Pad = seleziona la traccia | traccia selezionata: una riga per parametro con 8 valori a barra (passi, colpi, rotazione, probabilità, divisore, ottava, ampiezza, lock). Pad = imposta il valore |
-| Colonna destra | mute (rosso); con **Solo** acceso diventa solo (ambra) | sceglie la traccia da modificare |
-| Riga in alto | Play · Reset · Pattern · Edit · Solo · ◄ · ► (pagine di 8 passi) | come a sinistra, ma ◄ ► cambiano traccia |
-| Logo | colore della traccia selezionata | colore della traccia selezionata |
+| 1 | passi (lunghezza del pattern) | 4 · 6 · 8 · 10 · 12 · 16 · 24 · 32 |
+| 2 | colpi euclidei | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
+| 3 | rotazione | 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 |
+| 4 | probabilità % | 12 · 25 · 37 · 50 · 62 · 75 · 87 · 100 |
+| 5 | divisore del clock | 1 · 2 · 3 · 4 · 6 · 8 · 12 · 16 |
+| 6 | ottava | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
+| 7 | ampiezza melodica (gradi) | 0 · 2 · 4 · 7 · 10 · 12 · 16 · 24 |
+| 8 | lock % (100 = melodia in loop) | 0 · 15 · 30 · 45 · 60 · 75 · 90 · 100 |
+
+- **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**.
+- Valori diversi da quelli degli 8 pad, per esempio 9 colpi o 20 passi, si impostano con le manopole del pannello. Il Launchpad mostra la barra fino al valore più vicino per difetto.
+- Gate, sorgente e velocità della modulazione, mute e solo non sono in questa vista: si regolano dal pannello, oppure dalla vista Pattern per mute e solo.
+
+#### Note tecniche
+
+| Cosa | Messaggio (Programmer's Reference Manual Novation) |
+|---|---|
+| modalità Programmer | `F0 00 20 29 02 0D 0E 01 F7` (modalità Live: `... 0E 00 F7`) |
+| LED RGB | `F0 00 20 29 02 0D 03 (03 <indice> <r> <g> <b>)… F7`, valori 0–127 |
+| pad 8×8 | Note On 11–88 (riga 1 in basso, velocity 0 al rilascio) |
+| colonna destra | CC 19–89 |
+| riga in alto | CC 91–98 · logo = indice 99 |
+
+I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`.
 
 ### Voci
 
@@ -87,7 +151,9 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 | `code/gp_overview.js`, `code/gp_ring.js` | interfaccia grafica (v8ui) |
 | `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
 | `other/genera_patch.js` | generatore delle `.maxpat` |
-| `media/`, `data/`, `externals/` | campioni, preset, external (per ora vuoti) |
+| `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
+| `media/` | immagini della documentazione (schema del Launchpad) |
+| `data/`, `externals/` | preset, external (per ora vuoti) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
 ## Rigenerare le patch
@@ -116,3 +182,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 - **05/12/2026**: sampler: forma d'onda, nome del file e drag&drop nel pannello; punto di partenza limitato alla durata del campione (i file corti risultavano muti).
 - **05/12/2026**: fix sampler e CV: i nomi `gp.smp.#1` e `gp.cv.#1.*` non venivano sostituiti (Max sostituisce `#1` solo a inizio nome), quindi i due sampler condividevano un unico buffer e la forma d'onda restava vuota. Ora i nomi sono `<traccia>_gpsmp` e `<traccia>_gpcv_pitch|gate|mod`. Verificato in Max: caricamento con replace, forma d'onda e nome del file.
 - **05/12/2026**: integrazione Launchpad Mini MK3 (vista Pattern ed Edit, mute/solo, trasporto, LED RGB).
+- **05/12/2026**: README: schema della mappatura del Launchpad e istruzioni d'uso.

@@ -86,7 +86,7 @@ I messaggi in uscita dal motore hanno la forma `N note 48`, `N gate 1 75` (veloc
 
 ### Controller Launchpad Mini MK3: `code/gp_launchpad.js`
 
-Il Launchpad usa la seconda interfaccia USB (`MIDIIN2/MIDIOUT2 (LPMiniMK3 MIDI)`) in modalità Programmer, attivata all'apertura della patch. Il pulsante **init** nel pannello lo riattiva se lo ricolleghi. I LED usano gli stessi colori RGB del pannello e vengono aggiornati solo quando cambiano.
+Il Launchpad usa la seconda interfaccia USB (`MIDIIN2/MIDIOUT2 (LPMiniMK3 MIDI)`) in modalità Programmer, attivata all'apertura della patch. Il pulsante **init** nel pannello lo riattiva se lo ricolleghi. I LED usano gli stessi colori RGB del pannello e vengono aggiornati solo quando cambiano. Lo schema illustrato della mappatura, con le istruzioni d'uso, è nel README (`media/launchpad_mappatura.svg`, generato da `other/genera_schema_launchpad.js`).
 
 | Zona | Vista Pattern | Vista Edit |
 |---|---|---|
@@ -180,3 +180,4 @@ node other/genera_patch.js
 - 05/12/2026: sampler con forma d'onda, nome del file e drag&drop; punto di partenza limitato alla durata del campione (prima un file corto poteva risultare muto).
 - 05/12/2026: fix dei nomi per traccia: `#1` va a inizio nome (`7_gpsmp`, `1_gpcv_pitch`); prima i sampler condividevano un unico buffer e le uscite CV di tutte le tracce avevano gli stessi nomi.
 - 05/12/2026: controller Launchpad Mini MK3 (gp_launchpad.js) con viste Pattern ed Edit.
+- 05/12/2026: schema SVG della mappatura del Launchpad e istruzioni nel README.
