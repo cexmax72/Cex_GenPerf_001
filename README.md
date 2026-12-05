@@ -1,0 +1,80 @@
+# Cex_GenPerf_001
+
+Sistema generativo per la performance live in **Max 9** (Cycling '74).
+
+Il primo modulo è un **sequencer generativo a 8 tracce**. Ogni traccia produce tre segnali, come una coppia CV/gate più un terzo CV:
+
+- **pitch**
+- **gate**
+- **mod**
+
+Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e possono uscire come CV verso un sistema Eurorack.
+
+## Requisiti
+
+- Max 9.x: serve l'oggetto `[v8]` (JavaScript moderno), incluso in Max 9.
+- Opzionale: un'interfaccia audio DC-coupled (tipo Expert Sleepers ES-8) per mandare i CV all'Eurorack.
+- Opzionale: Node.js, solo per rigenerare le patch con `other/genera_patch.js`.
+
+## Avvio rapido
+
+1. Apri `Cex_GenPerf_001.maxproj` in Max 9.
+2. La patch principale si apre in presentation mode.
+3. Accendi l'audio (ezdac~) e attiva **Play**.
+4. Regola **BPM**, **Root** e **Scala**, poi modifica i parametri della griglia traccia per traccia.
+
+## Funzionalità
+
+### Sequencer: `code/gp_engine.js`
+
+- Ritmi **euclidei** per traccia (`len`, `hits`, `rot`). Lunghezze diverse fra le tracce danno polimetria.
+- **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
+- Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata su root e scala globali: 9 scale.
+- Terzo CV di **modulazione** con 5 sorgenti: S&H, random lento, LFO, rampa, inviluppo.
+- Per ogni traccia: `mute`, e `rnd` per rimescolare ritmo e melodia. `reset` globale.
+
+### Voci
+
+| Traccia | Abstraction | Suono | mod controlla |
+|---|---|---|---|
+| 1–3 | `gp.synth~` | saw + sub quadra, filtro lores~ | cutoff |
+| 4 | `gp.kick~` | sinusoide con pitch envelope, tanh~ | decay |
+| 5 | `gp.snare~` | tono + rumore filtrato | decay del rumore |
+| 6 | `gp.hat~` | rumore passa-alto | decay (chiuso/aperto) |
+| 7–8 | `gp.sampler~ <file>` | groove~ su buffer~; il file si cambia con *replace* | punto di partenza |
+
+### Uscite CV: `gp.cv~`
+
+Per ogni traccia ci sono tre segnali, `gp.cv.N.pitch`, `gp.cv.N.gate` e `gp.cv.N.mod`, da leggere con `[receive~]`.
+
+Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V = C2.
+
+## Struttura del repository
+
+| Percorso | Contenuto |
+|---|---|
+| `Cex_GenPerf_001.maxproj` | file di progetto Max |
+| `patchers/` | patch principale e abstraction delle voci |
+| `code/gp_engine.js` | motore del sequencer |
+| `other/genera_patch.js` | generatore delle `.maxpat` |
+| `media/`, `data/`, `externals/` | campioni, preset, external (per ora vuoti) |
+| `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
+
+## Rigenerare le patch
+
+```
+node other/genera_patch.js
+```
+
+Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
+
+## Roadmap
+
+- [ ] Sync con Ableton Live (transport / Max for Live)
+- [ ] Preset dei parametri (dict/JSON)
+- [ ] Uscita MIDI verso Live
+- [ ] Campioni preparati con CDP8 per i sampler
+
+## Cronologia
+
+- **05/12/2026**: scheletro del progetto; sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
