@@ -95,6 +95,30 @@ class Patcher {
 	ezdac(x, y, pres) {
 		return this.add({ maxclass: 'ezdac~', numinlets: 2, numoutlets: 0, patching_rect: [x, y, 45, 45] }, pres);
 	}
+	v8ui(file, outs, rect, pres) {
+		return this.add({ maxclass: 'v8ui', filename: file, numinlets: 1, numoutlets: outs,
+			outlettype: new Array(outs).fill(''), parameter_enable: 0, patching_rect: rect,
+			textfile: { filename: file, flags: 0, embed: 0, autowatch: 1 } }, pres);
+	}
+	// live.dial: type 1 = intero, 0 = float. init = valore iniziale (facoltativo)
+	dial(name, short, min, max, x, y, pres, opts = {}) {
+		const type = opts.float ? 0 : 1;
+		const valueof = { parameter_longname: name, parameter_shortname: short, parameter_type: type,
+			parameter_mmin: min, parameter_mmax: max, parameter_unitstyle: opts.float ? 1 : 0, parameter_modmode: 0 };
+		if (opts.init !== undefined) { valueof.parameter_initial_enable = 1; valueof.parameter_initial = [opts.init]; }
+		const b = { maxclass: 'live.dial', numinlets: 1, numoutlets: 2, outlettype: ['', 'float'],
+			parameter_enable: 1, patching_rect: [x, y, 44, 48], varname: name,
+			saved_attribute_attributes: { valueof } };
+		if (opts.color) { b.activedialcolor = opts.color; b.activeneedlecolor = opts.color; }
+		return this.add(b, pres);
+	}
+	tab(name, items, rect, pres) {
+		return this.add({ maxclass: 'live.tab', numinlets: 1, numoutlets: 3, outlettype: ['', '', 'float'],
+			parameter_enable: 1, num_lines_patching: 1, num_lines_presentation: 1, patching_rect: rect, varname: name,
+			saved_attribute_attributes: { valueof: { parameter_enum: items, parameter_longname: name,
+				parameter_shortname: name, parameter_type: 2, parameter_mmax: items.length - 1,
+				parameter_unitstyle: 9, parameter_modmode: 0 } } }, pres);
+	}
 	link(a, ao, b, bi) {
 		this.lines.push({ patchline: { source: [a, ao], destination: [b, bi] } });
 	}
@@ -325,63 +349,104 @@ const TRACKS = [
 	['7 sampler A', 'gp.sampler~ snare.aiff'],
 	['8 sampler B', 'gp.sampler~ cym.aiff']
 ];
-const PARAMS = [
-	['len', 1, 32], ['hits', 0, 32], ['rot', 0, 31], ['prob', 0, 100], ['div', 1, 16], ['gate', 1, 100],
-	['loop', 2, 16], ['lock', 0, 100], ['oct', 0, 9], ['range', 0, 24], ['mod', 0, 4], ['rate', 1, 64], ['mute', 0, 1]
+
+// pannello di dettaglio: [parametro, etichetta, min, max]
+const GROUPS = [
+	['Ritmo', [['len', 'passi', 1, 32], ['hits', 'colpi', 0, 32], ['rot', 'rotaz.', 0, 31],
+		['prob', 'prob %', 0, 100], ['div', 'div', 1, 16], ['gate', 'gate %', 1, 100]]],
+	['Melodia', [['oct', 'ottava', 0, 9], ['range', 'ampiezza', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100]]],
+	['Modulazione (terzo CV)', [['rate', 'velocità', 1, 64]]]
 ];
+const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'mod', 'rate'];
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const SCALE_NAMES = ['crom', 'magg', 'min', 'dor', 'frig', 'pent M', 'pent m', 'arm', 'esa'];
+const MOD_NAMES = ['S&H', 'random', 'LFO', 'rampa', 'inviluppo'];
+const GREY = [0.6, 0.6, 0.6, 1];
 
 function main() {
-	const P = new Patcher([60, 60, 1280, 780], { presentation: true });
-	P.comment('Cex_GenPerf_001', 20, 10, 400, [10, 8, 300, 29], { fontsize: 20.0 });
-	P.comment('Sequencer generativo: 8 tracce x (pitch CV + gate + mod CV)', 20, 38, 450, [10, 36, 450, 20]);
+	const P = new Patcher([40, 60, 1320, 820], { presentation: true });
 
-	// trasporto
-	const play = P.toggle(20, 90, [10, 70, 24, 24]);
-	P.comment('Play', 20, 68, 40, [36, 72, 40, 20]);
-	const tempo = P.num(60, 90, 20, 300, [80, 70, 50, 22]);
-	P.comment('BPM', 112, 90, 40, [132, 72, 40, 20]);
-	const reset = P.msg('reset', 160, 90, [175, 70, 45, 22]);
+	// ---- barra di trasporto ----
+	P.comment('Cex_GenPerf_001', 20, 10, 300, [10, 6, 220, 29], { fontsize: 20.0 });
+	const play = P.toggle(20, 90, [240, 10, 24, 24]);
+	P.comment('Play', 20, 68, 40, [266, 12, 40, 20]);
+	const tempo = P.num(60, 90, 20, 300, [306, 10, 50, 22]);
+	P.comment('BPM', 112, 90, 40, [358, 12, 40, 20]);
+	const reset = P.msg('reset', 160, 90, [400, 10, 45, 22]);
 	const dump = P.msg('dump', 220, 90);
 	const ex = P.obj('expr 15000./$f1', 60, 125);
 	const metro = P.obj('metro 125', 20, 160);
 	const st = P.obj('prepend steptime', 160, 160);
 	P.link(play, 0, metro, 0); P.link(tempo, 0, ex, 0); P.link(ex, 0, metro, 1); P.link(ex, 0, st, 0);
 
-	// tonalità
-	P.comment('Root', 20, 195, 40, [240, 72, 40, 20]);
-	const root = P.num(20, 215, 0, 11, [278, 70, 40, 22]);
-	const rootm = P.msg('g root $1', 20, 245);
-	P.comment('Scala', 120, 195, 40, [330, 72, 45, 20]);
-	const scale = P.num(120, 215, 0, 8, [372, 70, 40, 22]);
-	const scalem = P.msg('g scale $1', 120, 245);
-	P.comment('scale: 0 crom, 1 magg, 2 min, 3 dor, 4 frig, 5 penta M, 6 penta m, 7 min arm, 8 esaton.',
-		220, 215, 330, [420, 64, 360, 34]);
+	P.comment('Root', 20, 195, 40, [10, 46, 40, 20]);
+	const root = P.tab('root', NOTE_NAMES, [20, 215, 300, 20], [50, 46, 330, 20]);
+	const rootm = P.msg('g root $1', 20, 240);
+	P.comment('Scala', 340, 195, 40, [395, 46, 45, 20]);
+	const scale = P.tab('scala', SCALE_NAMES, [340, 215, 360, 20], [440, 46, 360, 20]);
+	const scalem = P.msg('g scale $1', 340, 240);
 	P.link(root, 0, rootm, 0); P.link(scale, 0, scalem, 0);
 
-	// motore
+	// ---- motore ----
 	const eng = P.obj('v8 gp_engine.js', 20, 290);
 	for (const m of [metro, st, reset, dump, rootm, scalem]) P.link(m, 0, eng, 0);
 
-	// inizializzazione
+	// ---- inizializzazione: tempo, poi stato verso l'interfaccia ----
 	const lb = P.obj('loadbang', 300, 20);
-	const lbt = P.obj('t b b b', 300, 50);
+	const lbt = P.obj('t b b', 300, 50);
 	const bpm = P.msg('120', 380, 80);
-	const mvol = P.msg('0.5', 420, 80);
-	P.link(lb, 0, lbt, 0); P.link(lbt, 2, bpm, 0); P.link(lbt, 0, dump, 0);
+	P.link(lb, 0, lbt, 0); P.link(lbt, 1, bpm, 0); P.link(lbt, 0, dump, 0);
 	P.link(bpm, 0, tempo, 0);
 
-	// eventi -> voci + CV
+	// ---- panoramica tracce + cerchio di dettaglio (v8ui) ----
+	const ov = P.v8ui('gp_overview.js', 1, [760, 20, 640, 264], [10, 76, 640, 264]);
+	const ring = P.v8ui('gp_ring.js', 0, [1410, 20, 230, 264], [660, 76, 230, 264]);
+	P.link(eng, 1, ov, 0); P.link(eng, 1, ring, 0); P.link(ov, 0, eng, 0);
+	P.comment('clic sulla riga = seleziona  |  M = mute  |  R = rimescola', 760, 290, 400, [10, 342, 400, 20],
+		{ textcolor: GREY });
+
+	// ---- pannello di dettaglio della traccia selezionata ----
+	const drt = P.obj('route d g', 760, 330);
+	P.link(eng, 1, drt, 0);
+	const grt = P.obj('route root scale', 1000, 330);
+	P.link(drt, 1, grt, 0); P.link(grt, 0, root, 0); P.link(grt, 1, scale, 0);
+	const prt = P.obj('route ' + DETAIL.join(' '), 760, 370);
+	P.link(drt, 0, prt, 0);
+
+	const ui = {};
+	let px = 10, gx = 760;
+	const py = 372;
+	for (const [title, params] of GROUPS) {
+		const isMod = title.startsWith('Modulazione');
+		const w = isMod ? 290 : params.length * 54;
+		P.comment(title, gx, 420, 200, [px, py, w, 20]);
+		let x = px;
+		if (isMod) {
+			ui.mod = P.tab('mod', MOD_NAMES, [gx, 450, 230, 20], [px, py + 26, 230, 20]);
+			x += 236;
+		}
+		params.forEach(([name, label, lo, hi], i) => {
+			ui[name] = P.dial(name, label, lo, hi, gx + (isMod ? 240 : 0) + i * 60, 450, [x + i * 54, py + 20, 44, 48]);
+		});
+		px += w + 24;
+		gx += isMod ? 300 : params.length * 60 + 20;
+	}
+	DETAIL.forEach((name, c) => {
+		P.link(prt, c, ui[name], 0);
+		const pp = P.obj('prepend ps ' + name, 760 + c * 95, 540);
+		P.link(ui[name], 0, pp, 0); P.link(pp, 0, eng, 0);
+	});
+
+	// ---- voci + CV ----
 	const rev = P.obj('route 1 2 3 4 5 6 7 8', 20, 340);
 	P.link(eng, 0, rev, 0);
 	const master = P.obj('*~ 0.5', 20, 600);
-	const mfl = P.flonum(120, 580, 0, 1, [1010, 70, 50, 22]);
-	P.comment('Master', 120, 560, 60, [1010, 48, 60, 20]);
-	P.link(lbt, 1, mvol, 0); P.link(mvol, 0, mfl, 0); P.link(mfl, 0, master, 1);
-	const dac = P.ezdac(20, 640, [950, 55, 45, 45]);
+	const mdial = P.dial('master', 'Master', 0, 1, 120, 560, [810, 4, 44, 48], { float: true, init: 0.5 });
+	P.link(mdial, 0, master, 1);
+	const dac = P.ezdac(20, 640, [860, 8, 40, 40]);
 	P.comment('Audio on/off', 70, 652, 100);
 	P.link(master, 0, dac, 0); P.link(master, 0, dac, 1);
 
-	const leds = [];
 	TRACKS.forEach(([label, voice], i) => {
 		const x = 20 + i * 150;
 		const v = P.obj(voice, x, 400);
@@ -390,54 +455,16 @@ function main() {
 		P.link(v, 0, g, 0); P.link(g, 0, master, 0);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 470);
 		P.link(rev, i, c, 0);
-		const rg = P.obj('route gate', x, 500);
-		P.link(rev, i, rg, 0);
-		const led = P.button(x, 530, [890, 125 + i * 30, 22, 22]);
-		P.link(rg, 0, led, 0);
-		leds.push(led);
 		if (voice.startsWith('gp.sampler~')) {
-			const rp = P.msg('replace', x + 80, 370, [920, 125 + i * 30, 60, 22]);
+			const k = i - 6;
+			const rp = P.msg('replace', x + 80, 370, [110 + k * 150, 448, 60, 22]);
+			P.comment(label, x + 80, 345, 90, [175 + k * 150, 449, 80, 20]);
 			P.link(rp, 0, v, 0);
 		}
 	});
-	P.comment('sampler: "replace" sceglie il file', 1100, 370, 220, [985, 125 + 6 * 30, 220, 20]);
-
-	// griglia parametri (patching: sotto; presentation: tabella)
-	const urt = P.obj('route 1 2 3 4 5 6 7 8 g', 20, 700);
-	P.link(eng, 1, urt, 0);
-	const grt = P.obj('route root scale', 300, 700);
-	P.link(urt, 8, grt, 0);
-	P.link(grt, 0, root, 0); P.link(grt, 1, scale, 0);
-
-	const gx = 20, gy = 780, colw = 75, rowh = 70, px0 = 120, pcol = 55, py0 = 125;
-	PARAMS.forEach(([name], c) => {
-		P.comment(name, gx + 90 + c * colw, gy - 25, 60, [px0 + c * pcol, py0 - 24, 50, 20]);
-	});
-	P.comment('rnd', gx, gy - 25, 40, [px0 + PARAMS.length * pcol, py0 - 24, 40, 20]);
-	P.comment('gate (led)', gx + 90 + PARAMS.length * colw + 10, gy - 25, 80, [880, py0 - 24, 40, 20]);
-
-	TRACKS.forEach(([label], i) => {
-		const t = i + 1;
-		const y = gy + i * rowh;
-		P.comment(label, gx, y, 90, [10, py0 + i * 30, 100, 20]);
-		const rnd = P.msg('rnd ' + t, gx, y + 25, [px0 + PARAMS.length * pcol, py0 + i * 30, 45, 22]);
-		P.link(rnd, 0, eng, 0);
-		const prt = P.obj('route ' + PARAMS.map(p => p[0]).join(' '), gx + 90 + PARAMS.length * colw + 10, y);
-		P.link(urt, i, prt, 0);
-		PARAMS.forEach(([name, lo, hi], c) => {
-			const x = gx + 90 + c * colw;
-			const pres = [px0 + c * pcol, py0 + i * 30, 45, 22];
-			const ui = name === 'mute' ? P.toggle(x, y, [pres[0] + 10, pres[1], 22, 22]) : P.num(x, y, lo, hi, pres);
-			const m = P.msg('p ' + t + ' ' + name + ' $1', x, y + 30);
-			P.link(ui, 0, m, 0); P.link(m, 0, eng, 0);
-			P.link(prt, c, ui, 0);
-		});
-	});
-
-	P.comment('mod: 0 S&H, 1 random lento, 2 LFO, 3 rampa, 4 inviluppo  |  gate in % del passo  |  lock 100 = melodia in loop',
-		gx, gy + 8 * rowh + 10, 700, [10, py0 + 8 * 30 + 8, 760, 20]);
-	P.comment('CV: [receive~ gp.cv.<t>.pitch|gate|mod]  ->  [dac~ N] su interfaccia DC-coupled', gx, gy + 8 * rowh + 35, 600,
-		[10, py0 + 8 * 30 + 30, 600, 20]);
+	P.comment('Campioni:', 1100, 370, 80, [10, 449, 90, 20]);
+	P.comment('CV: [receive~ gp.cv.<t>.pitch|gate|mod]  ->  [dac~ N] su interfaccia DC-coupled', 20, 700, 600,
+		[10, 478, 600, 20], { textcolor: GREY });
 	return P;
 }
 

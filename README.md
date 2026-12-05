@@ -21,7 +21,8 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 1. Apri `Cex_GenPerf_001.maxproj` in Max 9.
 2. La patch principale si apre in presentation mode.
 3. Accendi l'audio (ezdac~) e attiva **Play**.
-4. Regola **BPM**, **Root** e **Scala**, poi modifica i parametri della griglia traccia per traccia.
+4. Regola **BPM**, **Root** e **Scala**.
+5. Clicca una traccia nella panoramica e modificala nel pannello di dettaglio.
 
 ## Funzionalità
 
@@ -32,6 +33,20 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 - Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata su root e scala globali: 9 scale.
 - Terzo CV di **modulazione** con 5 sorgenti: S&H, random lento, LFO, rampa, inviluppo.
 - Per ogni traccia: `mute`, e `rnd` per rimescolare ritmo e melodia. `reset` globale.
+
+### Interfaccia
+
+Il pannello è diviso in tre zone.
+
+- **Panoramica** (`code/gp_overview.js`, oggetto `v8ui`): una riga per traccia con:
+  - colore del tipo di voce: viola synth, corallo drum sintetizzate, verde drum sampler;
+  - cerchio euclideo;
+  - step con intensità proporzionale alla probabilità e playhead;
+  - pulsanti **M** (mute) e **R** (rimescola).
+
+  Un clic sulla riga seleziona la traccia.
+- **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
+- **Controlli**: `live.dial` raggruppati in Ritmo, Melodia e Modulazione, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
 
 ### Voci
 
@@ -56,6 +71,7 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 | `Cex_GenPerf_001.maxproj` | file di progetto Max |
 | `patchers/` | patch principale e abstraction delle voci |
 | `code/gp_engine.js` | motore del sequencer |
+| `code/gp_overview.js`, `code/gp_ring.js` | interfaccia grafica (v8ui) |
 | `other/genera_patch.js` | generatore delle `.maxpat` |
 | `media/`, `data/`, `externals/` | campioni, preset, external (per ora vuoti) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
@@ -81,3 +97,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 
 - **05/12/2026**: scheletro del progetto; sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
 - **05/12/2026**: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.
+- **05/12/2026**: nuova interfaccia: panoramica grafica delle tracce e pannello di dettaglio con live.dial al posto della griglia di number box.

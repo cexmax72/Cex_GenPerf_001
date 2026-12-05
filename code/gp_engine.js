@@ -9,6 +9,8 @@
 //   g root <0..11>       tonica globale
 //   g scale <0..8>       scala globale (vedi SCALES)
 //   rnd <t>              rimescola ritmo e registro della traccia t
+//   sel <t>              seleziona la traccia mostrata nel pannello di dettaglio
+//   ps <param> <v>       imposta un parametro della traccia selezionata
 //   reset                riporta tutte le tracce al passo 0
 //   dump                 rimanda all'interfaccia tutti i valori correnti
 //
@@ -16,7 +18,12 @@
 //   outlet 0  <t> note <0..127>
 //             <t> gate <vel 0..1> <durata ms>
 //             <t> mod <0..1>
-//   outlet 1  <t> <param> set <v>   e   g <param> set <v>   (aggiornamento UI)
+//   outlet 1  (interfaccia)
+//             <t> <param> set <v>        valori di ogni traccia (panoramica)
+//             d <param> set <v>          valori della traccia selezionata (pannello di dettaglio)
+//             sel <t>                    traccia selezionata
+//             g <param> set <v>          root / scala
+//             play <pos1..pos8> <hit1..hit8>   passo corrente e colpi, a ogni bang
 
 autowatch = 1;
 inlets = 1;
@@ -141,11 +148,14 @@ function updateMod(tr, hit) {
 }
 
 function bang() {
+	const pos = new Array(NT).fill(-1);   // -1 = traccia ferma in questo tick (divisore)
+	const hits = new Array(NT).fill(0);
 	for (let i = 0; i < NT; i++) {
 		const tr = tracks[i];
 		const p = tr.p;
 		if (tick % p.div !== 0) continue;
 		const s = tr.step % p.len;
+		pos[i] = s;
 		const hit = isHit(p, s) && !p.mute && Math.random() * 100 < p.prob;
 		updateMod(tr, hit);
 		if (Math.abs(tr.modv - tr.lastmod) > 0.001) {
@@ -158,11 +168,24 @@ function bang() {
 			const dur = Math.max(5, stepms * p.div * p.gate / 100);
 			outlet(0, i + 1, "note", noteFor(tr, v));
 			outlet(0, i + 1, "gate", vel, dur);
+			hits[i] = 1;
 		}
 		tr.step++;
 	}
 	tick++;
+	outlet(1, "play", ...pos, ...hits);
 }
+
+let selected = 1;
+
+function sel(t) {
+	if (!tracks[t - 1]) return;
+	selected = t;
+	outlet(1, "sel", t);
+	dumpDetail();
+}
+
+function ps(name, v) { p(selected, name, v); }
 
 function steptime(ms) { if (ms > 0) stepms = ms; }
 
@@ -171,6 +194,9 @@ function p(t, name, v) {
 	if (!tr || !(name in LIMITS)) { post("gp_engine: parametro sconosciuto " + t + " " + name + "\n"); return; }
 	const lim = LIMITS[name];
 	tr.p[name] = clamp(Math.round(v), lim[0], lim[1]);
+	// l'eco aggiorna la panoramica; il pannello di dettaglio solo se la traccia è selezionata
+	outlet(1, t, name, "set", tr.p[name]);
+	if (t === selected) outlet(1, "d", name, "set", tr.p[name]);
 }
 
 function g(name, v) {
@@ -185,6 +211,7 @@ function rnd(t) {
 	tr.p.rot = Math.floor(Math.random() * tr.p.len);
 	tr.reg = Math.floor(Math.random() * 65536);
 	dumpTrack(t - 1);
+	if (t === selected) dumpDetail();
 }
 
 function reset() {
@@ -196,8 +223,14 @@ function dumpTrack(i) {
 	for (const name of PARAMS) outlet(1, i + 1, name, "set", tracks[i].p[name]);
 }
 
+function dumpDetail() {
+	for (const name of PARAMS) outlet(1, "d", name, "set", tracks[selected - 1].p[name]);
+}
+
 function dump() {
 	for (let i = 0; i < NT; i++) dumpTrack(i);
 	outlet(1, "g", "root", "set", glob.root);
 	outlet(1, "g", "scale", "set", glob.scale);
+	outlet(1, "sel", selected);
+	dumpDetail();
 }

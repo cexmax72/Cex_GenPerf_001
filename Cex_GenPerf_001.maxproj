@@ -49,6 +49,14 @@
 			"gp_engine.js": {
 				"kind": "javascript",
 				"local": 1
+			},
+			"gp_overview.js": {
+				"kind": "javascript",
+				"local": 1
+			},
+			"gp_ring.js": {
+				"kind": "javascript",
+				"local": 1
 			}
 		}
 	},

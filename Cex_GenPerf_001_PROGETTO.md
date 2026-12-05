@@ -21,15 +21,38 @@ Per suonare:
 
 1. accendi l'audio (ezdac~);
 2. attiva **Play**;
-3. regola BPM, Root e Scala.
+3. regola BPM, Root e Scala;
+4. clicca una traccia nella panoramica (M = mute, R = rimescola) e modificala con le manopole del pannello di dettaglio.
 
 ## Architettura
 
 ```
 metro (1/16) ──► [v8 gp_engine.js] ──► route 1..8 ──► voce N  ──► *~ ──► master ──► ezdac~
-                       ▲      │                  ├──► gp.cv~ N  (send~ gp.cv.N.pitch/gate/mod)
-     griglia UI ───────┘      └──► (aggiorna UI)  └──► led gate
+                    ▲          │                  └──► gp.cv~ N  (send~ gp.cv.N.pitch/gate/mod)
+                    │          └──► outlet UI ──► [v8ui gp_overview.js]  (panoramica, clic → sel/mute/rnd)
+                    │                         ├──► [v8ui gp_ring.js]      (dettaglio traccia selezionata)
+     live.dial / live.tab ◄──── route d g ◄──┘
+     (prepend ps <param>) ─────► motore
 ```
+
+### Interfaccia: `code/gp_overview.js`, `code/gp_ring.js`
+
+Il motore manda all'interfaccia:
+
+| Messaggio | Contenuto |
+|---|---|
+| `<t> <param> set <v>` | valori di ogni traccia |
+| `d <param> set <v>` | valori della traccia selezionata |
+| `sel <t>` | traccia selezionata |
+| `play <pos×8> <hit×8>` | playhead e colpi, a ogni passo |
+
+Le manopole del dettaglio mandano `ps <param> <v>` (parametro della traccia selezionata). La panoramica manda:
+
+- `sel <t>` per selezionare una traccia;
+- `p <t> mute <0/1>` per il mute;
+- `rnd <t>` per rimescolare.
+
+Le costanti dei colori e la funzione `isHit` sono duplicate nei due script v8ui e in `gp_engine.js`: vanno modificate insieme.
 
 ### Motore: `code/gp_engine.js`
 
@@ -120,3 +143,4 @@ node other/genera_patch.js
 - 05/12/2026: creato lo scheletro del progetto.
 - 05/12/2026: sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
 - 05/12/2026: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.
+- 05/12/2026: nuova interfaccia con panoramica grafica (v8ui) e pannello di dettaglio con live.dial / live.tab.
