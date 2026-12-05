@@ -57,11 +57,11 @@ Il pannello è diviso in tre zone.
 | 4 | `gp.kick~` | sinusoide con pitch envelope, tanh~ | decay |
 | 5 | `gp.snare~` | tono + rumore filtrato | decay del rumore |
 | 6 | `gp.hat~` | rumore passa-alto | decay (chiuso/aperto) |
-| 7–8 | `gp.sampler~ <traccia> <file>` | groove~ sul buffer~ `gp.smp.<traccia>` | punto di partenza (al più metà durata, max 300 ms) |
+| 7–8 | `gp.sampler~ <traccia> <file>` | groove~ sul buffer~ `<traccia>_gpsmp` | punto di partenza (al più metà durata, max 300 ms) |
 
 ### Uscite CV: `gp.cv~`
 
-Per ogni traccia ci sono tre segnali, `gp.cv.N.pitch`, `gp.cv.N.gate` e `gp.cv.N.mod`, da leggere con `[receive~]`.
+Per ogni traccia ci sono tre segnali, `N_gpcv_pitch`, `N_gpcv_gate` e `N_gpcv_mod`, da leggere con `[receive~]`.
 
 Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V = C2.
 
@@ -101,3 +101,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 - **05/12/2026**: nuova interfaccia: panoramica grafica delle tracce e pannello di dettaglio con live.dial al posto della griglia di number box.
 - **05/12/2026**: aggiunto il solo per traccia (pulsante S), combinabile su più tracce.
 - **05/12/2026**: sampler: forma d'onda, nome del file e drag&drop nel pannello; punto di partenza limitato alla durata del campione (i file corti risultavano muti).
+- **05/12/2026**: fix sampler e CV: i nomi `gp.smp.#1` e `gp.cv.#1.*` non venivano sostituiti (Max sostituisce `#1` solo a inizio nome), quindi i due sampler condividevano un unico buffer e la forma d'onda restava vuota. Ora i nomi sono `<traccia>_gpsmp` e `<traccia>_gpcv_pitch|gate|mod`. Verificato in Max: caricamento con replace, forma d'onda e nome del file.

@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Converte nota/gate/mod in segnali CV: send~ gp.cv.<t>.pitch / .gate / .mod",
+					"text": "Converte nota/gate/mod in segnali CV: send~ <t>_gpcv_pitch / _gate / _mod",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -145,14 +145,14 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "send~ gp.cv.#1.pitch",
+					"text": "send~ #1_gpcv_pitch",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": [],
 					"patching_rect": [
 						20,
 						220,
-						152,
+						145,
 						22
 					],
 					"id": "obj-8"
@@ -271,14 +271,14 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "send~ gp.cv.#1.gate",
+					"text": "send~ #1_gpcv_gate",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": [],
 					"patching_rect": [
 						230,
 						320,
-						145,
+						138,
 						22
 					],
 					"id": "obj-15"
@@ -305,14 +305,14 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "send~ gp.cv.#1.mod",
+					"text": "send~ #1_gpcv_mod",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"outlettype": [],
 					"patching_rect": [
 						420,
 						190,
-						138,
+						131,
 						22
 					],
 					"id": "obj-17"

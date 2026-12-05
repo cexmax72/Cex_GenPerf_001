@@ -1937,7 +1937,7 @@
 					"presentation_rect": [
 						95,
 						448,
-						230,
+						200,
 						44
 					]
 				}
@@ -1945,7 +1945,7 @@
 			{
 				"box": {
 					"maxclass": "message",
-					"text": "set gp.smp.7",
+					"text": "set 7_gpsmp",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -1954,7 +1954,7 @@
 					"patching_rect": [
 						920,
 						505,
-						98,
+						91,
 						22
 					],
 					"id": "obj-82"
@@ -1980,7 +1980,7 @@
 					"presentation_rect": [
 						95,
 						448,
-						230,
+						200,
 						44
 					]
 				}
@@ -2021,7 +2021,7 @@
 					"id": "obj-85",
 					"presentation": 1,
 					"presentation_rect": [
-						332,
+						302,
 						448,
 						60,
 						22
@@ -2064,9 +2064,9 @@
 					"id": "obj-87",
 					"presentation": 1,
 					"presentation_rect": [
-						332,
+						302,
 						471,
-						110,
+						145,
 						22
 					]
 				}
@@ -2170,7 +2170,7 @@
 					"presentation_rect": [
 						540,
 						448,
-						230,
+						200,
 						44
 					]
 				}
@@ -2178,7 +2178,7 @@
 			{
 				"box": {
 					"maxclass": "message",
-					"text": "set gp.smp.8",
+					"text": "set 8_gpsmp",
 					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
@@ -2187,7 +2187,7 @@
 					"patching_rect": [
 						1070,
 						505,
-						98,
+						91,
 						22
 					],
 					"id": "obj-93"
@@ -2213,7 +2213,7 @@
 					"presentation_rect": [
 						540,
 						448,
-						230,
+						200,
 						44
 					]
 				}
@@ -2254,7 +2254,7 @@
 					"id": "obj-96",
 					"presentation": 1,
 					"presentation_rect": [
-						777,
+						747,
 						448,
 						60,
 						22
@@ -2297,9 +2297,9 @@
 					"id": "obj-98",
 					"presentation": 1,
 					"presentation_rect": [
-						777,
+						747,
 						471,
-						110,
+						145,
 						22
 					]
 				}
@@ -2335,7 +2335,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "CV: [receive~ gp.cv.<t>.pitch|gate|mod]  ->  [dac~ N] su interfaccia DC-coupled",
+					"text": "CV: [receive~ <t>_gpcv_pitch|gate|mod]  ->  [dac~ N] su interfaccia DC-coupled",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

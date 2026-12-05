@@ -28,7 +28,7 @@ Per suonare:
 
 ```
 metro (1/16) ──► [v8 gp_engine.js] ──► route 1..8 ──► voce N  ──► *~ ──► master ──► ezdac~
-                    ▲          │                  └──► gp.cv~ N  (send~ gp.cv.N.pitch/gate/mod)
+                    ▲          │                  └──► gp.cv~ N  (send~ N_gpcv_pitch/gate/mod)
                     │          └──► outlet UI ──► [v8ui gp_overview.js]  (panoramica, clic → sel/mute/rnd)
                     │                         ├──► [v8ui gp_ring.js]      (dettaglio traccia selezionata)
      live.dial / live.tab ◄──── route d g ◄──┘
@@ -100,7 +100,7 @@ I messaggi in uscita dal motore hanno la forma `N note 48`, `N gate 1 75` (veloc
 - **gp.hat~**: rumore passa-alto.
 - **gp.sampler~**: groove~ + buffer~.
 
-I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il buffer di ciascun sampler si chiama `gp.smp.<traccia>` (`gp.smp.7`, `gp.smp.8`). Nel pannello, per ogni sampler, ci sono:
+I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il buffer di ciascun sampler si chiama `<traccia>_gpsmp` (`7_gpsmp`, `8_gpsmp`). Max sostituisce `#1` solo all'inizio di un nome, per questo i nomi per traccia sono nella forma `7_gpsmp` e `1_gpcv_pitch`. Nel pannello, per ogni sampler, ci sono:
 
 - una `waveform~` collegata al buffer, con sopra un `dropfile`: trascinandoci un file audio lo si carica;
 - il pulsante **replace**, che apre la finestra di scelta del file;
@@ -110,7 +110,7 @@ A caricamento completato, `info~` legge la durata del campione: il punto di part
 
 ### Uscite CV: `gp.cv~ N`
 
-Ogni traccia genera tre segnali, raggiungibili ovunque con `[receive~ gp.cv.N.pitch]`, `[receive~ gp.cv.N.gate]` e `[receive~ gp.cv.N.mod]`:
+Ogni traccia genera tre segnali, raggiungibili ovunque con `[receive~ N_gpcv_pitch]`, `[receive~ N_gpcv_gate]` e `[receive~ N_gpcv_mod]`:
 
 - **pitch** = (nota − 36) / 120, cioè 0.1 per ottava. Su un'interfaccia DC-coupled ±10 V (tipo Expert Sleepers ES-8) corrisponde a 1 V/ottava, con 0 V = C2.
 - **gate** = 0/1 per la durata del gate.
@@ -154,3 +154,4 @@ node other/genera_patch.js
 - 05/12/2026: nuova interfaccia con panoramica grafica (v8ui) e pannello di dettaglio con live.dial / live.tab.
 - 05/12/2026: solo per traccia (pulsante S nella panoramica), combinabile su più tracce.
 - 05/12/2026: sampler con forma d'onda, nome del file e drag&drop; punto di partenza limitato alla durata del campione (prima un file corto poteva risultare muto).
+- 05/12/2026: fix dei nomi per traccia: `#1` va a inizio nome (`7_gpsmp`, `1_gpcv_pitch`); prima i sampler condividevano un unico buffer e le uscite CV di tutte le tracce avevano gli stessi nomi.

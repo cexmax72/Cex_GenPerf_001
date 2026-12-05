@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Drum sampler: groove~ sul buffer~ gp.smp.<traccia>. note = pitch (60 = originale), mod = punto di partenza.",
+					"text": "Drum sampler: groove~ sul buffer~ <traccia>_gpsmp. note = pitch (60 = originale), mod = punto di partenza.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -109,7 +109,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "buffer~ gp.smp.#1",
+					"text": "buffer~ #1_gpsmp",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
@@ -119,7 +119,7 @@
 					"patching_rect": [
 						480,
 						220,
-						131,
+						124,
 						22
 					],
 					"id": "obj-6"
@@ -184,7 +184,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "info~ gp.smp.#1",
+					"text": "info~ #1_gpsmp",
 					"numinlets": 1,
 					"numoutlets": 10,
 					"outlettype": [
@@ -202,7 +202,7 @@
 					"patching_rect": [
 						480,
 						260,
-						117,
+						110,
 						22
 					],
 					"id": "obj-10"
@@ -368,7 +368,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "groove~ gp.smp.#1 1",
+					"text": "groove~ #1_gpsmp 1",
 					"numinlets": 3,
 					"numoutlets": 2,
 					"outlettype": [
@@ -378,7 +378,7 @@
 					"patching_rect": [
 						20,
 						270,
-						145,
+						138,
 						22
 					],
 					"id": "obj-20"
