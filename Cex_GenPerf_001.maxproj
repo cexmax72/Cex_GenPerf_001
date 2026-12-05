@@ -9,7 +9,7 @@
 		300,
 		500
 	],
-	"autoorganize": 1,
+	"autoorganize": 0,
 	"hideprojectwindow": 0,
 	"showdependencies": 1,
 	"autolocalize": 0,

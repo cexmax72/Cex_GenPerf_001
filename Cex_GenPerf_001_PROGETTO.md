@@ -119,3 +119,4 @@ node other/genera_patch.js
 
 - 05/12/2026: creato lo scheletro del progetto.
 - 05/12/2026: sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
+- 05/12/2026: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.

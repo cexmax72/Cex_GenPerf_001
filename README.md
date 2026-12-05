@@ -68,6 +68,8 @@ node other/genera_patch.js
 
 Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
 
+`autoorganize` è disattivato nel `.maxproj`: con l'opzione attiva Max sposterebbe `README.md` in `other/` e lo script in `code/`.
+
 ## Roadmap
 
 - [ ] Sync con Ableton Live (transport / Max for Live)
@@ -78,3 +80,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 ## Cronologia
 
 - **05/12/2026**: scheletro del progetto; sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
+- **05/12/2026**: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.

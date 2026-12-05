@@ -22,7 +22,7 @@ function io(text) {
 		't': [1, nargs], 'trigger': [1, nargs],
 		'pack': [Math.max(1, nargs), 1], 'unpack': [1, Math.max(1, nargs)],
 		'delay': [2, 1], 'f': [2, 1], '*': [2, 1], 'scale': [6, 1],
-		'buffer~': [1, 2],
+		'buffer~': [1, 2], 'patcherargs': [1, 2],
 		'sig~': [1, 1, [S]], 'line~': [2, 2, [S, 'bang']], 'saw~': [2, 1, [S]], 'rect~': [3, 1, [S]],
 		'cycle~': [2, 1, [S]], 'lores~': [3, 1, [S]], '*~': [2, 1, [S]], 'noise~': [1, 1, [S]],
 		'svf~': [3, 4, [S, S, S, S]], 'tanh~': [1, 1, [S]], 'groove~': [3, 2, [S, S]], 'send~': [1, 0],
@@ -261,7 +261,11 @@ function sampler() {
 	const inl = P.inlet(20, 80, 'note / gate / mod / replace');
 	const rt = P.obj('route note gate mod', 20, 120);
 	P.link(inl, 0, rt, 0);
-	const buf = P.obj('buffer~ #0buf #1', 480, 160);
+	const buf = P.obj('buffer~ #0buf', 480, 200);
+	// file iniziale: argomento dell'abstraction, oppure snare.aiff se la patch è aperta da sola
+	const pa = P.obj('patcherargs snare.aiff', 480, 140);
+	const rep = P.obj('prepend replace', 480, 170);
+	P.link(pa, 0, rep, 0); P.link(rep, 0, buf, 0);
 	P.link(rt, 3, buf, 0);
 	const ex = P.obj('expr exp(($f1-60.)*0.057762265)', 20, 160);
 	const rate = P.obj('sig~ 1.', 20, 190);
