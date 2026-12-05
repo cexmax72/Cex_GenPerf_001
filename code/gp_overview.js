@@ -1,12 +1,12 @@
 // gp_overview.js - Cex_GenPerf_001
 // Panoramica delle 8 tracce per l'oggetto [v8ui]: una riga per traccia con
 // colore del tipo di voce, nome, cerchio euclideo, step (intensità = probabilità),
-// playhead e pulsanti M (mute) e R (rnd).
+// playhead e pulsanti M (mute), S (solo, anche su più tracce) e R (rnd).
 //
 // Ingresso: i messaggi dell'outlet 1 di gp_engine.js
 //   <t> <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>
 // Uscita (verso gp_engine.js):
-//   sel <t>  |  p <t> mute <0/1>  |  rnd <t>
+//   sel <t>  |  p <t> mute <0/1>  |  p <t> solo <0/1>  |  rnd <t>
 
 autowatch = 1;
 inlets = 1;
@@ -30,7 +30,7 @@ function rgba(t, a) { const c = COLORS[KIND[t - 1]]; return [c[0], c[1], c[2], a
 
 const NT = 8;
 const T = [];
-for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, mute: 0 });
+for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, mute: 0, solo: 0 });
 let selected = 1;
 let pos = new Array(NT).fill(0);
 let flash = new Array(NT).fill(0);
@@ -40,7 +40,7 @@ let L = {};
 function layout() {
 	const [w, h] = mgraphics.size;
 	const rowH = h / NT;
-	L = { w, h, rowH, nameX: 12, ringX: 150, stepX0: 172, stepX1: w - 112, probX: w - 102, mX: w - 62, rX: w - 34, btnW: 24 };
+	L = { w, h, rowH, nameX: 12, ringX: 150, stepX0: 172, stepX1: w - 140, probX: w - 130, mX: w - 90, sX: w - 62, rX: w - 34, btnW: 24 };
 }
 
 function paint() {
@@ -50,11 +50,13 @@ function paint() {
 	g.rectangle(0, 0, L.w, L.h);
 	g.fill();
 	g.select_font_face("Arial");
+	const anySolo = T.some(p => p.solo);
 
 	for (let i = 0; i < NT; i++) {
 		const t = i + 1, p = T[i];
 		const y = i * L.rowH, cy = y + L.rowH / 2;
-		const dim = p.mute ? 0.4 : 1;
+		// attenuata se in mute, o se altre tracce sono in solo e questa no
+		const dim = (p.mute || (anySolo && !p.solo)) ? 0.4 : 1;
 
 		if (t === selected) {
 			g.set_source_rgba(1, 1, 1, 0.09);
@@ -109,6 +111,7 @@ function paint() {
 
 		// pulsanti M e R
 		button(L.mX, cy, "M", p.mute ? [0.94, 0.62, 0.15, 1] : null);
+		button(L.sX, cy, "S", p.solo ? [0.98, 0.84, 0.25, 1] : null);
 		button(L.rX, cy, "R", null);
 	}
 }
@@ -132,6 +135,7 @@ function onclick(x, y) {
 	const t = Math.floor(y / L.rowH) + 1;
 	if (t < 1 || t > NT) return;
 	if (x >= L.mX && x < L.mX + L.btnW) outlet(0, "p", t, "mute", T[t - 1].mute ? 0 : 1);
+	else if (x >= L.sX && x < L.sX + L.btnW) outlet(0, "p", t, "solo", T[t - 1].solo ? 0 : 1);
 	else if (x >= L.rX && x < L.rX + L.btnW) outlet(0, "rnd", t);
 	else outlet(0, "sel", t);
 }

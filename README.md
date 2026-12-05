@@ -32,7 +32,7 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 - **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
 - Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata su root e scala globali: 9 scale.
 - Terzo CV di **modulazione** con 5 sorgenti: S&H, random lento, LFO, rampa, inviluppo.
-- Per ogni traccia: `mute`, e `rnd` per rimescolare ritmo e melodia. `reset` globale.
+- Per ogni traccia: `mute`, `solo` e `rnd` per rimescolare ritmo e melodia. Il solo si può attivare su più tracce: suonano solo quelle in solo, e il mute ha comunque la precedenza. `reset` globale.
 
 ### Interfaccia
 
@@ -42,7 +42,7 @@ Il pannello è diviso in tre zone.
   - colore del tipo di voce: viola synth, corallo drum sintetizzate, verde drum sampler;
   - cerchio euclideo;
   - step con intensità proporzionale alla probabilità e playhead;
-  - pulsanti **M** (mute) e **R** (rimescola).
+  - pulsanti **M** (mute), **S** (solo, anche su più tracce) e **R** (rimescola). Le tracce escluse appaiono attenuate.
 
   Un clic sulla riga seleziona la traccia.
 - **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
@@ -98,3 +98,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 - **05/12/2026**: scheletro del progetto; sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
 - **05/12/2026**: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.
 - **05/12/2026**: nuova interfaccia: panoramica grafica delle tracce e pannello di dettaglio con live.dial al posto della griglia di number box.
+- **05/12/2026**: aggiunto il solo per traccia (pulsante S), combinabile su più tracce.

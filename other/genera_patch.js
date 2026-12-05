@@ -402,7 +402,7 @@ function main() {
 	const ov = P.v8ui('gp_overview.js', 1, [760, 20, 640, 264], [10, 76, 640, 264]);
 	const ring = P.v8ui('gp_ring.js', 0, [1410, 20, 230, 264], [660, 76, 230, 264]);
 	P.link(eng, 1, ov, 0); P.link(eng, 1, ring, 0); P.link(ov, 0, eng, 0);
-	P.comment('clic sulla riga = seleziona  |  M = mute  |  R = rimescola', 760, 290, 400, [10, 342, 400, 20],
+	P.comment('clic sulla riga = seleziona  |  M = mute  |  S = solo (anche più tracce)  |  R = rimescola', 760, 290, 400, [10, 342, 400, 20],
 		{ textcolor: GREY });
 
 	// ---- pannello di dettaglio della traccia selezionata ----

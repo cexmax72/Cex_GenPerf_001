@@ -562,7 +562,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "clic sulla riga = seleziona  |  M = mute  |  R = rimescola",
+					"text": "clic sulla riga = seleziona  |  M = mute  |  S = solo (anche più tracce)  |  R = rimescola",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

@@ -57,20 +57,21 @@ const LIMITS = {
 	range: [0, 24],   // ampiezza melodica in gradi di scala (0 = nota fissa)
 	mod:   [0, 4],    // sorgente mod: 0 S&H, 1 random lento, 2 LFO, 3 rampa, 4 inviluppo
 	rate:  [1, 64],   // velocità della sorgente mod (in passi)
-	mute:  [0, 1]
+	mute:  [0, 1],
+	solo:  [0, 1]    // se almeno una traccia è in solo, suonano solo le tracce in solo
 };
 const PARAMS = Object.keys(LIMITS);
 
 // Assegnazione di default: 1-3 synth, 4-6 drum sintetizzate, 7-8 drum sampler
 const DEFAULTS = [
-	{ len: 16, hits: 5,  rot: 0, prob: 100, div: 1, gate: 60, loop: 8,  lock: 90,  oct: 3, range: 7,  mod: 2, rate: 32, mute: 0 }, // 1 synth basso
-	{ len: 13, hits: 5,  rot: 2, prob: 90,  div: 2, gate: 80, loop: 12, lock: 70,  oct: 5, range: 12, mod: 1, rate: 16, mute: 0 }, // 2 synth lead
-	{ len: 12, hits: 7,  rot: 0, prob: 70,  div: 1, gate: 25, loop: 16, lock: 50,  oct: 4, range: 10, mod: 0, rate: 8,  mute: 0 }, // 3 synth arpeggio
-	{ len: 16, hits: 4,  rot: 0, prob: 100, div: 1, gate: 50, loop: 8,  lock: 100, oct: 3, range: 0,  mod: 0, rate: 8,  mute: 0 }, // 4 kick
-	{ len: 16, hits: 2,  rot: 4, prob: 100, div: 1, gate: 50, loop: 8,  lock: 100, oct: 5, range: 0,  mod: 2, rate: 64, mute: 0 }, // 5 snare
-	{ len: 16, hits: 11, rot: 0, prob: 85,  div: 1, gate: 30, loop: 8,  lock: 80,  oct: 8, range: 6,  mod: 0, rate: 4,  mute: 0 }, // 6 hihat
-	{ len: 12, hits: 5,  rot: 1, prob: 60,  div: 1, gate: 100, loop: 8, lock: 60,  oct: 5, range: 5,  mod: 0, rate: 4,  mute: 0 }, // 7 sampler A
-	{ len: 7,  hits: 3,  rot: 0, prob: 80,  div: 2, gate: 100, loop: 8, lock: 90,  oct: 5, range: 3,  mod: 3, rate: 16, mute: 0 }  // 8 sampler B
+	{ len: 16, hits: 5,  rot: 0, prob: 100, div: 1, gate: 60, loop: 8,  lock: 90,  oct: 3, range: 7,  mod: 2, rate: 32, mute: 0, solo: 0 }, // 1 synth basso
+	{ len: 13, hits: 5,  rot: 2, prob: 90,  div: 2, gate: 80, loop: 12, lock: 70,  oct: 5, range: 12, mod: 1, rate: 16, mute: 0, solo: 0 }, // 2 synth lead
+	{ len: 12, hits: 7,  rot: 0, prob: 70,  div: 1, gate: 25, loop: 16, lock: 50,  oct: 4, range: 10, mod: 0, rate: 8,  mute: 0, solo: 0 }, // 3 synth arpeggio
+	{ len: 16, hits: 4,  rot: 0, prob: 100, div: 1, gate: 50, loop: 8,  lock: 100, oct: 3, range: 0,  mod: 0, rate: 8,  mute: 0, solo: 0 }, // 4 kick
+	{ len: 16, hits: 2,  rot: 4, prob: 100, div: 1, gate: 50, loop: 8,  lock: 100, oct: 5, range: 0,  mod: 2, rate: 64, mute: 0, solo: 0 }, // 5 snare
+	{ len: 16, hits: 11, rot: 0, prob: 85,  div: 1, gate: 30, loop: 8,  lock: 80,  oct: 8, range: 6,  mod: 0, rate: 4,  mute: 0, solo: 0 }, // 6 hihat
+	{ len: 12, hits: 5,  rot: 1, prob: 60,  div: 1, gate: 100, loop: 8, lock: 60,  oct: 5, range: 5,  mod: 0, rate: 4,  mute: 0, solo: 0 }, // 7 sampler A
+	{ len: 7,  hits: 3,  rot: 0, prob: 80,  div: 2, gate: 100, loop: 8, lock: 90,  oct: 5, range: 3,  mod: 3, rate: 16, mute: 0, solo: 0 }  // 8 sampler B
 ];
 
 const glob = { root: 0, scale: 2 };
@@ -148,6 +149,7 @@ function updateMod(tr, hit) {
 }
 
 function bang() {
+	const anySolo = tracks.some(tr => tr.p.solo);
 	const pos = new Array(NT).fill(-1);   // -1 = traccia ferma in questo tick (divisore)
 	const hits = new Array(NT).fill(0);
 	for (let i = 0; i < NT; i++) {
@@ -156,7 +158,7 @@ function bang() {
 		if (tick % p.div !== 0) continue;
 		const s = tr.step % p.len;
 		pos[i] = s;
-		const hit = isHit(p, s) && !p.mute && Math.random() * 100 < p.prob;
+		const hit = isHit(p, s) && !p.mute && (!anySolo || p.solo) && Math.random() * 100 < p.prob;
 		updateMod(tr, hit);
 		if (Math.abs(tr.modv - tr.lastmod) > 0.001) {
 			outlet(0, i + 1, "mod", tr.modv);

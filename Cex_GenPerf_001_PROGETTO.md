@@ -22,7 +22,7 @@ Per suonare:
 1. accendi l'audio (ezdac~);
 2. attiva **Play**;
 3. regola BPM, Root e Scala;
-4. clicca una traccia nella panoramica (M = mute, R = rimescola) e modificala con le manopole del pannello di dettaglio.
+4. clicca una traccia nella panoramica (M = mute, S = solo, R = rimescola) e modificala con le manopole del pannello di dettaglio.
 
 ## Architettura
 
@@ -50,6 +50,7 @@ Le manopole del dettaglio mandano `ps <param> <v>` (parametro della traccia sele
 
 - `sel <t>` per selezionare una traccia;
 - `p <t> mute <0/1>` per il mute;
+- `p <t> solo <0/1>` per il solo;
 - `rnd <t>` per rimescolare.
 
 Le costanti dei colori e la funzione `isHit` sono duplicate nei due script v8ui e in `gp_engine.js`: vanno modificate insieme.
@@ -73,6 +74,7 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 | mod | 0–4 | sorgente del terzo CV: 0 S&H sui colpi, 1 random lento, 2 LFO triangolare, 3 rampa sul pattern, 4 inviluppo |
 | rate | 1–64 | velocità della sorgente mod, in passi |
 | mute | 0/1 | silenzia la traccia |
+| solo | 0/1 | se almeno una traccia è in solo, suonano solo le tracce in solo (anche più di una); il mute ha la precedenza |
 
 Parametri globali e comandi:
 
@@ -144,3 +146,4 @@ node other/genera_patch.js
 - 05/12/2026: sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
 - 05/12/2026: fix `gp.sampler~` (file iniziale via `patcherargs`, niente errore "#1: can't open" se aperta da sola); disattivato `autoorganize` del progetto, che spostava README e script.
 - 05/12/2026: nuova interfaccia con panoramica grafica (v8ui) e pannello di dettaglio con live.dial / live.tab.
+- 05/12/2026: solo per traccia (pulsante S nella panoramica), combinabile su più tracce.

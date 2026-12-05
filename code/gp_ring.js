@@ -28,7 +28,7 @@ function rgba(t, a) { const c = COLORS[KIND[t - 1]]; return [c[0], c[1], c[2], a
 const MOD_NAMES = ["S&H", "random lento", "LFO", "rampa", "inviluppo"];
 
 let selected = 1;
-const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0 };
+const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0, solo: 0 };
 let pos = 0, flash = 0;
 
 function paint() {
@@ -78,7 +78,7 @@ function paint() {
 	g.set_source_rgba(0.95, 0.95, 0.95, 1);
 	g.set_font_size(13);
 	g.move_to(22, ny + 1);
-	g.show_text(t + " " + NAMES[t - 1] + (P.mute ? "  (mute)" : ""));
+	g.show_text(t + " " + NAMES[t - 1] + (P.mute ? "  (mute)" : "") + (P.solo ? "  (solo)" : ""));
 
 	// anteprima modulazione: 64 passi
 	const my0 = ny + 18, mh = h - my0 - 22;
