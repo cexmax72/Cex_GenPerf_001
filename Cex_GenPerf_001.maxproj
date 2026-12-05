@@ -1,0 +1,65 @@
+{
+	"name": "Cex_GenPerf_001",
+	"version": 1,
+	"creationdate": 3879347695,
+	"modificationdate": 3879348418,
+	"viewrect": [
+		0,
+		0,
+		300,
+		500
+	],
+	"autoorganize": 1,
+	"hideprojectwindow": 0,
+	"showdependencies": 1,
+	"autolocalize": 0,
+	"contents": {
+		"patchers": {
+			"Cex_GenPerf_001.maxpat": {
+				"kind": "patcher",
+				"local": 1,
+				"toplevel": 1
+			},
+			"gp.synth~.maxpat": {
+				"kind": "patcher",
+				"local": 1
+			},
+			"gp.kick~.maxpat": {
+				"kind": "patcher",
+				"local": 1
+			},
+			"gp.snare~.maxpat": {
+				"kind": "patcher",
+				"local": 1
+			},
+			"gp.hat~.maxpat": {
+				"kind": "patcher",
+				"local": 1
+			},
+			"gp.sampler~.maxpat": {
+				"kind": "patcher",
+				"local": 1
+			},
+			"gp.cv~.maxpat": {
+				"kind": "patcher",
+				"local": 1
+			}
+		},
+		"code": {
+			"gp_engine.js": {
+				"kind": "javascript",
+				"local": 1
+			}
+		}
+	},
+	"layout": {},
+	"searchpath": {},
+	"detailsvisible": 0,
+	"amxdtype": 0,
+	"readonly": 0,
+	"devpathtype": 0,
+	"devpath": ".",
+	"sortmode": 0,
+	"viewmode": 0,
+	"includepackages": 0
+}
