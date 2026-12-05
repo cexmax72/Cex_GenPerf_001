@@ -84,6 +84,30 @@ Parametri globali e comandi:
 
 I messaggi in uscita dal motore hanno la forma `N note 48`, `N gate 1 75` (velocity e durata in ms) e `N mod 0.42`. L'accento cade sui passi 0, 4, 8… di ogni pattern.
 
+### Controller Launchpad Mini MK3: `code/gp_launchpad.js`
+
+Il Launchpad usa la seconda interfaccia USB (`MIDIIN2/MIDIOUT2 (LPMiniMK3 MIDI)`) in modalità Programmer, attivata all'apertura della patch. Il pulsante **init** nel pannello lo riattiva se lo ricolleghi. I LED usano gli stessi colori RGB del pannello e vengono aggiornati solo quando cambiano.
+
+| Zona | Vista Pattern | Vista Edit |
+|---|---|---|
+| Griglia 8×8 | una riga per traccia (1 in alto): 8 passi della pagina corrente, colore pieno = colpo, bianco = playhead. Pad = seleziona la traccia | traccia selezionata: una riga per parametro con 8 valori a barra (passi, colpi, rotazione, probabilità, divisore, ottava, ampiezza, lock). Pad = imposta il valore |
+| Colonna destra | mute (rosso); con **Solo** acceso diventa solo (ambra) | sceglie la traccia da modificare |
+| Riga in alto | Play · Reset · Pattern · Edit · Solo · ◄ · ► (pagine di 8 passi) | come a sinistra, ma ◄ ► cambiano traccia |
+| Logo | colore della traccia selezionata | colore della traccia selezionata |
+
+Dettagli tecnici, dal Programmer's Reference Manual di Novation:
+
+| Cosa | Messaggio |
+|---|---|
+| modalità Programmer | `F0 00 20 29 02 0D 0E 01 F7` (alla chiusura `... 0E 00 F7`, modalità Live) |
+| LED RGB | `F0 00 20 29 02 0D 03 (03 <indice> <r> <g> <b>)… F7` con valori 0–127 |
+| pad della griglia | Note On 11–88 (riga 1 in basso, velocity 0 al rilascio) |
+| colonna destra | CC 19–89 |
+| riga in alto | CC 91–98 |
+| logo | indice 99 |
+
+`gp_launchpad.js` ha due inlet: 0 riceve i messaggi del motore più `transport` e `init`, 1 i byte di `[midiin]`. Ha tre outlet: 0 i byte verso `[midiout]`, 1 i messaggi verso il motore, 2 `transport` verso il toggle Play.
+
 ### Voci: abstraction in `patchers/`
 
 | Traccia | Voce | note | gate | mod |
@@ -155,3 +179,4 @@ node other/genera_patch.js
 - 05/12/2026: solo per traccia (pulsante S nella panoramica), combinabile su più tracce.
 - 05/12/2026: sampler con forma d'onda, nome del file e drag&drop; punto di partenza limitato alla durata del campione (prima un file corto poteva risultare muto).
 - 05/12/2026: fix dei nomi per traccia: `#1` va a inizio nome (`7_gpsmp`, `1_gpcv_pitch`); prima i sampler condividevano un unico buffer e le uscite CV di tutte le tracce avevano gli stessi nomi.
+- 05/12/2026: controller Launchpad Mini MK3 (gp_launchpad.js) con viste Pattern ed Edit.

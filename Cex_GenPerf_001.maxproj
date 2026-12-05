@@ -57,6 +57,10 @@
 			"gp_ring.js": {
 				"kind": "javascript",
 				"local": 1
+			},
+			"gp_launchpad.js": {
+				"kind": "javascript",
+				"local": 1
 			}
 		}
 	},

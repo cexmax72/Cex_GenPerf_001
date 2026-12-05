@@ -22,7 +22,7 @@ function io(text) {
 		't': [1, nargs], 'trigger': [1, nargs],
 		'pack': [Math.max(1, nargs), 1], 'unpack': [1, Math.max(1, nargs)],
 		'delay': [2, 1], 'f': [2, 1], '*': [2, 1], 'scale': [6, 1],
-		'buffer~': [1, 2], 'info~': [1, 10], 'zl.slice': [2, 2], 'clip': [3, 1], 'patcherargs': [1, 2],
+		'buffer~': [1, 2], 'midiin': [1, 1], 'midiout': [1, 0], 'info~': [1, 10], 'zl.slice': [2, 2], 'clip': [3, 1], 'patcherargs': [1, 2],
 		'sig~': [1, 1, [S]], 'line~': [2, 2, [S, 'bang']], 'saw~': [2, 1, [S]], 'rect~': [3, 1, [S]],
 		'cycle~': [2, 1, [S]], 'lores~': [3, 1, [S]], '*~': [2, 1, [S]], 'noise~': [1, 1, [S]],
 		'svf~': [3, 4, [S, S, S, S]], 'tanh~': [1, 1, [S]], 'groove~': [3, 2, [S, S]], 'send~': [1, 0],
@@ -34,6 +34,7 @@ function io(text) {
 		for (const m of text.matchAll(/\$[fi](\d+)/g)) n = Math.max(n, +m[1]);
 		return [n, 1, ['']];
 	}
+	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
 	const types = r[2] || new Array(r[1]).fill('');
@@ -413,6 +414,20 @@ function main() {
 	const bpm = P.msg('120', 380, 80);
 	P.link(lb, 0, lbt, 0); P.link(lbt, 1, bpm, 0); P.link(lbt, 0, dump, 0);
 	P.link(bpm, 0, tempo, 0);
+
+	// ---- Launchpad Mini MK3 (seconda interfaccia USB, modalità Programmer) ----
+	const lp = P.obj('v8 gp_launchpad.js', 20, 720);
+	const lpin = P.obj('midiin @name MIDIIN2', 20, 680);
+	const lpout = P.obj('midiout @name MIDIOUT2', 20, 760);
+	const lpinit = P.msg('init', 160, 680, [10, 544, 40, 22]);
+	P.comment('Launchpad Mini MK3 (porta MIDIIN2/MIDIOUT2): init lo riattiva se lo ricolleghi', 160, 650, 460,
+		[54, 545, 500, 20], { textcolor: GREY });
+	const lptr = P.obj('route transport', 160, 760);
+	const lppre = P.obj('prepend transport', 300, 720);
+	P.link(eng, 1, lp, 0); P.link(lpin, 0, lp, 1); P.link(lp, 0, lpout, 0);
+	P.link(lp, 1, eng, 0); P.link(lp, 2, lptr, 0); P.link(lptr, 0, play, 0);
+	P.link(play, 0, lppre, 0); P.link(lppre, 0, lp, 0);
+	P.link(lpinit, 0, lp, 0); P.link(lbt, 0, lpinit, 0);
 
 	// ---- panoramica tracce + cerchio di dettaglio (v8ui) ----
 	const ov = P.v8ui('gp_overview.js', 1, [760, 20, 640, 264], [10, 76, 640, 264]);

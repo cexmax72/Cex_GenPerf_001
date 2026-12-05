@@ -14,6 +14,7 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 
 - Max 9.x: serve l'oggetto `[v8]` (JavaScript moderno), incluso in Max 9.
 - Opzionale: un'interfaccia audio DC-coupled (tipo Expert Sleepers ES-8) per mandare i CV all'Eurorack.
+- Opzionale: un Novation Launchpad Mini MK3 come controller.
 - Opzionale: Node.js, solo per rigenerare le patch con `other/genera_patch.js`.
 
 ## Avvio rapido
@@ -49,6 +50,17 @@ Il pannello è diviso in tre zone.
 - **Campioni**: forma d'onda del file caricato in ciascun sampler, con il suo nome. Per cambiarlo trascina un file audio sulla forma d'onda, oppure usa *replace*.
 - **Controlli**: `live.dial` raggruppati in Ritmo, Melodia e Modulazione, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
 
+### Launchpad Mini MK3: `code/gp_launchpad.js`
+
+Il Launchpad usa la seconda interfaccia USB (`MIDIIN2/MIDIOUT2 (LPMiniMK3 MIDI)`) in modalità Programmer, attivata all'apertura della patch. Il pulsante **init** nel pannello lo riattiva se lo ricolleghi. I LED usano gli stessi colori RGB del pannello e vengono aggiornati solo quando cambiano.
+
+| Zona | Vista Pattern | Vista Edit |
+|---|---|---|
+| Griglia 8×8 | una riga per traccia (1 in alto): 8 passi della pagina corrente, colore pieno = colpo, bianco = playhead. Pad = seleziona la traccia | traccia selezionata: una riga per parametro con 8 valori a barra (passi, colpi, rotazione, probabilità, divisore, ottava, ampiezza, lock). Pad = imposta il valore |
+| Colonna destra | mute (rosso); con **Solo** acceso diventa solo (ambra) | sceglie la traccia da modificare |
+| Riga in alto | Play · Reset · Pattern · Edit · Solo · ◄ · ► (pagine di 8 passi) | come a sinistra, ma ◄ ► cambiano traccia |
+| Logo | colore della traccia selezionata | colore della traccia selezionata |
+
 ### Voci
 
 | Traccia | Abstraction | Suono | mod controlla |
@@ -73,6 +85,7 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 | `patchers/` | patch principale e abstraction delle voci |
 | `code/gp_engine.js` | motore del sequencer |
 | `code/gp_overview.js`, `code/gp_ring.js` | interfaccia grafica (v8ui) |
+| `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
 | `other/genera_patch.js` | generatore delle `.maxpat` |
 | `media/`, `data/`, `externals/` | campioni, preset, external (per ora vuoti) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
@@ -102,3 +115,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 - **05/12/2026**: aggiunto il solo per traccia (pulsante S), combinabile su più tracce.
 - **05/12/2026**: sampler: forma d'onda, nome del file e drag&drop nel pannello; punto di partenza limitato alla durata del campione (i file corti risultavano muti).
 - **05/12/2026**: fix sampler e CV: i nomi `gp.smp.#1` e `gp.cv.#1.*` non venivano sostituiti (Max sostituisce `#1` solo a inizio nome), quindi i due sampler condividevano un unico buffer e la forma d'onda restava vuota. Ora i nomi sono `<traccia>_gpsmp` e `<traccia>_gpcv_pitch|gate|mod`. Verificato in Max: caricamento con replace, forma d'onda e nome del file.
+- **05/12/2026**: integrazione Launchpad Mini MK3 (vista Pattern ed Edit, mute/solo, trasporto, LED RGB).
