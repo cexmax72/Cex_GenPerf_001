@@ -18,7 +18,7 @@ function io(text) {
 	const tab = {
 		'route': [2, nargs + 1],
 		'v8': [1, 2],
-		'metro': [2, 1], 'loadbang': [1, 1], 'prepend': [1, 1], 'mtof': [1, 1],
+		'metro': [2, 1], 'loadbang': [1, 1], 'closebang': [1, 1], 'prepend': [1, 1], 'mtof': [1, 1],
 		't': [1, nargs], 'trigger': [1, nargs],
 		'pack': [Math.max(1, nargs), 1], 'unpack': [1, Math.max(1, nargs)],
 		'delay': [2, 1], 'f': [2, 1], '*': [2, 1], 'scale': [6, 1],
@@ -318,7 +318,7 @@ function gendsp() {
 
 function smp() {
 	const P = new Patcher([200, 200, 900, 600]);
-	header(P, 'gp.smp~ <track> <file>', 'Sampler: one-shot, slice, kit, granular, loop, wavetable, freeze and recording. Engine gen~ gp_smp, control v8 gp_smp.js.');
+	header(P, 'gp.smp~ <track> <file>', 'Sampler: one-shot, slice, kit, granular, wavetable, freeze and recording. Engine gen~ gp_smp, control v8 gp_smp.js.');
 	P.comment('Messages: see the header of code/gp_smp.js. Buffers: <track>_gpsmp (shared with the main patch), <track>_gptmp for kits.', 20, 50, 700);
 	const inl = P.inlet(20, 80, 'note / gate / mod / panel');
 	const ctl = P.obj('v8 gp_smp.js #1', 20, 160);
@@ -419,7 +419,7 @@ const RATE_NAMES = ['1/16', '1/8', '3/16', '1/4', '3/8', '1/2', '3/4', '1/1', '3
 const GREY = [0.6, 0.6, 0.6, 1];
 
 const y0s = () => 448;
-const SMP_MODES = ['one-shot', 'slice', 'kit', 'grain', 'loop', 'wave'];
+const SMP_MODES = ['one-shot', 'slice', 'kit', 'grain', 'wave'];
 const TEAL = [0.114, 0.62, 0.459, 1];
 
 // pannello di un sampler (presentazione: 435 x 172 a partire da y0s())
@@ -538,6 +538,10 @@ function main() {
 	P.link(lp, 1, eng, 0); P.link(lp, 2, lptr, 0); P.link(lptr, 0, play, 0);
 	P.link(play, 0, lppre, 0); P.link(lppre, 0, lp, 0);
 	P.link(lpinit, 0, lp, 0); P.link(lbt, 0, lpinit, 0);
+	// alla chiusura della patch il Launchpad torna alla configurazione di fabbrica (LED spenti, Live mode)
+	const lpcb = P.obj('closebang', 300, 640);
+	const lprel = P.msg('release', 300, 680);
+	P.link(lpcb, 0, lprel, 0); P.link(lprel, 0, lp, 0);
 
 	// ---- panoramica tracce + cerchio di dettaglio (v8ui) ----
 	const ov = P.v8ui('gp_overview.js', 1, [760, 20, 640, 264], [10, 76, 640, 264]);

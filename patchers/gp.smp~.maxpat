@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Sampler: one-shot, slice, kit, granular, loop, wavetable, freeze and recording. Engine gen~ gp_smp, control v8 gp_smp.js.",
+					"text": "Sampler: one-shot, slice, kit, granular, wavetable, freeze and recording. Engine gen~ gp_smp, control v8 gp_smp.js.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

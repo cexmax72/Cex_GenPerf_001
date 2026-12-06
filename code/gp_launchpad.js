@@ -141,12 +141,20 @@ function init() {
 	render(true);
 }
 
-// riporta il Launchpad al funzionamento normale (Live mode)
+// riporta il Launchpad alla configurazione di fabbrica: LED spenti, poi Live mode.
+// Arriva da closebang quando la patch si chiude (e dal messaggio "release").
 function release() {
 	if (!ready) return;
-	outlet(0, HDR.concat([0x0E, 0x00, 0xF7]));
+	const off = HDR.concat([0x03]);
+	for (let r = 1; r <= 9; r++)
+		for (let c = 1; c <= 9; c++) off.push(0x03, r * 10 + c, 0, 0, 0);   // 11..99: griglia, tasti e logo
+	off.push(0xF7);
+	outlet(0, off);
+	outlet(0, HDR.concat([0x0E, 0x00, 0xF7]));   // modalità Live
 	ready = false;
+	shown = {};
 }
+function closebang() { release(); }
 function notifydeleted() { release(); }
 
 function transport(v) { playing = v ? 1 : 0; render(); }

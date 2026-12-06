@@ -37,6 +37,19 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 
 ### Interfaccia
 
+![Interfaccia della patch Cex_GenPerf_001 in modalità presentazione](media/patch_ui.png)
+
+Dall'alto in basso:
+
+| Zona | Contenuto |
+|---|---|
+| barra in alto | **Play**, **BPM**, **reset**; **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole); **Master** e audio on/off |
+| panoramica (sinistra) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
+| dettaglio (destra) | cerchio grande della traccia selezionata, colpi/passi, forma della modulazione con sorgente e rate |
+| controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock), **Modulation (3rd CV)** (S&H, random, LFO, ramp, env, rate) |
+| sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
+| fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad |
+
 Il pannello è diviso in tre zone.
 
 - **Panoramica** (`code/gp_overview.js`, oggetto `v8ui`): una riga per traccia con:
@@ -63,7 +76,7 @@ Il Launchpad Novation Mini MK3 è un controller del sequencer. La griglia mostra
 1. Collega il Launchpad via USB **prima** di aprire il progetto.
 2. Apri `Cex_GenPerf_001.maxproj`. La patch mette il Launchpad in modalità Programmer e accende la griglia.
 3. Se la griglia resta spenta, o se hai ricollegato il Launchpad a patch aperta, premi **init** in fondo al pannello.
-4. Chiudendo la patch, il Launchpad torna al funzionamento normale.
+4. Chiudendo la patch, il Launchpad torna alla **configurazione di fabbrica**: tutti i LED si spengono e il controller passa dalla modalità Programmer alla modalità Live (quella che usano i DAW). Lo fa un `closebang` che manda il messaggio `release` a `gp_launchpad.js`.
 
 La patch usa la **seconda** interfaccia USB del Launchpad: `MIDIIN2 (LPMiniMK3 MIDI)` e `MIDIOUT2 (LPMiniMK3 MIDI)`. Devono essere attive in *Options → MIDI Setup*. La prima interfaccia (`LPMiniMK3 MIDI`) serve ai DAW e resta libera, per esempio per Ableton Live.
 
@@ -131,7 +144,8 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 
 | Cosa | Messaggio (Programmer's Reference Manual Novation) |
 |---|---|
-| modalità Programmer | `F0 00 20 29 02 0D 0E 01 F7` (modalità Live: `... 0E 00 F7`) |
+| modalità Programmer | `F0 00 20 29 02 0D 0E 01 F7` (all'avvio e con **init**) |
+| ritorno alla configurazione di fabbrica | LED 11–99 a `0 0 0`, poi modalità Live `F0 00 20 29 02 0D 0E 00 F7` (alla chiusura della patch) |
 | LED RGB | `F0 00 20 29 02 0D 03 (03 <indice> <r> <g> <b>)… F7`, valori 0–127 |
 | pad 8×8 | Note On 11–88 (riga 1 in basso, velocity 0 al rilascio) |
 | colonna destra | CC 19–89 |
@@ -141,7 +155,7 @@ I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappat
 
 ### Sampler: `gp.smp~`
 
-Il sampler delle tracce 7 e 8 ha **6 modalità**. In ognuna i tre segnali della traccia hanno un ruolo diverso, e le quattro manopole **A B C D** cambiano nome e significato. Ogni modalità ricorda i propri valori delle manopole.
+Il sampler delle tracce 7 e 8 ha **5 modalità**. In ognuna i tre segnali della traccia hanno un ruolo diverso, e le quattro manopole **A B C D** cambiano nome e significato. Ogni modalità ricorda i propri valori delle manopole.
 
 | Modalità | Cosa fa | Nota → | Gate → | Mod → | Manopole A · B · C · D |
 |---|---|---|---|---|---|
@@ -149,13 +163,12 @@ Il sampler delle tracce 7 e 8 ha **6 modalità**. In ognuna i tre segnali della 
 | **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | **quale fetta** suona | colpo | altezza (±12 st × Mod) | Shift (prima fetta) · Length (della fetta) · Attack · Release |
 | **kit** | i file di una cartella, uno per fetta | **quale campione** suona | colpo | altezza | come slice |
 | **grain** | nuvola di grani (fino a 16) letti da una posizione | altezza dei grani | apre la nuvola | posizione di lettura | Position · Grain (10–500 ms) · Density (1–100/s) · Spray |
-| **loop** | il campione suona a tempo (time-stretch a grani): la durata segue il BPM | partenza a passi di 1/16 | ripartenza (stutter) | spray | Bars (¼–8) · Grain · Density · Spray |
 | **wave** | una finestra del campione diventa la forma d'onda di un oscillatore | altezza | inviluppo | posizione nella tavola | Position · Window (64–4096 campioni) · Attack · Release |
 
 Controlli comuni:
 - **Tune**: trasposizione in semitoni. **Mod**: quanto la mod della traccia agisce sul suo parametro.
 - **Rev**: lettura al contrario.
-- **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nelle modalità grain e loop congela la posizione dei grani.
+- **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nella modalità grain congela la posizione dei grani.
 - **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bar / 2 bar / 4 bar**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
 - **4 / 8 / 16 / 32** e **equal / transient**: numero di fette e come tagliarle (uguali o sugli attacchi). Con *transient* le fette partono dagli attacchi più forti, quindi possono essere meno di quelle richieste.
 - **replace**: sceglie un file. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
@@ -169,12 +182,11 @@ La vista mostra la forma d'onda, le fette, la testina di lettura, gli stati FREE
 | one-shot | regione suonata, linee **start** ed **end** |
 | slice / kit | fetta (o campione) che sta suonando con la parte suonata (Length), linea **shift** sulla prima fetta |
 | grain | linea **pos**, regione **grain** (durata del grano), regione **spray** (dispersione) |
-| loop | regione **loop** con la durata in battute, linea **start** (partenza dopo un colpo), **grain** e **spray** |
 | wave | regione **window** (la finestra letta dall'oscillatore, con la sua lunghezza in campioni) e linea **pos** |
 
 I marker seguono le manopole e la modulazione.
 
-Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di lettura per le modalità a testina, 16 grani per granulare, loop e freeze, un oscillatore per la wavetable e la scrittura per la registrazione. Lo script `code/gp_smp.js` traduce note, gate, mod e pannello nei parametri del motore, calcola le fette, carica i kit (con un `buffer~` temporaneo) e gestisce la registrazione.
+Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di lettura per le modalità a testina, 16 grani per granulare e freeze, un oscillatore per la wavetable e la scrittura per la registrazione. Lo script `code/gp_smp.js` traduce note, gate, mod e pannello nei parametri del motore, calcola le fette, carica i kit (con un `buffer~` temporaneo) e gestisce la registrazione.
 
 ### Voci
 
@@ -205,7 +217,7 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
 | `other/genera_patch.js` | generatore delle `.maxpat` e di `gp_smp.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
-| `media/` | immagini della documentazione (schema del Launchpad) |
+| `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`) e schema del Launchpad |
 | `data/`, `externals/` | preset, external (per ora vuoti) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
@@ -239,3 +251,4 @@ Lo script **sovrascrive** le `.maxpat` e `patchers/gp_smp.gendsp`: il codice del
 - **06/12/2026**: Launchpad: la colonna destra seleziona la traccia in entrambe le viste (doppio tocco = apre Edit); mute e solo si fanno tenendo premuto Mute (nuovo, 8° tasto in alto) o Solo; Solo + Reset toglie tutti i solo.
 - **06/12/2026**: nuovo sampler `gp.smp~` (sostituisce `gp.sampler~`): motore gen~ con 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o dal mix delle tracce, fette uguali o sui transienti, kit da cartella. Verificato in Max: caricamento, forma d'onda, slice, granulare, freeze, registrazione dal mix. Da verificare a orecchio: kit, loop, wavetable, drag & drop.
 - **06/12/2026**: sampler: marker dei parametri nella vista per tutte le modalità, pulsante **normalize**; rate della modulazione a tempo (1/16 … 4/1); tutta l'interfaccia tradotta in inglese.
+- **06/12/2026**: tolta la modalità **loop** del sampler (le modalità sono ora one-shot, slice, kit, grain, wave); alla chiusura della patch il Launchpad torna alla configurazione di fabbrica (LED spenti, modalità Live); screenshot dell'interfaccia nel README.

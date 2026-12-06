@@ -8,7 +8,7 @@
 // Inlet 0:
 //   note <n> | gate <vel> <ms> | mod <0..1>        dal sequencer
 //   steptime <ms>                                  durata di un 1/16
-//   mode <0..5>                                    one-shot, slice, kit, granulare, loop, wavetable
+//   mode <0..4>                                    one-shot, slice, kit, granulare, wavetable
 //   ui <A|B|C|D> <0..1>                            le quattro manopole (significato secondo la modalità)
 //   tune <semitoni> | modamt <0..1> | rev <0/1> | freeze <0/1>
 //   nslices <0..3> (4/8/16/32) | cut <0/1> (uguali/transienti)
@@ -27,19 +27,18 @@ outlets = 6;
 
 const TRACK = jsarguments.length > 1 ? jsarguments[1] : 7;
 const BUF = TRACK + "_gpsmp", TMP = TRACK + "_gptmp";
-const MODES = ["one-shot", "slice", "kit", "granular", "loop", "wavetable"];
+const MODES = ["one-shot", "slice", "kit", "granular", "wavetable"];
 const LABELS = [
 	["Start", "Length", "Attack", "Release"],
 	["Shift", "Length", "Attack", "Release"],
 	["Shift", "Length", "Attack", "Release"],
 	["Position", "Grain", "Density", "Spray"],
-	["Bars", "Grain", "Density", "Spray"],
 	["Position", "Window", "Attack", "Release"]
 ];
 const KEYS = ["A", "B", "C", "D"];
-const DEF = [[0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0.3, 0.3, 0.45, 0.1], [0.4, 0.3, 0.55, 0], [0.2, 0.5, 0.1, 0.4]];
+const DEF = [[0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0.3, 0.3, 0.45, 0.1], [0.2, 0.5, 0.1, 0.4]];
 const knobs = DEF.map(a => a.slice());
-const NSL = [4, 8, 16, 32], BARS = [1, 2, 4], LOOPBARS = [0.25, 0.5, 1, 2, 4, 8];
+const NSL = [4, 8, 16, 32], BARS = [1, 2, 4];
 
 const S = {
 	mode: 0, tune: 0, modamt: 0.5, rev: 0, freeze: 0,
@@ -67,7 +66,7 @@ function gate(v, ms) {
 }
 function mod(v) {
 	S.mod = v;
-	if (S.mode >= 3) apply();       // granulare, loop e wavetable seguono la mod in continuo
+	if (S.mode >= 3) apply();       // granulare e wavetable seguono la mod in continuo
 }
 function steptime(ms) { if (ms > 0) S.stepms = ms; }
 function anything() { post("gp_smp: unknown message " + messagename + "\n"); }
@@ -130,22 +129,7 @@ function apply() {
 			marks("spray", gp - sw, gp + sw, "grain", gp, gp + gs / dur, "pos", gp, -1);
 			break;
 		}
-		case 4: {  // loop a tempo: nota = punto di partenza a 1/16, mod = spray
-			const bars = LOOPBARS[Math.round(A * (LOOPBARS.length - 1))];
-			const lo = (((n60 % 16) + 16) % 16) / 16, gs = 20 + B * B * 230;
-			const sp = clamp(D * 0.2 + m * 0.3, 0, 1), sw = sp * 500 / dur;
-			gen("rs", 0); gen("re", 1);
-			gen("loopms", bars * 16 * S.stepms);
-			gen("loff", lo);
-			gen("gsize", gs);
-			gen("gdens", 5 + C * C * 95);
-			gen("spray", sp);
-			gen("ratio", ratioOf(S.tune));
-			gen("atk", 5); gen("rel", 40);
-			marks("loop " + barsLabel(bars), 0, 1, "spray", lo - sw, lo + sw, "grain", lo, lo + gs / dur, "start", lo, -1);
-			break;
-		}
-		case 5: {  // wavetable: nota = altezza, mod = posizione nella tavola
+		case 4: {  // wavetable: nota = altezza, mod = posizione nella tavola
 			const gp = clamp(A + m * 0.5, 0, 1), wl = Math.round(64 * Math.pow(2, B * 6));
 			const wn = Math.min(1, wl / frames), ws = gp * (1 - wn);
 			gen("gpos", gp);
@@ -157,7 +141,6 @@ function apply() {
 		}
 	}
 }
-function barsLabel(b) { return b < 1 ? "1/" + Math.round(1 / b) + " bar" : b + (b === 1 ? " bar" : " bars"); }
 
 // ---------- dal pannello ----------
 function sendPanel() {
@@ -173,7 +156,7 @@ function sendSlicesView() {
 }
 
 function mode(m) {
-	S.mode = clamp(Math.round(m), 0, 5);
+	S.mode = clamp(Math.round(m), 0, 4);
 	gen("mode", S.mode);
 	sendPanel();
 	apply();

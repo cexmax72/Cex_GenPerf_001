@@ -116,7 +116,7 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 | 4 | `gp.kick~` | pitch base | inviluppo amp + pitch | decay |
 | 5 | `gp.snare~` | pitch del tono | inviluppo | decay del rumore |
 | 6 | `gp.hat~` | cutoff | inviluppo | decay (chiuso/aperto) |
-| 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza, fetta, campione del kit o partenza del loop | colpo + inviluppo AR | secondo la modalità: partenza, altezza, posizione, spray |
+| 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza, fetta, campione del kit | colpo + inviluppo AR | secondo la modalità: partenza, altezza, posizione, spray |
 
 - **gp.synth~**: saw + sub quadra.
 - **gp.kick~**: sinusoide con inviluppo di pitch e tanh~.
@@ -130,7 +130,7 @@ I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. 
 
 | Parte | Ruolo |
 |---|---|
-| `gen~ gp_smp` (`patchers/gp_smp.gendsp`, codice in `code/gp_smp.genexpr`) | motore: 2 voci a testina con dissolvenza di 5 ms (one-shot, slice, kit), 16 grani con finestra di Hann (granulare, loop, freeze), oscillatore wavetable, scrittura nel buffer (registrazione). Uscite: audio, posizione di lettura 0..1 (-1 = silenzio), stato della registrazione |
+| `gen~ gp_smp` (`patchers/gp_smp.gendsp`, codice in `code/gp_smp.genexpr`) | motore: 2 voci a testina con dissolvenza di 5 ms (one-shot, slice, kit), 16 grani con finestra di Hann (granulare, freeze), oscillatore wavetable, scrittura nel buffer (registrazione). Uscite: audio, posizione di lettura 0..1 (-1 = silenzio), stato della registrazione |
 | `v8 gp_smp.js <traccia>` | traduce note/gate/mod e pannello in parametri del motore; calcola le fette (uguali o sui transienti: salto di energia logaritmica su blocchi di 512 campioni); carica i kit concatenando i file nel buffer principale; registrazione (dimensiona il buffer a 1/2/4 battute, poi normalizza) |
 | `buffer~ <t>_gpsmp` → `info~` | a lettura completata manda il nome del file e il bang di fine caricamento allo script |
 | `selector~ 2` | sorgente della registrazione: `adc~ 1` o `receive~ gp_mix` (il mix delle 8 tracce, inviato dalla patch principale con `send~ gp_mix`) |
@@ -194,3 +194,4 @@ node other/genera_patch.js
 - 06/12/2026: Launchpad: colonna destra = selezione in entrambe le viste (doppio tocco = Edit); Mute (CC 98) e Solo (CC 95) come modificatori tenuti; Solo + Reset = toglie i solo. Il parser MIDI gestisce anche il rilascio dei tasti (CC valore 0).
 - 06/12/2026: nuovo sampler gp.smp~ al posto di gp.sampler~: motore gen~ a 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o mix, fette uguali o sui transienti, kit da cartella, vista v8ui.
 - 06/12/2026: marker dei parametri nella vista del sampler, pulsante normalize, rate della mod a tempo (ratei, 1/16 … 4/1), UI tradotta in inglese (regola: tutte le UI in inglese, documentazione in italiano).
+- 06/12/2026: rimossa la modalità loop del sampler (gen~: wavetable passa a mode 4, via loopms/loff/lpos; gp_smp.js: mode 0..4). Launchpad: `closebang` -> `release` spegne i LED 11–99 e rimanda `0E 00` (Live mode). README con `media/patch_ui.png`.

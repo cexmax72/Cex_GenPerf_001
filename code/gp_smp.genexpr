@@ -4,8 +4,8 @@
 //
 // Modalità (Param mode):
 //   0 one-shot   1 slice   2 kit   -> testina di lettura sulla regione [rs, re), 2 voci con dissolvenza
-//   3 granulare  4 loop             -> nuvola di grani (16), nel loop la posizione avanza a tempo
-//   5 wavetable                     -> oscillatore che legge una finestra del campione
+//   3 granulare                     -> nuvola di grani (16)
+//   4 wavetable                     -> oscillatore che legge una finestra del campione
 // Freeze: congela la posizione corrente e la tiene suonando con i grani, finché resta attivo.
 // Registrazione: a ogni cambio di "rec" parte (o si ferma) la scrittura di in1 nel buffer.
 //
@@ -30,15 +30,13 @@ Param gpos(0);      // posizione 0..1 (granulare, wavetable)
 Param gsize(80);    // durata del grano in ms
 Param gdens(20);    // grani al secondo
 Param spray(0);     // casualità della posizione 0..1
-Param loopms(2000); // durata dell'intera regione nel loop (ms)
-Param loff(0);      // loop: partenza dopo un colpo, 0..1 della regione
 Param wfreq(110);   // wavetable: frequenza
 Param wlen(1024);   // wavetable: lunghezza della finestra (campioni)
 Param freeze(0);
 Param rec(0);       // contatore: ogni cambio avvia o ferma la registrazione
 
 History ltrig(0), env(0), estage(0), et(0), cur(0);
-History lpos(0), gacc(0), fpos(0), lfz(0), fz(0);
+History gacc(0), fpos(0), lfz(0), fz(0);
 History lrec(0), recon(0), wpos(0);
 
 len = dim(smp);
@@ -111,17 +109,8 @@ for (i = 0; i < 2; i += 1) {
 }
 
 // ---------- posizione dei grani ----------
-gmode = mode > 2.5 && mode < 4.5;
-cp = 0;
-if (mode > 3.5 && mode < 4.5) {         // loop a tempo: la posizione avanza in loopms
-	if (t) lpos = r0 + clamp(loff, 0, 1) * (r1 - r0);
-	lpos = lpos + (r1 - r0) / max(1, mstosamps(loopms));
-	if (lpos >= r1) lpos = lpos - (r1 - r0);
-	if (lpos < r0) lpos = r0;
-	cp = lpos;
-} else {
-	cp = gpos * len1;
-}
+gmode = mode > 2.5 && mode < 3.5;
+cp = gpos * len1;
 
 // ---------- wavetable ----------
 wl = clamp(wlen, 16, len1);
@@ -133,14 +122,14 @@ wt = peek(smp, wst + wph * wl, 0, index="samples", interp="linear", boundmode="w
 fzon = freeze > 0.5;
 if (fzon && lfz < 0.5) {
 	if (mode < 2.5) fpos = peek(vo, cur, 1);
-	else if (mode > 4.5) fpos = wst + wl * 0.5;
+	else if (mode > 3.5) fpos = wst + wl * 0.5;
 	else fpos = cp;
 }
 lfz = fzon;
 fz = fz + (fzon - fz) * 0.0005;         // circa 50 ms di dissolvenza
 center = fzon ? fpos : cp;
 
-// ---------- nuvola di grani (granulare, loop, freeze) ----------
+// ---------- nuvola di grani (granulare, freeze) ----------
 fzown = fzon && !gmode;                  // nelle altre modalità il freeze usa grani propri
 gs = fzown ? 150 : gsize;
 gd = fzown ? 25 : gdens;
@@ -199,6 +188,6 @@ if (gmode) {
 if (fzon) out2 = fpos / len1;
 else if (env <= 0) out2 = -1;
 else if (mode < 2.5) out2 = vposn;
-else if (mode > 4.5) out2 = (wst + wph * wl) / len1;
+else if (mode > 3.5) out2 = (wst + wph * wl) / len1;
 else out2 = cp / len1;
 out3 = recon;
