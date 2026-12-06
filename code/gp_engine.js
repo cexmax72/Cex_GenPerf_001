@@ -7,10 +7,13 @@
 //   steptime <ms>        durata in ms di un 1/16 (serve per la lunghezza dei gate)
 //   p <t> <param> <v>    imposta un parametro della traccia t (1..8)
 //   g root <0..11>       tonica globale
-//   g scale <0..8>       scala globale (vedi SCALES)
+//   g scale <0..9>       scala globale (vedi SCALES; 9 = custom, le note scelte sulla tastiera)
+//   g key <0..11>        accende o spegne una nota della scala (tastiera dell'interfaccia, C = 0)
 //   rnd <t>              rimescola ritmo e registro della traccia t
 //   sel <t>              seleziona la traccia mostrata nel pannello di dettaglio
 //   ps <param> <v>       imposta un parametro della traccia selezionata
+//                        (m1d m2d m3d <i> = destinazione dello slot di modulazione, indice in dests();
+//                         m1a m2a m3a <-100..100> = amount in %)
 //                        (ratei <0..11> = rate della mod come indice di RATES: 1/16 ... 4/1)
 //   reset                riporta tutte le tracce al passo 0
 //   dump                 rimanda all'interfaccia tutti i valori correnti
@@ -19,11 +22,14 @@
 //   outlet 0  <t> note <0..127>
 //             <t> gate <vel 0..1> <durata ms>
 //             <t> mod <0..1>
+//             <t> m_<param> <amount>     matrice di modulazione: somma degli amount (-3..3) per parametro della voce
 //   outlet 1  (interfaccia)
 //             <t> <param> set <v>        valori di ogni traccia (panoramica)
 //             d <param> set <v>          valori della traccia selezionata (pannello di dettaglio)
 //             sel <t>                    traccia selezionata
 //             g <param> set <v>          root / scala
+//             g keys <root> <12 x 0/1>   note accese della scala (tastiera)
+//             d m1d clear | append <nome> | set <i>   destinazioni del pannello Modulation
 //             play <pos1..pos8> <hit1..hit8>   passo corrente e colpi, a ogni bang
 
 autowatch = 1;
@@ -71,19 +77,24 @@ function rateIndex(v) {
 	return best;
 }
 
-// Assegnazione di default: 1-3 synth, 4-6 drum sintetizzate, 7-8 drum sampler
-const DEFAULTS = [
-	{ len: 16, hits: 5,  rot: 0, prob: 100, div: 1, gate: 60, loop: 8,  lock: 90,  oct: 3, range: 7,  mod: 2, rate: 32, mute: 0, solo: 0 }, // 1 synth basso
-	{ len: 13, hits: 5,  rot: 2, prob: 90,  div: 2, gate: 80, loop: 12, lock: 70,  oct: 5, range: 12, mod: 1, rate: 16, mute: 0, solo: 0 }, // 2 synth lead
-	{ len: 12, hits: 7,  rot: 0, prob: 70,  div: 1, gate: 25, loop: 16, lock: 50,  oct: 4, range: 10, mod: 0, rate: 8,  mute: 0, solo: 0 }, // 3 synth arpeggio
-	{ len: 16, hits: 4,  rot: 0, prob: 100, div: 1, gate: 50, loop: 8,  lock: 100, oct: 3, range: 0,  mod: 0, rate: 8,  mute: 0, solo: 0 }, // 4 kick
-	{ len: 16, hits: 2,  rot: 4, prob: 100, div: 1, gate: 50, loop: 8,  lock: 100, oct: 5, range: 0,  mod: 2, rate: 64, mute: 0, solo: 0 }, // 5 snare
-	{ len: 16, hits: 11, rot: 0, prob: 85,  div: 1, gate: 30, loop: 8,  lock: 80,  oct: 8, range: 6,  mod: 0, rate: 4,  mute: 0, solo: 0 }, // 6 hihat
-	{ len: 12, hits: 5,  rot: 1, prob: 60,  div: 1, gate: 100, loop: 8, lock: 60,  oct: 5, range: 5,  mod: 0, rate: 4,  mute: 0, solo: 0 }, // 7 sampler A
-	{ len: 7,  hits: 3,  rot: 0, prob: 80,  div: 2, gate: 100, loop: 8, lock: 90,  oct: 5, range: 3,  mod: 3, rate: 16, mute: 0, solo: 0 }  // 8 sampler B
-];
+// Valori di partenza: tutte le tracce uguali e vuote (nessun colpo, nessuna melodia, nessuna modulazione)
+const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, mod: 0, rate: 16, mute: 0, solo: 0 };
 
-const glob = { root: 0, scale: 2 };
+// Matrice di modulazione: per ogni traccia 3 slot destinazione + amount. Le destinazioni sono i parametri
+// del suono della voce (mandati come m_<nome> alla voce) e alcuni parametri del sequencer (applicati qui).
+const KIND = ["synth", "synth", "synth", "kick", "snare", "hat", "smp", "smp"];
+const VOICE_DESTS = {
+	synth: [["cutoff", "Cutoff"]],
+	kick: [["tune", "Tune"], ["punch", "Punch"], ["ptime", "P.Time"], ["decay", "Decay"], ["drive", "Drive"], ["click", "Click"]],
+	snare: [["tune", "Tune"], ["tdec", "T.Decay"], ["ndec", "N.Decay"], ["color", "Color"], ["mix", "Mix"], ["snap", "Snap"]],
+	hat: [["tone", "Tone"], ["decay", "Decay"], ["reso", "Reso"], ["metal", "Metal"]],
+	smp: [["A", "Knob A"], ["B", "Knob B"], ["C", "Knob C"], ["D", "Knob D"], ["tune", "Tune"]]
+};
+const SEQ_DESTS = [["prob", "Seq prob"], ["gate", "Seq gate"], ["range", "Seq range"]];
+const NSLOT = 3;
+function dests(i) { return [["none", "none"]].concat(VOICE_DESTS[KIND[i]], SEQ_DESTS); }
+
+const glob = { root: 0, scale: 0, mask: new Array(12).fill(1) };   // cromatica: tutte le note accese
 let stepms = 125;   // 120 BPM
 let tick = 0;
 let tracks = [];
@@ -92,7 +103,8 @@ function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function newTrack(i) {
 	return {
-		p: Object.assign({}, DEFAULTS[i]),
+		p: Object.assign({}, DEFAULT),
+		slots: Array.from({ length: NSLOT }, () => ({ d: 0, a: 0 })),
 		step: 0,                                   // passi eseguiti da questa traccia
 		reg: Math.floor(Math.random() * 65536),    // registro Turing
 		modv: 0,
@@ -125,11 +137,19 @@ function turing(tr) {
 	return (tr.reg & ((1 << bits) - 1)) / ((1 << bits) - 1);
 }
 
-function noteFor(tr, v) {
+// intervalli dalla tonica delle note accese sulla tastiera, in ordine
+function scaleSteps() {
+	const sc = [];
+	for (let i = 0; i < 12; i++) if (glob.mask[(glob.root + i) % 12]) sc.push(i);
+	return sc;
+}
+
+function noteFor(tr, v, range) {
 	const p = tr.p;
-	if (p.range === 0) return clamp(12 * p.oct, 0, 127);   // nota fissa (drum)
-	const sc = SCALES[glob.scale];
-	const deg = Math.min(Math.floor(v * (p.range + 1)), p.range);
+	if (range === 0) return clamp(12 * p.oct, 0, 127);   // nota fissa (drum)
+	const sc = scaleSteps();
+	if (sc.length === 0) return clamp(glob.root + 12 * p.oct, 0, 127);
+	const deg = Math.min(Math.floor(v * (range + 1)), range);
 	const n = glob.root + 12 * p.oct + 12 * Math.floor(deg / sc.length) + sc[deg % sc.length];
 	return clamp(n, 0, 127);
 }
@@ -167,7 +187,12 @@ function bang() {
 		if (tick % p.div !== 0) continue;
 		const s = tr.step % p.len;
 		pos[i] = s;
-		const hit = isHit(p, s) && !p.mute && (!anySolo || p.solo) && Math.random() * 100 < p.prob;
+		// destinazioni del sequencer nella matrice: prob, gate e range seguono la mod del passo precedente
+		const ms = modSums(tr);
+		const prob = clamp(p.prob + (ms.prob || 0) * tr.modv * 100, 0, 100);
+		const gatep = clamp(p.gate + (ms.gate || 0) * tr.modv * 100, 1, 100);
+		const range = clamp(Math.round(p.range + (ms.range || 0) * tr.modv * 24), 0, 24);
+		const hit = isHit(p, s) && !p.mute && (!anySolo || p.solo) && Math.random() * 100 < prob;
 		updateMod(tr, hit);
 		if (Math.abs(tr.modv - tr.lastmod) > 0.001) {
 			outlet(0, i + 1, "mod", tr.modv);
@@ -176,8 +201,8 @@ function bang() {
 		if (hit) {
 			const v = turing(tr);
 			const vel = (s % 4 === 0) ? 1.0 : 0.7;   // accento sui quarti del pattern
-			const dur = Math.max(5, stepms * p.div * p.gate / 100);
-			outlet(0, i + 1, "note", noteFor(tr, v));
+			const dur = Math.max(5, stepms * p.div * gatep / 100);
+			outlet(0, i + 1, "note", noteFor(tr, v, range));
 			outlet(0, i + 1, "gate", vel, dur);
 			hits[i] = 1;
 		}
@@ -200,7 +225,35 @@ function ps(name, v) { p(selected, name, v); }
 
 function steptime(ms) { if (ms > 0) stepms = ms; }
 
+// somma degli amount (in unità: 100% = 1) per destinazione
+function modSums(tr) {
+	const sums = {};
+	const ds = dests(tracks.indexOf(tr));
+	for (const sl of tr.slots) {
+		if (sl.d <= 0 || sl.a === 0) continue;
+		const n = ds[sl.d][0];
+		sums[n] = (sums[n] || 0) + sl.a / 100;
+	}
+	return sums;
+}
+
+// manda alla voce gli amount di tutte le sue destinazioni (0 dove non c'è modulazione)
+function sendVoiceMods(i) {
+	const sums = modSums(tracks[i]);
+	for (const [n] of VOICE_DESTS[KIND[i]]) outlet(0, i + 1, "m_" + n, sums[n] || 0);
+}
+
+function slot(t, name, v) {
+	const tr = tracks[t - 1];
+	const k = +name[1] - 1;
+	if (name[2] === "d") tr.slots[k].d = clamp(Math.round(v), 0, dests(t - 1).length - 1);
+	else tr.slots[k].a = clamp(Math.round(v), -100, 100);
+	sendVoiceMods(t - 1);
+	if (t === selected) outlet(1, "d", name, "set", name[2] === "d" ? tr.slots[k].d : tr.slots[k].a);
+}
+
 function p(t, name, v) {
+	if (/^m[1-3][da]$/.test(name) && tracks[t - 1]) { slot(t, name, v); return; }
 	if (name === "ratei") { name = "rate"; v = RATES[Math.max(0, Math.min(RATES.length - 1, Math.round(v)))]; }
 	const tr = tracks[t - 1];
 	if (!tr || !(name in LIMITS)) { post("gp_engine: unknown parameter " + t + " " + name + "\n"); return; }
@@ -214,9 +267,42 @@ function p(t, name, v) {
 	}
 }
 
+const CUSTOM = SCALES.length;   // indice della scala "custom" (note scelte sulla tastiera)
+
+function presetMask(root, sc) {
+	const m = new Array(12).fill(0);
+	for (const iv of SCALES[sc]) m[(root + iv) % 12] = 1;
+	return m;
+}
+
+// la scala preset che corrisponde alle note accese, oppure custom
+function matchScale() {
+	for (let sc = 0; sc < SCALES.length; sc++)
+		if (presetMask(glob.root, sc).every((b, i) => b === glob.mask[i])) return sc;
+	return CUSTOM;
+}
+
+function sendKeys() {
+	outlet(1, "g", "keys", glob.root, ...glob.mask);
+	outlet(1, "g", "scale", "set", glob.scale);
+}
+
 function g(name, v) {
-	if (name === "root") glob.root = clamp(Math.round(v), 0, 11);
-	else if (name === "scale") glob.scale = clamp(Math.round(v), 0, SCALES.length - 1);
+	v = Math.round(v);
+	if (name === "root") {
+		const r = clamp(v, 0, 11);
+		if (glob.scale < CUSTOM) glob.mask = presetMask(r, glob.scale);
+		else glob.mask = glob.mask.map((_, i) => glob.mask[(i - (r - glob.root) + 24) % 12]);   // trasporta le note scelte
+		glob.root = r;
+	} else if (name === "scale") {
+		glob.scale = clamp(v, 0, CUSTOM);
+		if (glob.scale < CUSTOM) glob.mask = presetMask(glob.root, glob.scale);
+	} else if (name === "key") {
+		const k = clamp(v, 0, 11);
+		glob.mask[k] = glob.mask[k] ? 0 : 1;
+		glob.scale = matchScale();
+	} else return;
+	sendKeys();
 }
 
 function rnd(t) {
@@ -239,14 +325,25 @@ function dumpTrack(i) {
 }
 
 function dumpDetail() {
-	for (const name of PARAMS) outlet(1, "d", name, "set", tracks[selected - 1].p[name]);
-	outlet(1, "d", "ratei", "set", rateIndex(tracks[selected - 1].p.rate));
+	const tr = tracks[selected - 1];
+	for (const name of PARAMS) outlet(1, "d", name, "set", tr.p[name]);
+	outlet(1, "d", "ratei", "set", rateIndex(tr.p.rate));
+	// pannello Modulation: destinazioni possibili per la voce della traccia, poi i valori degli slot
+	const ds = dests(selected - 1);
+	tr.slots.forEach((sl, k) => {
+		const n = "m" + (k + 1);
+		outlet(1, "d", n + "d", "clear");
+		for (const [, label] of ds) outlet(1, "d", n + "d", "append", label);
+		outlet(1, "d", n + "d", "set", sl.d);
+		outlet(1, "d", n + "a", "set", sl.a);
+	});
 }
 
 function dump() {
 	for (let i = 0; i < NT; i++) dumpTrack(i);
 	outlet(1, "g", "root", "set", glob.root);
-	outlet(1, "g", "scale", "set", glob.scale);
+	sendKeys();
+	for (let i = 0; i < NT; i++) sendVoiceMods(i);
 	outlet(1, "sel", selected);
 	dumpDetail();
 }

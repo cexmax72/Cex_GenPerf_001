@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Synth voice: saw + square sub, lores~ filter with cutoff from mod, envelope from gate.",
+					"text": "Synth voice: saw + square sub, lores~ filter, envelope from gate. Mod matrix: m_cutoff.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -60,7 +60,7 @@
 					"outlettype": [
 						""
 					],
-					"comment": "note / gate / mod",
+					"comment": "note / gate / mod / m_cutoff",
 					"patching_rect": [
 						20,
 						60,
@@ -73,10 +73,11 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "route note gate mod",
+					"text": "route note gate mod m_cutoff",
 					"numinlets": 2,
-					"numoutlets": 4,
+					"numoutlets": 5,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -85,7 +86,7 @@
 					"patching_rect": [
 						20,
 						100,
-						145,
+						208,
 						22
 					],
 					"id": "obj-4"
@@ -221,8 +222,8 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "scale 0. 1. 200. 6000.",
-					"numinlets": 6,
+					"text": "pak 0. 0.",
+					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
 						""
@@ -230,10 +231,28 @@
 					"patching_rect": [
 						300,
 						140,
-						166,
+						75,
 						22
 					],
 					"id": "obj-12"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "expr min(max(1200.*pow(2., $f1*$f2*3.), 60.), 12000.)",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						300,
+						170,
+						383,
+						22
+					],
+					"id": "obj-13"
 				}
 			},
 			{
@@ -247,11 +266,11 @@
 					],
 					"patching_rect": [
 						300,
-						170,
+						200,
 						49,
 						22
 					],
-					"id": "obj-13"
+					"id": "obj-14"
 				}
 			},
 			{
@@ -266,11 +285,11 @@
 					],
 					"patching_rect": [
 						300,
-						200,
+						230,
 						47,
 						22
 					],
-					"id": "obj-14"
+					"id": "obj-15"
 				}
 			},
 			{
@@ -288,7 +307,7 @@
 						126,
 						22
 					],
-					"id": "obj-15"
+					"id": "obj-16"
 				}
 			},
 			{
@@ -307,7 +326,7 @@
 						47,
 						22
 					],
-					"id": "obj-16"
+					"id": "obj-17"
 				}
 			},
 			{
@@ -325,7 +344,7 @@
 						40,
 						22
 					],
-					"id": "obj-17"
+					"id": "obj-18"
 				}
 			},
 			{
@@ -343,7 +362,7 @@
 						54,
 						22
 					],
-					"id": "obj-18"
+					"id": "obj-19"
 				}
 			},
 			{
@@ -358,22 +377,22 @@
 						30,
 						30
 					],
-					"id": "obj-19"
+					"id": "obj-20"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "mod = cutoff 200..6000 Hz",
+					"text": "cutoff 1200 Hz, moved by the mod matrix (m_cutoff)",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
 						300,
-						230,
-						200,
+						260,
+						300,
 						20
 					],
-					"id": "obj-20"
+					"id": "obj-21"
 				}
 			}
 		],
@@ -501,6 +520,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-4",
+						3
+					],
+					"destination": [
+						"obj-12",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-12",
 						0
 					],
@@ -529,6 +560,18 @@
 						0
 					],
 					"destination": [
+						"obj-15",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						0
+					],
+					"destination": [
 						"obj-11",
 						1
 					]
@@ -541,7 +584,7 @@
 						1
 					],
 					"destination": [
-						"obj-15",
+						"obj-16",
 						0
 					]
 				}
@@ -549,11 +592,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-15",
+						"obj-16",
 						0
 					],
 					"destination": [
-						"obj-16",
+						"obj-17",
 						0
 					]
 				}
@@ -565,20 +608,8 @@
 						0
 					],
 					"destination": [
-						"obj-17",
+						"obj-18",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-16",
-						0
-					],
-					"destination": [
-						"obj-17",
-						1
 					]
 				}
 			},
@@ -590,7 +621,7 @@
 					],
 					"destination": [
 						"obj-18",
-						0
+						1
 					]
 				}
 			},
@@ -602,6 +633,18 @@
 					],
 					"destination": [
 						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-19",
+						0
+					],
+					"destination": [
+						"obj-20",
 						0
 					]
 				}

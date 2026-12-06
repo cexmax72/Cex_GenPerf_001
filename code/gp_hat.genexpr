@@ -3,18 +3,22 @@
 // filtro passa-alto risonante a variabile di stato (TPT), inviluppo esponenziale.
 // Il generatore other/genera_patch.js lo inserisce in patchers/gp_hat.gendsp: modifica questo file e rigenera.
 //
-// Parametri del suono: arrivano dal pannello Drum della patch principale (messaggi "<nome> <valore>").
+// Parametri del suono: dal pannello Drum della patch principale (messaggi "<nome> <valore>").
+// Matrice di modulazione: m_<nome> = amount (-3..3) dal motore, applicato con mod (0..1).
 // out1 audio
 
 Param trig(0);      // contatore: ogni cambio è un colpo
 Param vel(1);       // 0..1
-Param note(60);     // nota della traccia: sposta il taglio di ±2.5 ottave sull'intera gamma MIDI
-Param mod(0.5);     // modulazione della traccia 0..1
-Param tone(8000);   // taglio del passa-alto, Hz (anche l'altezza delle onde quadre)
+Param note(48);     // nota della traccia: il taglio segue la nota (48 = C3 = Tone, +12 = un'ottava sopra)
+Param mod(0);       // modulazione della traccia 0..1
+Param tone(6000);   // taglio del passa-alto, Hz (2000..10000; anche l'altezza delle onde quadre)
 Param decay(60);    // decadimento, ms (corto = chiuso, lungo = aperto)
 Param reso(0.3);    // risonanza del filtro 0..0.95
 Param metal(0.3);   // 0 solo rumore, 1 solo onde quadre
-Param mdepth(0.5);  // quanto la mod agisce sul decay
+Param m_tone(0);
+Param m_decay(0);
+Param m_reso(0);
+Param m_metal(0);
 
 History ltrig(0), env(0), amp(0), ic1(0), ic2(0);
 History p1(0), p2(0), p3(0), p4(0), p5(0), p6(0);
@@ -26,12 +30,16 @@ if (t) {
 	amp = clamp(vel, 0, 1);
 }
 
-md = clamp(1 + mdepth * (mod * 2 - 1), 0.05, 2);
-env = env * exp(-6.9 / mstosamps(max(5, decay * md)));
+sr = samplerate;
+to = clamp(tone * pow(2, m_tone * mod * 2), 1000, 12000);
+dc = clamp(decay * pow(2, m_decay * mod * 3), 5, 6000);
+rs = clamp(reso + m_reso * mod, 0, 0.95);
+mt = clamp(metal + m_metal * mod, 0, 1);
+
+env = env * exp(-6.9 / mstosamps(dc));
 
 // sei onde quadre alle frequenze della 808, scalate con Tone
-sr = samplerate;
-r = tone / 8000 / sr;
+r = to / 8000 / sr;
 p1 = wrap(p1 + 205.3 * r, 0, 1);
 p2 = wrap(p2 + 304.4 * r, 0, 1);
 p3 = wrap(p3 + 369.6 * r, 0, 1);
@@ -40,13 +48,12 @@ p5 = wrap(p5 + 540.0 * r, 0, 1);
 p6 = wrap(p6 + 800.0 * r, 0, 1);
 sq = (p1 < 0.5 ? 1 : -1) + (p2 < 0.5 ? 1 : -1) + (p3 < 0.5 ? 1 : -1)
 	+ (p4 < 0.5 ? 1 : -1) + (p5 < 0.5 ? 1 : -1) + (p6 < 0.5 ? 1 : -1);
-mt = clamp(metal, 0, 1);
 x = noise() * (1 - mt) + sq / 6 * mt;
 
 // passa-alto risonante
-fc = clamp(tone * pow(2, (note - 60) / 24), 200, sr * 0.45);
+fc = clamp(to * pow(2, (note - 48) / 12), 500, sr * 0.45);
 g = tan(pi * fc / sr);
-k = 2 - 2 * clamp(reso, 0, 0.95);
+k = 2 - 2 * rs;
 a1 = 1 / (1 + g * (g + k));
 a2 = g * a1;
 a3 = g * a2;

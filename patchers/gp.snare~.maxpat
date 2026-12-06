@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Synth snare (gen~ gp_snare): tone + high-pass noise with snap. mod = noise decay.",
+					"text": "Synth snare (gen~ gp_snare): tone + high-pass noise with snap. Mod matrix: m_<param>.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

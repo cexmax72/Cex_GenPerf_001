@@ -2,20 +2,27 @@
 // Kick sintetica (codebox di gen~): sinusoide con inviluppo di pitch, click d'attacco, saturazione tanh.
 // Il generatore other/genera_patch.js la inserisce in patchers/gp_kick.gendsp: modifica questo file e rigenera.
 //
-// Parametri del suono: arrivano dal pannello Drum della patch principale (messaggi "<nome> <valore>").
+// Parametri del suono: dal pannello Drum della patch principale (messaggi "<nome> <valore>").
+// Matrice di modulazione: m_<nome> = amount (-3..3, somma dei 3 slot) dal motore; il valore
+// effettivo è il parametro più amount × mod (0..1) sulla sua scala.
 // out1 audio
 
 Param trig(0);      // contatore: ogni cambio è un colpo
 Param vel(1);       // 0..1
-Param note(36);     // nota della traccia
-Param mod(0.5);     // modulazione della traccia 0..1
+Param note(48);     // nota della traccia: 48 (C3) = 50 Hz
+Param mod(0);       // modulazione della traccia 0..1
 Param tune(0);      // semitoni, -24..24
 Param punch(4);     // pitch all'attacco, multiplo della frequenza base (1..8)
 Param ptime(40);    // durata dell'inviluppo di pitch, ms
 Param decay(300);   // decadimento dell'ampiezza, ms
 Param drive(1.5);   // saturazione 1..10
 Param click(0.2);   // livello del click d'attacco 0..1
-Param mdepth(0.5);  // quanto la mod agisce sul decay: 0 niente, 1 da 0 a 2 volte
+Param m_tune(0);
+Param m_punch(0);
+Param m_ptime(0);
+Param m_decay(0);
+Param m_drive(0);
+Param m_click(0);
 
 History ltrig(0), aenv(0), penv(0), cenv(0), ph(0), amp(0);
 
@@ -29,14 +36,20 @@ if (t) {
 	amp = clamp(vel, 0, 1);
 }
 
+// valori effettivi con la modulazione: semitoni ±24, tempi ×/÷ 8, gli altri sulla loro scala
+tu = tune + m_tune * mod * 24;
+pu = clamp(punch + m_punch * mod * 7, 1, 8);
+pt = clamp(ptime * pow(2, m_ptime * mod * 3), 1, 1000);
+dc = clamp(decay * pow(2, m_decay * mod * 3), 10, 8000);
+dr = clamp(drive + m_drive * mod * 9, 1, 10);
+ck = clamp(click + m_click * mod, 0, 1);
+
 // decadimenti esponenziali: -60 dB in "decay" ms, -40 dB in "ptime" ms, click di 4 ms
-dec = max(10, decay * clamp(1 + mdepth * (mod * 2 - 1), 0.05, 2));
-aenv = aenv * exp(-6.9 / mstosamps(dec));
-penv = penv * exp(-4.6 / mstosamps(max(1, ptime)));
+aenv = aenv * exp(-6.9 / mstosamps(dc));
+penv = penv * exp(-4.6 / mstosamps(pt));
 cenv = cenv * exp(-6.9 / mstosamps(4));
 
-f = mtof(note + tune) * (1 + (punch - 1) * penv);
+f = 50 * pow(2, (note - 48 + tu) / 12) * (1 + (pu - 1) * penv);
 ph = wrap(ph + f / samplerate, 0, 1);
-s = sin(ph * twopi) * aenv + click * cenv * noise();
-d = max(drive, 1);
-out1 = tanh(s * d) / tanh(d) * amp * 0.8;
+s = sin(ph * twopi) * aenv + ck * cenv * noise();
+out1 = tanh(s * dr) / tanh(dr) * amp * 0.8;

@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Synth kick (gen~ gp_kick): sine with pitch envelope, click, tanh drive. mod = decay.",
+					"text": "Synth kick (gen~ gp_kick): sine with pitch envelope, click, tanh drive. Mod matrix: m_<param>.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

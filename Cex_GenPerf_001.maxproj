@@ -85,6 +85,10 @@
 			"gp_smpview.js": {
 				"kind": "javascript",
 				"local": 1
+			},
+			"gp_keys.js": {
+				"kind": "javascript",
+				"local": 1
 			}
 		}
 	},

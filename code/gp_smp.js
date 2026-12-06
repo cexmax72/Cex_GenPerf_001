@@ -6,11 +6,12 @@
 // Argomento: numero di traccia (buffer~ <t>_gpsmp, buffer~ temporaneo <t>_gptmp)
 //
 // Inlet 0:
-//   note <n> | gate <vel> <ms> | mod <0..1>        dal sequencer
+//   note <n> | gate <vel> <ms> | mod <0..1>        dal sequencer (nota 48 = C3 = altezza originale)
+//   m_A m_B m_C m_D m_tune <amount>                matrice di modulazione: manopola + amount × mod
 //   steptime <ms>                                  durata di un 1/16
 //   mode <0..4>                                    one-shot, slice, kit, granulare, wavetable
 //   ui <A|B|C|D> <0..1>                            le quattro manopole (significato secondo la modalità)
-//   tune <semitoni> | modamt <0..1> | rev <0/1> | freeze <0/1>
+//   tune <semitoni> | rev <0/1> | freeze <0/1>
 //   nslices <0..3> (4/8/16/32) | cut <0/1> (uguali/transienti)
 //   rec <0/1> | recsrc <0/1> (ingresso/mix) | recbars <0..2> (1/2/4 battute)
 //   replace [percorso] | kit [cartella] | drop <percorso> | droptype <tipo>
@@ -41,8 +42,8 @@ const knobs = DEF.map(a => a.slice());
 const NSL = [4, 8, 16, 32], BARS = [1, 2, 4];
 
 const S = {
-	mode: 0, tune: 0, modamt: 0.5, rev: 0, freeze: 0,
-	note: 60, mod: 0, vel: 1, dur: 100, stepms: 125,
+	mode: 0, tune: 0, rev: 0, freeze: 0,
+	note: 48, mod: 0, mm: { A: 0, B: 0, C: 0, D: 0, tune: 0 }, vel: 1, dur: 100, stepms: 125,
 	nsl: 16, cut: 0, recbars: 1, recording: false, trigc: 0, recc: 0,
 	sliceStarts: [0, 1], kitStarts: null, fileName: "", dropType: "",
 	frames: 1, durms: 1, marksKey: "",
@@ -66,8 +67,16 @@ function gate(v, ms) {
 }
 function mod(v) {
 	S.mod = v;
-	if (S.mode >= 3) apply();       // granulare e wavetable seguono la mod in continuo
+	if (S.mode >= 3 && modOn()) apply();   // granulare e wavetable seguono la mod in continuo
 }
+// matrice di modulazione: amount per manopola (somma degli slot, 1 = 100%)
+const modOn = () => Object.keys(S.mm).some(k => S.mm[k] !== 0);
+function setmm(k, v) { S.mm[k] = +v || 0; apply(); }
+function m_A(v) { setmm("A", v); }
+function m_B(v) { setmm("B", v); }
+function m_C(v) { setmm("C", v); }
+function m_D(v) { setmm("D", v); }
+function m_tune(v) { setmm("tune", v); }
 function steptime(ms) { if (ms > 0) S.stepms = ms; }
 function anything() { post("gp_smp: unknown message " + messagename + "\n"); }
 
@@ -86,55 +95,56 @@ function marks(...m) {
 }
 
 function apply() {
-	const [A, B, C, D] = knobs[S.mode];
+	// manopole effettive: valore + amount × mod; Tune: ±24 semitoni per amount 1
+	const [A, B, C, D] = knobs[S.mode].map((v, i) => clamp(v + S.mm[KEYS[i]] * S.mod, 0, 1));
+	const tn = S.tune + S.mm.tune * S.mod * 24;
 	const atk = 1 + C * C * 500, rel = 5 + D * D * 2000;
-	const m = S.mod * S.modamt;
-	const n60 = Math.round(S.note) - 60;
+	const n48 = Math.round(S.note) - 48;
 	const dur = Math.max(1, S.durms), frames = Math.max(1, S.frames);
 	gen("vel", S.vel);
 	gen("dur", S.dur);
 	gen("rev", S.rev);
 	switch (S.mode) {
-		case 0: {   // one-shot: nota = altezza, mod = punto di partenza
-			const st = clamp(A + m * 0.5, 0, 0.99);
+		case 0: {   // one-shot: nota = altezza
+			const st = clamp(A, 0, 0.99);
 			const en = st + (1 - st) * Math.max(0.01, B);
 			gen("rs", st);
 			gen("re", en);
-			gen("ratio", ratioOf(S.note - 60 + S.tune));
+			gen("ratio", ratioOf(n48 + tn));
 			gen("atk", atk); gen("rel", rel);
 			marks("", st, en, "start", st, -1, "end", en, -1);
 			break;
 		}
-		case 1: case 2: {   // slice / kit: nota = quale fetta, mod = altezza
+		case 1: case 2: {   // slice / kit: nota = quale fetta
 			const r = regions(), n = r.length - 1;
 			const shift = Math.round(A * (n - 1));
-			const idx = (((n60 + shift) % n) + n) % n;
+			const idx = (((n48 + shift) % n) + n) % n;
 			const en = r[idx] + (r[idx + 1] - r[idx]) * Math.max(0.05, B);
 			gen("rs", r[idx]);
 			gen("re", en);
-			gen("ratio", ratioOf(S.tune + m * 12));
+			gen("ratio", ratioOf(tn));
 			gen("atk", atk); gen("rel", rel);
 			marks((S.mode === 2 ? "sample " : "slice ") + (idx + 1), r[idx], en, "shift", r[shift], -1);
 			break;
 		}
-		case 3: {  // granulare: nota = altezza dei grani, mod = posizione
-			const gp = clamp(A + m * 0.5, 0, 1), gs = 10 + B * B * 490;
+		case 3: {  // granulare: nota = altezza dei grani
+			const gp = A, gs = 10 + B * B * 490;
 			const sw = D * 500 / dur;              // spray: fino a +/- 0.5 s
 			gen("gpos", gp);
 			gen("gsize", gs);
 			gen("gdens", 1 + C * C * 99);
 			gen("spray", D);
-			gen("ratio", ratioOf(S.note - 60 + S.tune));
+			gen("ratio", ratioOf(n48 + tn));
 			gen("atk", 20); gen("rel", 400);
 			marks("spray", gp - sw, gp + sw, "grain", gp, gp + gs / dur, "pos", gp, -1);
 			break;
 		}
-		case 4: {  // wavetable: nota = altezza, mod = posizione nella tavola
-			const gp = clamp(A + m * 0.5, 0, 1), wl = Math.round(64 * Math.pow(2, B * 6));
+		case 4: {  // wavetable: nota = altezza (48 = C3 = 130.8 Hz)
+			const gp = A, wl = Math.round(64 * Math.pow(2, B * 6));
 			const wn = Math.min(1, wl / frames), ws = gp * (1 - wn);
 			gen("gpos", gp);
 			gen("wlen", wl);
-			gen("wfreq", 440 * Math.pow(2, (S.note + S.tune - 69) / 12));
+			gen("wfreq", 440 * Math.pow(2, (S.note + tn - 69) / 12));
 			gen("atk", atk); gen("rel", rel);
 			marks("window " + wl, ws, ws + wn, "pos", ws, -1);
 			break;
@@ -168,7 +178,6 @@ function ui(k, v) {
 	apply();
 }
 function tune(v) { S.tune = v; apply(); }
-function modamt(v) { S.modamt = v; apply(); }
 function rev(v) { S.rev = v ? 1 : 0; apply(); }
 function freeze(v) {
 	S.freeze = v ? 1 : 0;

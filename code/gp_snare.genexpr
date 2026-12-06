@@ -3,20 +3,26 @@
 // (filtro a variabile di stato TPT) con un colpo corto all'attacco (snap).
 // Il generatore other/genera_patch.js la inserisce in patchers/gp_snare.gendsp: modifica questo file e rigenera.
 //
-// Parametri del suono: arrivano dal pannello Drum della patch principale (messaggi "<nome> <valore>").
+// Parametri del suono: dal pannello Drum della patch principale (messaggi "<nome> <valore>").
+// Matrice di modulazione: m_<nome> = amount (-3..3) dal motore, applicato con mod (0..1).
 // out1 audio
 
 Param trig(0);      // contatore: ogni cambio è un colpo
 Param vel(1);       // 0..1
-Param note(60);     // nota della traccia: altezza del tono
-Param mod(0.5);     // modulazione della traccia 0..1
+Param note(48);     // nota della traccia: 48 (C3) = tono a 180 Hz
+Param mod(0);       // modulazione della traccia 0..1
 Param tune(0);      // semitoni, -24..24
 Param tdec(80);     // decadimento del tono, ms
 Param ndec(180);    // decadimento del rumore, ms
 Param color(1800);  // taglio del passa-alto sul rumore, Hz
 Param mix(0.5);     // 0 solo tono, 1 solo rumore
 Param snap(0.3);    // colpo di rumore molto corto all'attacco 0..1
-Param mdepth(0.5);  // quanto la mod agisce sul decadimento del rumore
+Param m_tune(0);
+Param m_tdec(0);
+Param m_ndec(0);
+Param m_color(0);
+Param m_mix(0);
+Param m_snap(0);
 
 History ltrig(0), tenv(0), nenv(0), senv(0), ph(0), amp(0), ic1(0), ic2(0);
 
@@ -30,18 +36,25 @@ if (t) {
 	amp = clamp(vel, 0, 1);
 }
 
-md = clamp(1 + mdepth * (mod * 2 - 1), 0.05, 2);
-tenv = tenv * exp(-6.9 / mstosamps(max(5, tdec)));
-nenv = nenv * exp(-6.9 / mstosamps(max(5, ndec * md)));
+sr = samplerate;
+tu = tune + m_tune * mod * 24;
+td = clamp(tdec * pow(2, m_tdec * mod * 3), 5, 4000);
+nd = clamp(ndec * pow(2, m_ndec * mod * 3), 5, 8000);
+co = clamp(color * pow(2, m_color * mod * 3), 50, sr * 0.45);
+mx = clamp(mix + m_mix * mod, 0, 1);
+sn = clamp(snap + m_snap * mod, 0, 1);
+
+tenv = tenv * exp(-6.9 / mstosamps(td));
+nenv = nenv * exp(-6.9 / mstosamps(nd));
 senv = senv * exp(-6.9 / mstosamps(12));
 
 // tono
-f = mtof(note + tune) * (1 + 0.5 * tenv * tenv);
-ph = wrap(ph + f / samplerate, 0, 1);
+f = 180 * pow(2, (note - 48 + tu) / 12) * (1 + 0.5 * tenv * tenv);
+ph = wrap(ph + f / sr, 0, 1);
 tone = sin(ph * twopi) * tenv;
 
 // rumore passa-alto
-g = tan(pi * clamp(color, 50, samplerate * 0.45) / samplerate);
+g = tan(pi * co / sr);
 k = 1.2;
 a1 = 1 / (1 + g * (g + k));
 a2 = g * a1;
@@ -53,7 +66,6 @@ v2 = ic2 + a2 * ic1 + a3 * v3;
 ic1 = 2 * v1 - ic1;
 ic2 = 2 * v2 - ic2;
 hp = x - k * v1 - v2;
-nz = hp * (nenv + snap * senv * 1.5);
+nz = hp * (nenv + sn * senv * 1.5);
 
-m = clamp(mix, 0, 1);
-out1 = (tone * (1 - m) + nz * m) * amp * 0.9;
+out1 = (tone * (1 - mx) + nz * mx) * amp * 0.9;

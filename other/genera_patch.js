@@ -30,7 +30,7 @@ function io(text) {
 		'gp.smp~': [1, 2, [S, '']], 'gp.cv~': [1, 0],
 		'gen~': [1, 3, [S, S, S]], 'snapshot~': [2, 1], 'selector~': [3, 1, [S]], 'adc~': [1, 1, [S]],
 		'receive~': [1, 1, [S]], 'opendialog': [1, 2],
-		'counter': [5, 4], 'sel': [1, nargs + 1], 'thispatcher': [1, 2], 'dac~': [1, 0], '>': [2, 1], 'maximum': [2, 1]
+		'counter': [5, 4], 'pak': [Math.max(1, nargs), 1], 'sel': [1, nargs + 1], 'thispatcher': [1, 2], 'dac~': [1, 0], '>': [2, 1], 'maximum': [2, 1]
 	};
 	if (c === 'gen~') return text.includes('gp_smp') ? [1, 3, [S, S, S]] : [1, 1, [S]];
 	if (c === 'expr') {
@@ -123,14 +123,28 @@ class Patcher {
 		if (opts.hidden) b.hidden = 1;
 		return this.add(b, pres);
 	}
-	// live.gain~ mono orizzontale, in dB
-	gain(name, short, x, y, pres, init = -12) {
-		return this.add({ maxclass: 'live.gain~', numinlets: 1, numoutlets: 4, outlettype: ['signal', '', 'float', 'list'],
-			channels: 1, orientation: 1, showname: 0, shownumber: 1, parameter_enable: 1,
+	// live.gain~ orizzontale (mono o stereo), in dB
+	gain(name, short, x, y, pres, init = -12, ch = 1) {
+		const sig = new Array(ch).fill('signal');
+		return this.add({ maxclass: 'live.gain~', numinlets: ch, numoutlets: ch + 3, outlettype: sig.concat(['', 'float', 'list']),
+			channels: ch, orientation: 1, showname: 0, shownumber: 1, parameter_enable: 1,
 			patching_rect: [x, y, 100, 20], varname: name,
 			saved_attribute_attributes: { valueof: { parameter_longname: name, parameter_shortname: short, parameter_type: 0,
 				parameter_mmin: -70, parameter_mmax: 6, parameter_initial_enable: 1, parameter_initial: [init],
 				parameter_unitstyle: 4, parameter_modmode: 0 } } }, pres);
+	}
+	// umenu (voci riempite da messaggi clear / append)
+	umenu(x, y, pres) {
+		return this.add({ maxclass: 'umenu', numinlets: 1, numoutlets: 3, outlettype: ['int', '', ''],
+			parameter_enable: 0, items: [], patching_rect: [x, y, 130, 22] }, pres);
+	}
+	// live.numbox intero (unit 5 = %)
+	numbox(name, short, min, max, x, y, pres, unit = 5) {
+		return this.add({ maxclass: 'live.numbox', numinlets: 1, numoutlets: 2, outlettype: ['', 'float'],
+			parameter_enable: 1, patching_rect: [x, y, 50, 15], varname: name,
+			saved_attribute_attributes: { valueof: { parameter_longname: name, parameter_shortname: short, parameter_type: 1,
+				parameter_mmin: min, parameter_mmax: max, parameter_initial_enable: 1, parameter_initial: [0],
+				parameter_unitstyle: unit, parameter_modmode: 0 } } }, pres);
 	}
 	// live.menu
 	menu(name, items, x, y, pres, init = 0) {
@@ -193,9 +207,9 @@ function header(P, title, desc) {
 
 function synth() {
 	const P = new Patcher([120, 120, 760, 520]);
-	header(P, 'gp.synth~', 'Synth voice: saw + square sub, lores~ filter with cutoff from mod, envelope from gate.');
-	const inl = P.inlet(20, 60, 'note / gate / mod');
-	const rt = P.obj('route note gate mod', 20, 100);
+	header(P, 'gp.synth~', 'Synth voice: saw + square sub, lores~ filter, envelope from gate. Mod matrix: m_cutoff.');
+	const inl = P.inlet(20, 60, 'note / gate / mod / m_cutoff');
+	const rt = P.obj('route note gate mod m_cutoff', 20, 100);
 	P.link(inl, 0, rt, 0);
 	// pitch con glide
 	const mt = P.obj('mtof', 20, 140);
@@ -209,10 +223,12 @@ function synth() {
 	// filtro
 	const lp = P.obj('lores~ 1200 0.6', 20, 310);
 	P.link(saw, 0, lp, 0); P.link(sub, 0, lp, 0);
-	const sc = P.obj('scale 0. 1. 200. 6000.', 300, 140);
-	const cm = P.msg('$1 20', 300, 170);
-	const cl = P.obj('line~', 300, 200);
-	P.link(rt, 2, sc, 0); P.link(sc, 0, cm, 0); P.link(cm, 0, cl, 0); P.link(cl, 0, lp, 1);
+	// cutoff = 1200 Hz × 2^(amount × mod × 3): la matrice lo sposta fino a ±3 ottave per slot
+	const pk = P.obj('pak 0. 0.', 300, 140);
+	const sc = P.obj('expr min(max(1200.*pow(2.\, $f1*$f2*3.)\, 60.)\, 12000.)', 300, 170);
+	const cm = P.msg('$1 20', 300, 200);
+	const cl = P.obj('line~', 300, 230);
+	P.link(rt, 2, pk, 0); P.link(rt, 3, pk, 1); P.link(pk, 0, sc, 0); P.link(sc, 0, cm, 0); P.link(cm, 0, cl, 0); P.link(cl, 0, lp, 1);
 	// inviluppo: attacco 5 ms, tiene per la durata del gate, rilascio 200 ms
 	const env = P.msg('$1 5 $1 $2 0 200', 160, 140);
 	const el = P.obj('line~', 160, 200);
@@ -221,7 +237,7 @@ function synth() {
 	const lvl = P.obj('*~ 0.4', 20, 380);
 	const out = P.outlet(20, 420, 'audio');
 	P.link(lp, 0, vca, 0); P.link(el, 0, vca, 1); P.link(vca, 0, lvl, 0); P.link(lvl, 0, out, 0);
-	P.comment('mod = cutoff 200..6000 Hz', 300, 230, 200);
+	P.comment('cutoff 1200 Hz, moved by the mod matrix (m_cutoff)', 300, 260, 300);
 	return P;
 }
 
@@ -391,12 +407,13 @@ const TRACKS = [
 const GROUPS = [
 	['Rhythm', [['len', 'steps', 1, 32], ['hits', 'hits', 0, 32], ['rot', 'rotate', 0, 31],
 		['prob', 'prob %', 0, 100], ['div', 'div', 1, 16], ['gate', 'gate %', 1, 100]]],
-	['Melody', [['oct', 'octave', 0, 9], ['range', 'range', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100]]],
-	['Modulation (3rd CV)', [['ratei', 'rate', 0, 11]]]
+	['Melody', [['oct', 'octave', 0, 9], ['range', 'range', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100]]]
 ];
-const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'mod', 'ratei'];
+// valori della traccia selezionata che il motore manda al pannello (d <nome> ...); m1d..m3a = matrice di modulazione
+const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'mod', 'ratei',
+	'm1d', 'm2d', 'm3d', 'm1a', 'm2a', 'm3a'];
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const SCALE_NAMES = ['chrom', 'major', 'minor', 'dorian', 'phryg', 'pent M', 'pent m', 'harm', 'whole'];
+const SCALE_NAMES = ['chrom', 'major', 'minor', 'dorian', 'phryg', 'pent M', 'pent m', 'harm', 'whole', 'custom'];
 const MOD_NAMES = ['S&H', 'random', 'LFO', 'ramp', 'env'];
 // rate della mod a tempo (stesso ordine di RATES in gp_engine.js): 1/16 ... 4 battute
 const RATE_NAMES = ['1/16', '1/8', '3/16', '1/4', '3/8', '1/2', '3/4', '1/1', '3/2', '2/1', '3/1', '4/1'];
@@ -411,13 +428,11 @@ const CORAL = [0.847, 0.353, 0.188, 1];
 // unità: 1 float, 2 ms, 3 Hz, 7 semitoni. Il nome del parametro è quello del Param nel genexpr.
 const DRUMS = [
 	[4, 'kick', [['tune', 'Tune', -24, 24, 0, 7], ['punch', 'Punch', 1, 8, 4, 1], ['ptime', 'P.Time', 5, 200, 40, 2, 2],
-		['decay', 'Decay', 50, 2000, 300, 2, 2], ['drive', 'Drive', 1, 10, 1.5, 1, 2], ['click', 'Click', 0, 1, 0.2, 1],
-		['mdepth', 'Mod', 0, 1, 0.5, 1]]],
+		['decay', 'Decay', 50, 2000, 300, 2, 2], ['drive', 'Drive', 1, 10, 1.5, 1, 2], ['click', 'Click', 0, 1, 0.2, 1]]],
 	[5, 'snare', [['tune', 'Tune', -24, 24, 0, 7], ['tdec', 'T.Decay', 10, 500, 80, 2, 2], ['ndec', 'N.Decay', 30, 1000, 180, 2, 2],
-		['color', 'Color', 300, 10000, 1800, 3, 2], ['mix', 'Mix', 0, 1, 0.5, 1], ['snap', 'Snap', 0, 1, 0.3, 1],
-		['mdepth', 'Mod', 0, 1, 0.5, 1]]],
-	[6, 'hat', [['tone', 'Tone', 2000, 16000, 8000, 3, 2], ['decay', 'Decay', 10, 1500, 60, 2, 2], ['reso', 'Reso', 0, 0.95, 0.3, 1],
-		['metal', 'Metal', 0, 1, 0.3, 1], ['mdepth', 'Mod', 0, 1, 0.5, 1]]]
+		['color', 'Color', 300, 10000, 1800, 3, 2], ['mix', 'Mix', 0, 1, 0.5, 1], ['snap', 'Snap', 0, 1, 0.3, 1]]],
+	[6, 'hat', [['tone', 'Tone', 2000, 10000, 6000, 3, 2], ['decay', 'Decay', 10, 1500, 60, 2, 2], ['reso', 'Reso', 0, 0.95, 0.3, 1],
+		['metal', 'Metal', 0, 1, 0.3, 1]]]
 ];
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
 
@@ -476,7 +491,7 @@ function samplerPanel(P, i, label, v, st, lb) {
 	const dp = P.obj('prepend drop', px + 440, py + 160);
 	const dt = P.obj('prepend droptype', px + 540, py + 160);
 	P.link(drop, 0, dp, 0); P.link(drop, 1, dt, 0); P.link(dp, 0, v, 0); P.link(dt, 0, v, 0);
-	// manopole: 4 che cambiano significato con la modalità, intonazione, quantità di mod
+	// manopole: 4 che cambiano significato con la modalità, intonazione
 	const knobs = [];
 	['A', 'B', 'C', 'D'].forEach((key, j) => {
 		const d = P.dial(n + key, key, 0, 1, px + j * 60, py + 190, [x0 + j * 50, y0 + 100, 44, 48], { float: true, color: TEAL });
@@ -486,9 +501,7 @@ function samplerPanel(P, i, label, v, st, lb) {
 	});
 	const tune = P.dial(n + 'tune', 'Tune', -24, 24, px + 240, py + 190, [x0 + 200, y0 + 100, 44, 48]);
 	const ptune = P.obj('prepend tune', px + 240, py + 245);
-	const mamt = P.dial(n + 'modamt', 'Mod', 0, 1, px + 300, py + 190, [x0 + 250, y0 + 100, 44, 48], { float: true, init: 0.5 });
-	const pmamt = P.obj('prepend modamt', px + 300, py + 270);
-	P.link(tune, 0, ptune, 0); P.link(ptune, 0, v, 0); P.link(mamt, 0, pmamt, 0); P.link(pmamt, 0, v, 0);
+	P.link(tune, 0, ptune, 0); P.link(ptune, 0, v, 0);
 	// rev, freeze, rec, sorgente
 	const rev = P.ltext(n + 'rev', 'Rev', [px + 380, py + 190, 62, 18], [x0 + 305, y0 + 102, 62, 18]);
 	const frz = P.ltext(n + 'freeze', 'Freeze', [px + 450, py + 190, 63, 18], [x0 + 372, y0 + 102, 63, 18], [0.55, 0.8, 1, 1]);
@@ -590,7 +603,7 @@ function main() {
 	// ---- pannello di dettaglio della traccia selezionata ----
 	const drt = P.obj('route d g', 760, 330);
 	P.link(eng, 1, drt, 0);
-	const grt = P.obj('route root scale', 1000, 330);
+	const grt = P.obj('route root scale keys', 1000, 330);
 	P.link(drt, 1, grt, 0); P.link(grt, 0, root, 0); P.link(grt, 1, scale, 0);
 	const prt = P.obj('route ' + DETAIL.join(' '), 760, 370);
 	P.link(drt, 0, prt, 0);
@@ -599,20 +612,29 @@ function main() {
 	let px = 10, gx = 760;
 	const py = 372;
 	for (const [title, params] of GROUPS) {
-		const isMod = title.startsWith('Modulation');
-		const w = isMod ? 290 : params.length * 54;
+		const w = params.length * 54;
 		P.comment(title, gx, 420, 200, [px, py, w, 20]);
-		let x = px;
-		if (isMod) {
-			ui.mod = P.tab('mod', MOD_NAMES, [gx, 450, 230, 20], [px, py + 26, 230, 20]);
-			x += 236;
-		}
 		params.forEach(([name, label, lo, hi], i) => {
-			ui[name] = P.dial(name, label, lo, hi, gx + (isMod ? 240 : 0) + i * 60, 450, [x + i * 54, py + 20, 44, 48],
-				name === 'ratei' ? { enum: RATE_NAMES } : {});
+			ui[name] = P.dial(name, label, lo, hi, gx + i * 60, 450, [px + i * 54, py + 20, 44, 48]);
 		});
 		px += w + 24;
-		gx += isMod ? 300 : params.length * 60 + 20;
+		gx += params.length * 60 + 20;
+	}
+	// tastiera: le note accese sono la scala della melodia (globale)
+	P.comment('Notes (scale of the melody: click to add / remove)', gx, 420, 300, [px, py, 290, 20]);
+	const keys = P.v8ui('gp_keys.js', 1, [gx, 450, 280, 48], [px, py + 20, 290, 48]);
+	P.link(grt, 2, keys, 0); P.link(keys, 0, eng, 0);
+
+	// pannello Modulation (colonna destra, sotto Drum): sorgente, rate e matrice a 3 slot
+	const MX = 904, MY = 532;
+	P.comment('Modulation (3rd CV) of the selected track', 1960, 520, 300, [MX, MY, 230, 20]);
+	ui.mod = P.tab('mod', MOD_NAMES, [1960, 550, 180, 20], [MX, MY + 22, 180, 20]);
+	ui.ratei = P.menu('ratei', RATE_NAMES, 2150, 550, [MX + 184, MY + 23, 46, 18], 7);
+	for (let k = 1; k <= 3; k++) {
+		const yy = MY + 24 + k * 22;
+		P.comment(String(k), 1960, 560 + k * 30, 20, [MX, yy, 14, 20], { textcolor: GREY });
+		ui['m' + k + 'd'] = P.umenu(1980, 560 + k * 30, [MX + 14, yy, 150, 20]);
+		ui['m' + k + 'a'] = P.numbox('m' + k + 'a', 'Amt ' + k, -100, 100, 2120, 560 + k * 30, [MX + 170, yy + 1, 60, 18]);
 	}
 	DETAIL.forEach((name, c) => {
 		P.link(prt, c, ui[name], 0);
@@ -623,12 +645,12 @@ function main() {
 	// ---- voci + CV ----
 	const rev = P.obj('route 1 2 3 4 5 6 7 8', 20, 340);
 	P.link(eng, 0, rev, 0);
-	const master = P.obj('*~ 0.5', 20, 600);
-	const mdial = P.dial('master', 'Master', 0, 1, 120, 560, [1046, 4, 44, 48], { float: true, init: 0.5 });
-	P.link(mdial, 0, master, 1);
+	// master stereo, come i volumi delle tracce: -12 dB (circa 0.25)
+	const master = P.gain('master', 'Master', 20, 600, [960, 8, 128, 36], -12, 2);
+	P.comment('Master', 120, 560, 60, [910, 14, 50, 20]);
 	const dac = P.ezdac(20, 640, [1094, 8, 40, 40]);
 	P.comment('Audio on/off', 70, 652, 100);
-	P.link(master, 0, dac, 0); P.link(master, 0, dac, 1);
+	P.link(master, 0, dac, 0); P.link(master, 1, dac, 1);
 	const mixs = P.obj('send~ gp_mix', 120, 600);   // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	// per ogni traccia: voce, volume (live.gain~, accanto alla riga della panoramica), CV con le uscite scelte
@@ -640,7 +662,7 @@ function main() {
 		voices.push(v);
 		P.link(rev, i, v, 0);
 		const g = P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [656, ry + 1, 100, 31]);
-		P.link(v, 0, g, 0); P.link(g, 0, master, 0);
+		P.link(v, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);
 		P.link(g, 0, mixs, 0);
@@ -662,9 +684,9 @@ function main() {
 }
 
 synth().save('gp.synth~.maxpat');
-drum('kick', 'gp.kick~', 'Synth kick (gen~ gp_kick): sine with pitch envelope, click, tanh drive. mod = decay.').save('gp.kick~.maxpat');
-drum('snare', 'gp.snare~', 'Synth snare (gen~ gp_snare): tone + high-pass noise with snap. mod = noise decay.').save('gp.snare~.maxpat');
-drum('hat', 'gp.hat~', 'Synth hihat (gen~ gp_hat): noise / 808 metal squares, resonant high-pass. mod = decay.').save('gp.hat~.maxpat');
+drum('kick', 'gp.kick~', 'Synth kick (gen~ gp_kick): sine with pitch envelope, click, tanh drive. Mod matrix: m_<param>.').save('gp.kick~.maxpat');
+drum('snare', 'gp.snare~', 'Synth snare (gen~ gp_snare): tone + high-pass noise with snap. Mod matrix: m_<param>.').save('gp.snare~.maxpat');
+drum('hat', 'gp.hat~', 'Synth hihat (gen~ gp_hat): noise / 808 metal squares, resonant high-pass. Mod matrix: m_<param>.').save('gp.hat~.maxpat');
 gendsp('gp_smp', 3);
 gendsp('gp_kick', 1);
 gendsp('gp_snare', 1);

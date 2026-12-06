@@ -22,8 +22,8 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 1. Apri `Cex_GenPerf_001.maxproj` in Max 9.
 2. La patch principale si apre in presentation mode.
 3. Accendi l'audio (ezdac~) e attiva **Play**.
-4. Regola **BPM**, **Root** e **Scale**.
-5. Clicca una traccia nella panoramica e modificala nel pannello di dettaglio.
+4. All'apertura tutte le tracce sono **vuote** e uguali (16 passi, 0 colpi, nessuna melodia, nessuna modulazione): clicca una traccia nella panoramica e alza **hits** nel pannello di dettaglio, oppure premi **R** sulla riga.
+5. Regola **BPM**, **Root**, **Scale** e le note della tastiera **Notes**.
 
 ## Funzionalità
 
@@ -31,8 +31,9 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 
 - Ritmi **euclidei** per traccia (`len`, `hits`, `rot`). Lunghezze diverse fra le tracce danno polimetria.
 - **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
-- Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata su root e scala globali: 9 scale.
-- Terzo CV di **modulazione** con 5 sorgenti: S&H, random lento, LFO, rampa, inviluppo.
+- Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata sulle **note accese della tastiera** (globale): le 9 scale preset (Scale) accendono i tasti partendo da Root, poi puoi aggiungere o togliere note e la scala diventa **custom**.
+- Terzo CV di **modulazione** con 5 sorgenti (S&H, random lento, LFO, rampa, inviluppo) e una **matrice** a 3 slot per traccia che la manda sui parametri del suono o del sequencer.
+- Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
 - Per ogni traccia: `mute`, `solo` e `rnd` per rimescolare ritmo e melodia. Il solo si può attivare su più tracce: suonano solo quelle in solo, e il mute ha comunque la precedenza. `reset` globale.
 
 ### Interfaccia
@@ -43,13 +44,15 @@ Dall'alto in basso:
 
 | Zona | Contenuto |
 |---|---|
-| barra in alto | **Play**, **BPM**, **reset**; **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole); **Master** e audio on/off |
+| barra in alto | **Play**, **BPM**, **reset**; **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -12 dB, circa 0.25) e audio on/off |
 | panoramica (sinistra) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (accanto alle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | dettaglio (destra) | cerchio grande della traccia selezionata, colpi/passi, forma della modulazione con sorgente e rate |
-| controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock), **Modulation (3rd CV)** (S&H, random, LFO, ramp, env, rate) |
+| controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock) |
+| Notes (accanto a Melody) | tastiera di un'ottava: le note accese (gialle) sono la scala della melodia per tutte le tracce; il pallino segna la tonica |
 | sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
 | Drum (destra, sotto il cerchio) | sound design di kick, snare e hihat: **kick / snare / hihat** e le manopole della drum scelta. Segue la traccia selezionata. Vedi [Drum](#drum-gpkick-gpsnare-gphat) |
+| Modulation (destra, in basso) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 3 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad |
 
 Il pannello è diviso in tre zone.
@@ -64,8 +67,8 @@ Il pannello è diviso in tre zone.
 - **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
 - **Sampler** (tracce 7 e 8): un pannello per sampler con modalità, forma d'onda, manopole, freeze e registrazione. Vedi [Sampler](#sampler-gpsmp).
 - **Volumi**: un `live.gain~` per traccia (da -70 a +6 dB, iniziale -12 dB) accanto alla sua riga, con il meter del livello. Va al Master e al mix che il sampler può registrare.
-- **Controlli**: `live.dial` raggruppati in **Rhythm**, **Melody** e **Modulation (3rd CV)**, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
-- **Rate** della modulazione: è a tempo e si legge come divisione musicale: `1/16`, `1/8`, `3/16`, `1/4`, `3/8`, `1/2`, `3/4`, `1/1` (una battuta), `3/2`, `2/1`, `3/1`, `4/1` (quattro battute). È il periodo dell'LFO, il passo del random lento e il decadimento dell'inviluppo.
+- **Master**: `live.gain~` stereo (da -70 a +6 dB, iniziale -12 dB), come i volumi delle tracce.
+- **Controlli**: `live.dial` raggruppati in **Rhythm** e **Melody**, più `live.tab` per root e scala e la tastiera **Notes**. Rhythm, Melody e Modulation agiscono sulla traccia selezionata.
 - Tutta l'interfaccia (etichette, menu, testi grafici) è in **inglese**; la documentazione resta in italiano.
 
 ### Launchpad Mini MK3: `code/gp_launchpad.js`
@@ -156,20 +159,36 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 
 I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`.
 
+### Matrice di modulazione
+
+Ogni traccia ha una sorgente di modulazione (il terzo CV) e **3 slot**: in ognuno scegli una **destinazione** e un **amount** da -100 a +100 %. La sorgente va da 0 a 1; il valore effettivo del parametro è il valore della manopola più amount × mod, sulla scala del parametro. Più slot sulla stessa destinazione si sommano. Con gli slot su **none** la modulazione non tocca il suono ed esce solo come CV (menu **M**).
+
+| Voce | Destinazioni del suono | Scala con amount 100 % |
+|---|---|---|
+| synth (1–3) | Cutoff (base 1200 Hz) | ±3 ottave |
+| kick | Tune · Punch · P.Time · Decay · Drive · Click | Tune ±24 st; tempi ×/÷ 8; Punch, Drive, Click su tutta la loro escursione |
+| snare | Tune · T.Decay · N.Decay · Color · Mix · Snap | Tune ±24 st; decay ×/÷ 8; Color ±3 ottave; Mix, Snap 0–1 |
+| hihat | Tone · Decay · Reso · Metal | Tone ±2 ottave; Decay ×/÷ 8; Reso, Metal 0–1 |
+| sampler (7–8) | Knob A · B · C · D · Tune | manopole 0–1 (il significato dipende dalla modalità); Tune ±24 st |
+
+Per tutte le tracce ci sono anche tre destinazioni del sequencer: **Seq prob** (±100 % di probabilità), **Seq gate** (±100 % di durata del gate) e **Seq range** (±24 gradi di ampiezza melodica).
+
+La **sorgente** (S&H, random, LFO, ramp, env) e il **rate** (1/16 … 4/1) sono nella prima riga del pannello. Il rate è a tempo: `1/1` è una battuta, `4/1` quattro battute. È il periodo dell'LFO, il passo del random lento e il decadimento dell'inviluppo.
+
 ### Sampler: `gp.smp~`
 
-Il sampler delle tracce 7 e 8 ha **5 modalità**. In ognuna i tre segnali della traccia hanno un ruolo diverso, e le quattro manopole **A B C D** cambiano nome e significato. Ogni modalità ricorda i propri valori delle manopole.
+Il sampler delle tracce 7 e 8 ha **5 modalità**. In ognuna nota e gate hanno un ruolo diverso, e le quattro manopole **A B C D** cambiano nome e significato. Ogni modalità ricorda i propri valori delle manopole. La modulazione arriva dalla [matrice](#matrice-di-modulazione) (destinazioni Knob A–D e Tune).
 
-| Modalità | Cosa fa | Nota → | Gate → | Mod → | Manopole A · B · C · D |
-|---|---|---|---|---|---|
-| **one-shot** | suona il campione da un punto di partenza | altezza (60 = originale) | colpo e durata | punto di partenza | Start · Length · Attack · Release |
-| **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | **quale fetta** suona | colpo | altezza (±12 st × Mod) | Shift (prima fetta) · Length (della fetta) · Attack · Release |
-| **kit** | i file di una cartella, uno per fetta | **quale campione** suona | colpo | altezza | come slice |
-| **grain** | nuvola di grani (fino a 16) letti da una posizione | altezza dei grani | apre la nuvola | posizione di lettura | Position · Grain (10–500 ms) · Density (1–100/s) · Spray |
-| **wave** | una finestra del campione diventa la forma d'onda di un oscillatore | altezza | inviluppo | posizione nella tavola | Position · Window (64–4096 campioni) · Attack · Release |
+| Modalità | Cosa fa | Nota → | Gate → | Manopole A · B · C · D |
+|---|---|---|---|---|
+| **one-shot** | suona il campione da un punto di partenza | altezza (48 = C3 = originale) | colpo e durata | Start · Length · Attack · Release |
+| **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | **quale fetta** suona (48 = la prima, più Shift) | colpo | Shift (prima fetta) · Length (della fetta) · Attack · Release |
+| **kit** | i file di una cartella, uno per fetta | **quale campione** suona | colpo | come slice |
+| **grain** | nuvola di grani (fino a 16) letti da una posizione | altezza dei grani | apre la nuvola | Position · Grain (10–500 ms) · Density (1–100/s) · Spray |
+| **wave** | una finestra del campione diventa la forma d'onda di un oscillatore | altezza | inviluppo | Position · Window (64–4096 campioni) · Attack · Release |
 
 Controlli comuni:
-- **Tune**: trasposizione in semitoni. **Mod**: quanto la mod della traccia agisce sul suo parametro.
+- **Tune**: trasposizione in semitoni.
 - **Rev**: lettura al contrario.
 - **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nella modalità grain congela la posizione dei grani.
 - **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bar / 2 bar / 4 bar**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
@@ -193,13 +212,15 @@ Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di 
 
 ### Voci
 
-| Traccia | Abstraction | Suono | mod controlla |
-|---|---|---|---|
-| 1–3 | `gp.synth~` | saw + sub quadra, filtro lores~ | cutoff |
-| 4 | `gp.kick~` | `gen~ gp_kick`: sinusoide con pitch envelope, click, saturazione | decay |
-| 5 | `gp.snare~` | `gen~ gp_snare`: tono + rumore passa-alto con snap | decay del rumore |
-| 6 | `gp.hat~` | `gen~ gp_hat`: rumore e onde quadre stile 808, passa-alto risonante | decay (chiuso/aperto) |
-| 7–8 | `gp.smp~ <traccia> <file>` | sampler a 5 modalità (vedi sopra), buffer~ `<traccia>_gpsmp` | secondo la modalità |
+| Traccia | Abstraction | Suono |
+|---|---|---|
+| 1–3 | `gp.synth~` | saw + sub quadra, filtro lores~ (cutoff 1200 Hz, modulabile) |
+| 4 | `gp.kick~` | `gen~ gp_kick`: sinusoide con pitch envelope, click, saturazione |
+| 5 | `gp.snare~` | `gen~ gp_snare`: tono + rumore passa-alto con snap |
+| 6 | `gp.hat~` | `gen~ gp_hat`: rumore e onde quadre stile 808, passa-alto risonante |
+| 7–8 | `gp.smp~ <traccia> <file>` | sampler a 5 modalità (vedi sopra), buffer~ `<traccia>_gpsmp` |
+
+Cosa fa la modulazione di ogni voce lo decidi nella [matrice](#matrice-di-modulazione).
 
 ### Drum: `gp.kick~`, `gp.snare~`, `gp.hat~`
 
@@ -207,11 +228,11 @@ Le tre drum sintetiche sono motori `gen~` (`code/gp_kick.genexpr`, `gp_snare.gen
 
 | Drum | Manopole |
 |---|---|
-| kick | **Tune** (±24 st) · **Punch** (pitch all'attacco, 1–8× la frequenza) · **P.Time** (durata della discesa di pitch, 5–200 ms) · **Decay** (50–2000 ms) · **Drive** (saturazione 1–10) · **Click** (colpo di rumore d'attacco) · **Mod** |
-| snare | **Tune** · **T.Decay** (decadimento del tono, 10–500 ms) · **N.Decay** (decadimento del rumore, 30–1000 ms) · **Color** (passa-alto del rumore, 300–10000 Hz) · **Mix** (tono ↔ rumore) · **Snap** (colpo di rumore corto all'attacco) · **Mod** |
-| hihat | **Tone** (taglio del passa-alto, 2–16 kHz, anche l'altezza delle onde quadre) · **Decay** (10–1500 ms: corto = chiuso, lungo = aperto) · **Reso** (risonanza) · **Metal** (rumore ↔ sei onde quadre stile 808) · **Mod** |
+| kick | **Tune** (±24 st) · **Punch** (pitch all'attacco, 1–8× la frequenza) · **P.Time** (durata della discesa di pitch, 5–200 ms) · **Decay** (50–2000 ms) · **Drive** (saturazione 1–10) · **Click** (colpo di rumore d'attacco) |
+| snare | **Tune** · **T.Decay** (decadimento del tono, 10–500 ms) · **N.Decay** (decadimento del rumore, 30–1000 ms) · **Color** (passa-alto del rumore, 300–10000 Hz) · **Mix** (tono ↔ rumore) · **Snap** (colpo di rumore corto all'attacco) |
+| hihat | **Tone** (taglio del passa-alto, 2–10 kHz, iniziale 6 kHz, anche l'altezza delle onde quadre) · **Decay** (10–1500 ms: corto = chiuso, lungo = aperto) · **Reso** (risonanza) · **Metal** (rumore ↔ sei onde quadre stile 808) |
 
-**Mod** dice quanto la modulazione della traccia (terzo CV) cambia il decadimento: a 0 non lo tocca, a 1 lo porta da zero a due volte il valore della manopola. La nota della traccia dà l'altezza (kick e snare, più Tune) o sposta il taglio (hihat).
+La nota della traccia dà l'altezza (kick e snare, più Tune) o sposta il taglio (hihat), con riferimento C3 (nota 48, l'ottava 4 di partenza): kick 50 Hz, tono della snare 180 Hz, hihat al valore di Tone. La modulazione dei parametri si assegna nella [matrice](#matrice-di-modulazione).
 
 ### Uscite CV: `gp.cv~`
 
@@ -237,7 +258,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `Cex_GenPerf_001.maxproj` | file di progetto Max |
 | `patchers/` | patch principale e abstraction delle voci |
 | `code/gp_engine.js` | motore del sequencer |
-| `code/gp_overview.js`, `code/gp_ring.js` | interfaccia grafica (v8ui) |
+| `code/gp_overview.js`, `code/gp_ring.js`, `code/gp_keys.js` | interfaccia grafica (v8ui): panoramica, cerchio di dettaglio, tastiera della scala |
 | `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
 | `code/gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori delle drum sintetiche (inseriti in `patchers/gp_kick.gendsp`, …) |
@@ -280,3 +301,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **06/12/2026**: sampler: marker dei parametri nella vista per tutte le modalità, pulsante **normalize**; rate della modulazione a tempo (1/16 … 4/1); tutta l'interfaccia tradotta in inglese.
 - **06/12/2026**: tolta la modalità **loop** del sampler (le modalità sono ora one-shot, slice, kit, grain, wave); alla chiusura della patch il Launchpad torna alla configurazione di fabbrica (LED spenti, modalità Live); screenshot dell'interfaccia nel README.
 - **06/12/2026**: volume per ognuna delle 8 tracce (`live.gain~` con meter accanto alle righe); pannello **Drum** per il sound design di kick, snare e hihat, che segue la traccia selezionata (le tre drum passano a motori `gen~`); uscite CV selezionabili per traccia (pitch / gate / mod su uscita 1–16, tarate per ES-8/ES-9: 1 V/ottava, gate 5 V, mod 0–5 V). Verificato in Max: caricamento senza errori, meter attivi su tutte le tracce, pannello Drum che segue la selezione, cambio di uscita del pitch. Da verificare: suono delle drum a orecchio e tensioni reali con la ES-8/ES-9.
+- **06/12/2026**: tastiera **Notes** per scegliere le note della scala (globale, scala **custom**); **matrice di modulazione** a 3 slot per traccia (destinazione + amount, verso i parametri del suono o del sequencer) al posto dei bersagli fissi e delle manopole Mod di drum e sampler; **Master** stereo in dB (-12 dB, circa 0.25); Tone dell'hihat 2–10 kHz; partenza senza melodia, con tutte le tracce vuote e i parametri a default; drum e sampler con riferimento C3 (nota 48). Verificato in Max: tastiera con scale preset e custom, matrice per traccia, audio dal master. Da verificare a orecchio: effetto delle destinazioni.

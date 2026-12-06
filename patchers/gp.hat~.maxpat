@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Synth hihat (gen~ gp_hat): noise / 808 metal squares, resonant high-pass. mod = decay.",
+					"text": "Synth hihat (gen~ gp_hat): noise / 808 metal squares, resonant high-pass. Mod matrix: m_<param>.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
