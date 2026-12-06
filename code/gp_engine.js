@@ -13,8 +13,8 @@
 //   dlabels <t> <A> <B> <C> <D>   nomi delle manopole del sampler t nella modalità corrente (per i menu della matrice)
 //   sel <t>              seleziona la traccia mostrata nel pannello di dettaglio
 //   ps <param> <v>       imposta un parametro della traccia selezionata
-//                        (m1d m2d m3d <i> = destinazione dello slot di modulazione, indice in dests();
-//                         m1a m2a m3a <-100..100> = amount in %)
+//                        (m1d … m5d <i> = destinazione dello slot di modulazione, indice in dests();
+//                         m1a … m5a <-100..100> = amount in %)
 //                        (ratei <0..11> = rate della mod come indice di RATES: 1/16 ... 4/1)
 //   reset                riporta tutte le tracce al passo 0
 //   dump                 rimanda all'interfaccia tutti i valori correnti
@@ -81,7 +81,7 @@ function rateIndex(v) {
 // Valori di partenza: tutte le tracce uguali e vuote (nessun colpo, nessuna melodia, nessuna modulazione)
 const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, mod: 0, rate: 16, mute: 0, solo: 0 };
 
-// Matrice di modulazione: per ogni traccia 3 slot destinazione + amount. Le destinazioni sono i parametri
+// Matrice di modulazione: per ogni traccia 5 slot destinazione + amount. Le destinazioni sono i parametri
 // del suono della voce (mandati come m_<nome> alla voce) e alcuni parametri del sequencer (applicati qui).
 const KIND = ["synth", "synth", "synth", "kick", "snare", "hat", "smp", "smp"];
 const VOICE_DESTS = {
@@ -92,7 +92,7 @@ const VOICE_DESTS = {
 	smp: [["A", "Knob A"], ["B", "Knob B"], ["C", "Knob C"], ["D", "Knob D"], ["tune", "Tune"], ["freeze", "Freeze"]]
 };
 const SEQ_DESTS = [["prob", "Seq prob"], ["gate", "Seq gate"], ["range", "Seq range"]];
-const NSLOT = 3;
+const NSLOT = 5;
 // destinazioni della voce con i nomi da mostrare: per il sampler le manopole A-D prendono il nome
 // del parametro nella modalità corrente (dlabels dal sampler)
 function voiceDests(i) {
@@ -263,7 +263,7 @@ function slot(t, name, v) {
 }
 
 function p(t, name, v) {
-	if (/^m[1-3][da]$/.test(name) && tracks[t - 1]) { slot(t, name, v); return; }
+	if (/^m[1-5][da]$/.test(name) && tracks[t - 1]) { slot(t, name, v); return; }
 	if (name === "ratei") { name = "rate"; v = RATES[Math.max(0, Math.min(RATES.length - 1, Math.round(v)))]; }
 	const tr = tracks[t - 1];
 	if (!tr || !(name in LIMITS)) { post("gp_engine: unknown parameter " + t + " " + name + "\n"); return; }

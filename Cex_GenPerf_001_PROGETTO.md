@@ -75,8 +75,8 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 | range | 0–24 | ampiezza melodica in gradi di scala (0 = nota fissa, adatto ai drum) |
 | mod | 0–4 | sorgente del terzo CV: 0 S&H sui colpi, 1 random lento, 2 LFO triangolare, 3 rampa sul pattern, 4 inviluppo |
 | rate | 1–64 | velocità della sorgente mod, in passi. Dal pannello si sceglie fra valori a tempo (messaggio `ratei` 0–11): 1/16, 1/8, 3/16, 1/4, 3/8, 1/2, 3/4, 1/1, 3/2, 2/1, 3/1, 4/1 = 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64 passi |
-| m1d m2d m3d | 0–n | destinazione degli slot della matrice di modulazione (indice in `dests(t)`: none, parametri della voce, Seq prob / gate / range) |
-| m1a m2a m3a | -100–100 | amount degli slot, in % |
+| m1d … m5d | 0–n | destinazione degli slot della matrice di modulazione (indice in `dests(t)`: none, parametri della voce, Seq prob / gate / range) |
+| m1a … m5a | -100–100 | amount degli slot, in % |
 | mute | 0/1 | silenzia la traccia |
 | solo | 0/1 | se almeno una traccia è in solo, suonano solo le tracce in solo (anche più di una); il mute ha la precedenza |
 
@@ -205,3 +205,4 @@ node other/genera_patch.js
 - 06/12/2026: volumi `live.gain~` per traccia (al posto di `*~ 0.25`, iniziale -12 dB); drum su `gen~` (`code/gp_kick|snare|hat.genexpr`): `gate <vel> <ms>` -> `vel` + `trig` (contatore), `note`, `mod` e i parametri del pannello passano dritti al gen~; pannello Drum con tre gruppi di live.dial sovrapposti mostrati/nascosti con `thispatcher` (`script show|hide drum_<voce>_<param>`), segue `sel 4|5|6` dal motore; `gp.cv~` riceve `pout|gout|mout <0..16>`: `*~` a 0 se off, `dac~ 1` con `set N`; gate 0.5 con 2 ms a 0 di retrigger, mod × 0.5.
 - 06/12/2026: default neutri (`DEFAULT` unico in gp_engine.js, hits 0, oct 4, range 0); scala come `glob.mask` di 12 note (`g key <pc>` dalla tastiera `v8ui gp_keys.js`, `g keys <root> <mask>` verso di essa, scala 9 = custom, i preset accendono la mask da Root); matrice di modulazione: `slots[3] {d, a}` per traccia, `dests(i)` = none + destinazioni della voce + Seq prob/gate/range; alla voce vanno gli amount sommati `m_<param>` (drum: Param m_* nei genexpr; synth: `pak` + `expr` sul cutoff; sampler: m_A..m_D, m_tune in gp_smp.js); le destinazioni del sequencer si applicano in `bang()`; pannello con `umenu` riempiti da `d m<k>d clear|append|set` e `live.numbox` per gli amount; master `live.gain~` stereo; drum e sampler con riferimento nota 48.
 - 06/12/2026: destinazione `freeze` per il sampler (`m_freeze` in gp_smp.js: freeze effettivo = pulsante + m_freeze · mod > 0.5, calcolato in `freezeOut()` a ogni mod e mandato solo se cambia); `dlabels` dal sampler al motore (`voiceDests(i)` sostituisce le etichette A–D, `sendDestMenus()`); tooltip con l'attributo `hint` delle box (`P.hint`, testi in `HINTS` in genera_patch.js).
+- 06/12/2026: matrice a 5 slot (`NSLOT = 5` in gp_engine.js, `ps m1d … m5a`, DETAIL e pannello Modulation con 5 righe).

@@ -415,9 +415,9 @@ const GROUPS = [
 		['prob', 'prob %', 0, 100], ['div', 'div', 1, 16], ['gate', 'gate %', 1, 100]]],
 	['Melody', [['oct', 'octave', 0, 9], ['range', 'range', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100]]]
 ];
-// valori della traccia selezionata che il motore manda al pannello (d <nome> ...); m1d..m3a = matrice di modulazione
+// valori della traccia selezionata che il motore manda al pannello (d <nome> ...); m1d..m5a = matrice di modulazione
 const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'mod', 'ratei',
-	'm1d', 'm2d', 'm3d', 'm1a', 'm2a', 'm3a'];
+	'm1d', 'm2d', 'm3d', 'm4d', 'm5d', 'm1a', 'm2a', 'm3a', 'm4a', 'm5a'];
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const SCALE_NAMES = ['chrom', 'major', 'minor', 'dorian', 'phryg', 'pent M', 'pent m', 'harm', 'whole', 'custom'];
 const MOD_NAMES = ['S&H', 'random', 'LFO', 'ramp', 'env'];
@@ -683,12 +683,12 @@ function main() {
 	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 280, 48], [px, py + 20, 290, 48]), HINTS.keys);
 	P.link(grt, 2, keys, 0); P.link(keys, 0, eng, 0);
 
-	// pannello Modulation (colonna destra, sotto Drum): sorgente, rate e matrice a 3 slot
+	// pannello Modulation (colonna destra, sotto Drum): sorgente, rate e matrice a 5 slot
 	const MX = 904, MY = 532;
 	P.comment('Modulation (3rd CV) of the selected track', 1960, 520, 300, [MX, MY, 230, 20]);
 	ui.mod = P.hint(P.tab('mod', MOD_NAMES, [1960, 550, 180, 20], [MX, MY + 22, 180, 20]), HINTS.mod);
 	ui.ratei = P.hint(P.menu('ratei', RATE_NAMES, 2150, 550, [MX + 184, MY + 23, 46, 18], 7), HINTS.ratei);
-	for (let k = 1; k <= 3; k++) {
+	for (let k = 1; k <= 5; k++) {
 		const yy = MY + 24 + k * 22;
 		P.comment(String(k), 1960, 560 + k * 30, 20, [MX, yy, 14, 20], { textcolor: GREY });
 		ui['m' + k + 'd'] = P.hint(P.umenu(1980, 560 + k * 30, [MX + 14, yy, 150, 20]), HINTS.slotd);

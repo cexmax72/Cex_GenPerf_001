@@ -32,7 +32,7 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 - Ritmi **euclidei** per traccia (`len`, `hits`, `rot`). Lunghezze diverse fra le tracce danno polimetria.
 - **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
 - Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata sulle **note accese della tastiera** (globale): le 9 scale preset (Scale) accendono i tasti partendo da Root, poi puoi aggiungere o togliere note e la scala diventa **custom**.
-- Terzo CV di **modulazione** con 5 sorgenti (S&H, random lento, LFO, rampa, inviluppo) e una **matrice** a 3 slot per traccia che la manda sui parametri del suono o del sequencer.
+- Terzo CV di **modulazione** con 5 sorgenti (S&H, random lento, LFO, rampa, inviluppo) e una **matrice** a 5 slot per traccia che la manda sui parametri del suono o del sequencer.
 - Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
 - Per ogni traccia: `mute`, `solo` e `rnd` per rimescolare ritmo e melodia. Il solo si può attivare su più tracce: suonano solo quelle in solo, e il mute ha comunque la precedenza. `reset` globale.
 
@@ -52,7 +52,7 @@ Dall'alto in basso:
 | Notes (accanto a Melody) | tastiera di un'ottava: le note accese (gialle) sono la scala della melodia per tutte le tracce; il pallino segna la tonica |
 | sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
 | Drum (destra, sotto il cerchio) | sound design di kick, snare e hihat: **kick / snare / hihat** e le manopole della drum scelta. Segue la traccia selezionata. Vedi [Drum](#drum-gpkick-gpsnare-gphat) |
-| Modulation (destra, in basso) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 3 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
+| Modulation (destra, in basso) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad |
 
 Passando il mouse su manopole, fader, menu e tastiera compare un **tooltip** (in inglese) che spiega il controllo.
@@ -163,7 +163,7 @@ I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappat
 
 ### Matrice di modulazione
 
-Ogni traccia ha una sorgente di modulazione (il terzo CV) e **3 slot**: in ognuno scegli una **destinazione** e un **amount** da -100 a +100 %. La sorgente va da 0 a 1; il valore effettivo del parametro è il valore della manopola più amount × mod, sulla scala del parametro. Più slot sulla stessa destinazione si sommano. Con gli slot su **none** la modulazione non tocca il suono ed esce solo come CV (menu **M**).
+Ogni traccia ha una sorgente di modulazione (il terzo CV) e **5 slot**: in ognuno scegli una **destinazione** e un **amount** da -100 a +100 %. La sorgente va da 0 a 1; il valore effettivo del parametro è il valore della manopola più amount × mod, sulla scala del parametro. Più slot sulla stessa destinazione si sommano. Con gli slot su **none** la modulazione non tocca il suono ed esce solo come CV (menu **M**).
 
 | Voce | Destinazioni del suono | Scala con amount 100 % |
 |---|---|---|
@@ -307,3 +307,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **06/12/2026**: volume per ognuna delle 8 tracce (`live.gain~` con meter accanto alle righe); pannello **Drum** per il sound design di kick, snare e hihat, che segue la traccia selezionata (le tre drum passano a motori `gen~`); uscite CV selezionabili per traccia (pitch / gate / mod su uscita 1–16, tarate per ES-8/ES-9: 1 V/ottava, gate 5 V, mod 0–5 V). Verificato in Max: caricamento senza errori, meter attivi su tutte le tracce, pannello Drum che segue la selezione, cambio di uscita del pitch. Da verificare: suono delle drum a orecchio e tensioni reali con la ES-8/ES-9.
 - **06/12/2026**: tastiera **Notes** per scegliere le note della scala (globale, scala **custom**); **matrice di modulazione** a 3 slot per traccia (destinazione + amount, verso i parametri del suono o del sequencer) al posto dei bersagli fissi e delle manopole Mod di drum e sampler; **Master** stereo in dB (-12 dB, circa 0.25); Tone dell'hihat 2–10 kHz; partenza senza melodia, con tutte le tracce vuote e i parametri a default; drum e sampler con riferimento C3 (nota 48). Verificato in Max: tastiera con scale preset e custom, matrice per traccia, audio dal master. Da verificare a orecchio: effetto delle destinazioni.
 - **06/12/2026**: **Freeze** come destinazione della matrice per i sampler; nei menu della matrice le manopole del sampler hanno il nome del parametro della modalità (Position, Grain, Density, Spray …) al posto di Knob A–D; **tooltip** in inglese su manopole, fader, menu e tastiera. Verificato in Max: menu con i nomi in grain, freeze acceso e spento dall'LFO, tooltip al passaggio del mouse.
+- **06/12/2026**: matrice di modulazione portata da 3 a **5 slot** per traccia; screenshot dell'interfaccia aggiornato. Verificato in Max: slot 4 e 5 con le destinazioni della traccia, valori ricordati per traccia.
