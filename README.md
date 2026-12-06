@@ -55,6 +55,8 @@ Dall'alto in basso:
 | Modulation (destra, in basso) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 3 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad |
 
+Passando il mouse su manopole, fader, menu e tastiera compare un **tooltip** (in inglese) che spiega il controllo.
+
 Il pannello è diviso in tre zone.
 
 - **Panoramica** (`code/gp_overview.js`, oggetto `v8ui`): una riga per traccia con:
@@ -169,7 +171,9 @@ Ogni traccia ha una sorgente di modulazione (il terzo CV) e **3 slot**: in ognun
 | kick | Tune · Punch · P.Time · Decay · Drive · Click | Tune ±24 st; tempi ×/÷ 8; Punch, Drive, Click su tutta la loro escursione |
 | snare | Tune · T.Decay · N.Decay · Color · Mix · Snap | Tune ±24 st; decay ×/÷ 8; Color ±3 ottave; Mix, Snap 0–1 |
 | hihat | Tone · Decay · Reso · Metal | Tone ±2 ottave; Decay ×/÷ 8; Reso, Metal 0–1 |
-| sampler (7–8) | Knob A · B · C · D · Tune | manopole 0–1 (il significato dipende dalla modalità); Tune ±24 st |
+| sampler (7–8) | le 4 manopole con il nome della modalità (es. grain: Position · Grain · Density · Spray) · Tune · Freeze | manopole 0–1; Tune ±24 st; Freeze si accende quando pulsante + amount × mod supera 0.5 |
+
+Nei menu del sampler le destinazioni prendono il nome del parametro nella modalità corrente e si aggiornano quando cambi modalità. **Freeze** con amount positivo e una sorgente LFO o S&H accende e spegne il freeze a ritmo; con amount negativo e il pulsante Freeze acceso lo interrompe.
 
 Per tutte le tracce ci sono anche tre destinazioni del sequencer: **Seq prob** (±100 % di probabilità), **Seq gate** (±100 % di durata del gate) e **Seq range** (±24 gradi di ampiezza melodica).
 
@@ -177,7 +181,7 @@ La **sorgente** (S&H, random, LFO, ramp, env) e il **rate** (1/16 … 4/1) sono 
 
 ### Sampler: `gp.smp~`
 
-Il sampler delle tracce 7 e 8 ha **5 modalità**. In ognuna nota e gate hanno un ruolo diverso, e le quattro manopole **A B C D** cambiano nome e significato. Ogni modalità ricorda i propri valori delle manopole. La modulazione arriva dalla [matrice](#matrice-di-modulazione) (destinazioni Knob A–D e Tune).
+Il sampler delle tracce 7 e 8 ha **5 modalità**. In ognuna nota e gate hanno un ruolo diverso, e le quattro manopole **A B C D** cambiano nome e significato. Ogni modalità ricorda i propri valori delle manopole. La modulazione arriva dalla [matrice](#matrice-di-modulazione) (destinazioni: le quattro manopole con il loro nome, Tune e Freeze).
 
 | Modalità | Cosa fa | Nota → | Gate → | Manopole A · B · C · D |
 |---|---|---|---|---|
@@ -302,3 +306,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **06/12/2026**: tolta la modalità **loop** del sampler (le modalità sono ora one-shot, slice, kit, grain, wave); alla chiusura della patch il Launchpad torna alla configurazione di fabbrica (LED spenti, modalità Live); screenshot dell'interfaccia nel README.
 - **06/12/2026**: volume per ognuna delle 8 tracce (`live.gain~` con meter accanto alle righe); pannello **Drum** per il sound design di kick, snare e hihat, che segue la traccia selezionata (le tre drum passano a motori `gen~`); uscite CV selezionabili per traccia (pitch / gate / mod su uscita 1–16, tarate per ES-8/ES-9: 1 V/ottava, gate 5 V, mod 0–5 V). Verificato in Max: caricamento senza errori, meter attivi su tutte le tracce, pannello Drum che segue la selezione, cambio di uscita del pitch. Da verificare: suono delle drum a orecchio e tensioni reali con la ES-8/ES-9.
 - **06/12/2026**: tastiera **Notes** per scegliere le note della scala (globale, scala **custom**); **matrice di modulazione** a 3 slot per traccia (destinazione + amount, verso i parametri del suono o del sequencer) al posto dei bersagli fissi e delle manopole Mod di drum e sampler; **Master** stereo in dB (-12 dB, circa 0.25); Tone dell'hihat 2–10 kHz; partenza senza melodia, con tutte le tracce vuote e i parametri a default; drum e sampler con riferimento C3 (nota 48). Verificato in Max: tastiera con scale preset e custom, matrice per traccia, audio dal master. Da verificare a orecchio: effetto delle destinazioni.
+- **06/12/2026**: **Freeze** come destinazione della matrice per i sampler; nei menu della matrice le manopole del sampler hanno il nome del parametro della modalità (Position, Grain, Density, Spray …) al posto di Knob A–D; **tooltip** in inglese su manopole, fader, menu e tastiera. Verificato in Max: menu con i nomi in grain, freeze acceso e spento dall'LFO, tooltip al passaggio del mouse.

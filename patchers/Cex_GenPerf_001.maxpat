@@ -311,7 +311,8 @@
 						46,
 						330,
 						20
-					]
+					],
+					"hint": "Root note of the scale"
 				}
 			},
 			{
@@ -403,7 +404,8 @@
 						46,
 						360,
 						20
-					]
+					],
+					"hint": "Scale preset: lights the keys from the root (custom = edited on the keyboard)"
 				}
 			},
 			{
@@ -902,7 +904,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Steps: pattern length, 1-32 steps of 1/16"
 				}
 			},
 			{
@@ -940,7 +943,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Hits: euclidean hits spread evenly over the steps"
 				}
 			},
 			{
@@ -978,7 +982,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Rotate: shifts the pattern by N steps"
 				}
 			},
 			{
@@ -1016,7 +1021,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Probability that each hit plays (%)"
 				}
 			},
 			{
@@ -1054,7 +1060,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Clock divider: 1 = every 1/16, 2 = every 1/8, 4 = every 1/4 ..."
 				}
 			},
 			{
@@ -1092,7 +1099,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Gate length in % of the step"
 				}
 			},
 			{
@@ -1152,7 +1160,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Base octave of the melody (4 = C3)"
 				}
 			},
 			{
@@ -1190,7 +1199,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Melodic range in scale degrees (0 = fixed note)"
 				}
 			},
 			{
@@ -1228,7 +1238,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "Length of the melodic phrase in notes (bits of the Turing register)"
 				}
 			},
 			{
@@ -1266,7 +1277,8 @@
 						392,
 						44,
 						48
-					]
+					],
+					"hint": "100 = the phrase repeats, lower = it slowly mutates, 0 = random"
 				}
 			},
 			{
@@ -1320,7 +1332,8 @@
 						392,
 						290,
 						48
-					]
+					],
+					"hint": "Notes of the scale: click a key to add or remove it (dot = root)"
 				}
 			},
 			{
@@ -1389,7 +1402,8 @@
 						554,
 						180,
 						20
-					]
+					],
+					"hint": "Modulation source of the selected track (3rd CV)"
 				}
 			},
 			{
@@ -1445,7 +1459,8 @@
 						555,
 						46,
 						18
-					]
+					],
+					"hint": "Rate of the modulation source, in time (1/1 = one bar)"
 				}
 			},
 			{
@@ -1501,7 +1516,8 @@
 						578,
 						150,
 						20
-					]
+					],
+					"hint": "Destination of this modulation slot"
 				}
 			},
 			{
@@ -1543,7 +1559,8 @@
 						579,
 						60,
 						18
-					]
+					],
+					"hint": "Amount of this slot: -100..100 % of the destination range"
 				}
 			},
 			{
@@ -1599,7 +1616,8 @@
 						600,
 						150,
 						20
-					]
+					],
+					"hint": "Destination of this modulation slot"
 				}
 			},
 			{
@@ -1641,7 +1659,8 @@
 						601,
 						60,
 						18
-					]
+					],
+					"hint": "Amount of this slot: -100..100 % of the destination range"
 				}
 			},
 			{
@@ -1697,7 +1716,8 @@
 						622,
 						150,
 						20
-					]
+					],
+					"hint": "Destination of this modulation slot"
 				}
 			},
 			{
@@ -1739,7 +1759,8 @@
 						623,
 						60,
 						18
-					]
+					],
+					"hint": "Amount of this slot: -100..100 % of the destination range"
 				}
 			},
 			{
@@ -2138,7 +2159,8 @@
 						8,
 						128,
 						36
-					]
+					],
+					"hint": "Master volume (dB, stereo)"
 				}
 			},
 			{
@@ -2278,7 +2300,8 @@
 						77,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -2355,7 +2378,8 @@
 						84,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -2434,7 +2458,8 @@
 						84,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -2513,7 +2538,8 @@
 						84,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -2597,7 +2623,8 @@
 						110,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -2674,7 +2701,8 @@
 						117,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -2753,7 +2781,8 @@
 						117,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -2832,7 +2861,8 @@
 						117,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -2916,7 +2946,8 @@
 						143,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -2993,7 +3024,8 @@
 						150,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -3072,7 +3104,8 @@
 						150,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -3151,7 +3184,8 @@
 						150,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -3235,7 +3269,8 @@
 						176,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -3312,7 +3347,8 @@
 						183,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -3391,7 +3427,8 @@
 						183,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -3470,7 +3507,8 @@
 						183,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -3554,7 +3592,8 @@
 						209,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -3631,7 +3670,8 @@
 						216,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -3710,7 +3750,8 @@
 						216,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -3789,7 +3830,8 @@
 						216,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -3873,7 +3915,8 @@
 						242,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -3950,7 +3993,8 @@
 						249,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -4029,7 +4073,8 @@
 						249,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -4108,7 +4153,8 @@
 						249,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -4193,7 +4239,8 @@
 						275,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -4270,7 +4317,8 @@
 						282,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -4349,7 +4397,8 @@
 						282,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -4428,7 +4477,8 @@
 						282,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -4678,7 +4728,8 @@
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Start (one-shot) · Shift, first slice (slice, kit) · Position (grain, wave)"
 				}
 			},
 			{
@@ -4746,7 +4797,8 @@
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)"
 				}
 			},
 			{
@@ -4814,7 +4866,8 @@
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Attack · Density 1-100 grains/s (grain)"
 				}
 			},
 			{
@@ -4882,7 +4935,8 @@
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Release · Spray, random position (grain)"
 				}
 			},
 			{
@@ -4938,7 +4992,8 @@
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Transpose the sample in semitones"
 				}
 			},
 			{
@@ -5499,10 +5554,11 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "route label knob recbtn setmode view",
+					"text": "route label knob recbtn setmode view dests",
 					"numinlets": 2,
-					"numoutlets": 6,
+					"numoutlets": 7,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -5513,7 +5569,7 @@
 					"patching_rect": [
 						20,
 						1220,
-						264,
+						306,
 						22
 					],
 					"id": "obj-183"
@@ -5746,6 +5802,24 @@
 			{
 				"box": {
 					"maxclass": "newobj",
+					"text": "prepend dlabels 7",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						580,
+						1250,
+						131,
+						22
+					],
+					"id": "obj-196"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
 					"text": "gp.smp~ 8 cym.aiff",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5759,7 +5833,7 @@
 						138,
 						22
 					],
-					"id": "obj-196"
+					"id": "obj-197"
 				}
 			},
 			{
@@ -5800,14 +5874,15 @@
 							"parameter_modmode": 0
 						}
 					},
-					"id": "obj-197",
+					"id": "obj-198",
 					"presentation": 1,
 					"presentation_rect": [
 						656,
 						308,
 						100,
 						31
-					]
+					],
+					"hint": "Track volume (dB)"
 				}
 			},
 			{
@@ -5823,7 +5898,7 @@
 						68,
 						22
 					],
-					"id": "obj-198"
+					"id": "obj-199"
 				}
 			},
 			{
@@ -5877,14 +5952,15 @@
 							"parameter_modmode": 0
 						}
 					},
-					"id": "obj-199",
+					"id": "obj-200",
 					"presentation": 1,
 					"presentation_rect": [
 						762,
 						315,
 						42,
 						17
-					]
+					],
+					"hint": "Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16"
 				}
 			},
 			{
@@ -5902,7 +5978,7 @@
 						96,
 						22
 					],
-					"id": "obj-200"
+					"id": "obj-201"
 				}
 			},
 			{
@@ -5956,14 +6032,15 @@
 							"parameter_modmode": 0
 						}
 					},
-					"id": "obj-201",
+					"id": "obj-202",
 					"presentation": 1,
 					"presentation_rect": [
 						808,
 						315,
 						42,
 						17
-					]
+					],
+					"hint": "Gate CV output of the track (5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -5981,7 +6058,7 @@
 						96,
 						22
 					],
-					"id": "obj-202"
+					"id": "obj-203"
 				}
 			},
 			{
@@ -6035,14 +6112,15 @@
 							"parameter_modmode": 0
 						}
 					},
-					"id": "obj-203",
+					"id": "obj-204",
 					"presentation": 1,
 					"presentation_rect": [
 						854,
 						315,
 						42,
 						17
-					]
+					],
+					"hint": "Mod CV output of the track (0-5 V): off or interface output 1-16"
 				}
 			},
 			{
@@ -6060,7 +6138,7 @@
 						96,
 						22
 					],
-					"id": "obj-204"
+					"id": "obj-205"
 				}
 			},
 			{
@@ -6075,7 +6153,7 @@
 						90,
 						20
 					],
-					"id": "obj-205",
+					"id": "obj-206",
 					"presentation": 1,
 					"presentation_rect": [
 						455,
@@ -6126,7 +6204,7 @@
 							]
 						}
 					},
-					"id": "obj-206",
+					"id": "obj-207",
 					"presentation": 1,
 					"presentation_rect": [
 						535,
@@ -6151,7 +6229,7 @@
 						96,
 						22
 					],
-					"id": "obj-207"
+					"id": "obj-208"
 				}
 			},
 			{
@@ -6174,7 +6252,7 @@
 						"embed": 0,
 						"autowatch": 1
 					},
-					"id": "obj-208",
+					"id": "obj-209",
 					"presentation": 1,
 					"presentation_rect": [
 						455,
@@ -6199,7 +6277,7 @@
 						100,
 						72
 					],
-					"id": "obj-209",
+					"id": "obj-210",
 					"presentation": 1,
 					"presentation_rect": [
 						455,
@@ -6224,7 +6302,7 @@
 						96,
 						22
 					],
-					"id": "obj-210"
+					"id": "obj-211"
 				}
 			},
 			{
@@ -6242,7 +6320,7 @@
 						124,
 						22
 					],
-					"id": "obj-211"
+					"id": "obj-212"
 				}
 			},
 			{
@@ -6285,14 +6363,15 @@
 						0.459,
 						1
 					],
-					"id": "obj-212",
+					"id": "obj-213",
 					"presentation": 1,
 					"presentation_rect": [
 						455,
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Start (one-shot) · Shift, first slice (slice, kit) · Position (grain, wave)"
 				}
 			},
 			{
@@ -6310,7 +6389,7 @@
 						96,
 						22
 					],
-					"id": "obj-213"
+					"id": "obj-214"
 				}
 			},
 			{
@@ -6353,14 +6432,15 @@
 						0.459,
 						1
 					],
-					"id": "obj-214",
+					"id": "obj-215",
 					"presentation": 1,
 					"presentation_rect": [
 						505,
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)"
 				}
 			},
 			{
@@ -6378,7 +6458,7 @@
 						96,
 						22
 					],
-					"id": "obj-215"
+					"id": "obj-216"
 				}
 			},
 			{
@@ -6421,14 +6501,15 @@
 						0.459,
 						1
 					],
-					"id": "obj-216",
+					"id": "obj-217",
 					"presentation": 1,
 					"presentation_rect": [
 						555,
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Attack · Density 1-100 grains/s (grain)"
 				}
 			},
 			{
@@ -6446,7 +6527,7 @@
 						96,
 						22
 					],
-					"id": "obj-217"
+					"id": "obj-218"
 				}
 			},
 			{
@@ -6489,14 +6570,15 @@
 						0.459,
 						1
 					],
-					"id": "obj-218",
+					"id": "obj-219",
 					"presentation": 1,
 					"presentation_rect": [
 						605,
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Release · Spray, random position (grain)"
 				}
 			},
 			{
@@ -6514,7 +6596,7 @@
 						96,
 						22
 					],
-					"id": "obj-219"
+					"id": "obj-220"
 				}
 			},
 			{
@@ -6545,14 +6627,15 @@
 							"parameter_modmode": 0
 						}
 					},
-					"id": "obj-220",
+					"id": "obj-221",
 					"presentation": 1,
 					"presentation_rect": [
 						655,
 						548,
 						44,
 						48
-					]
+					],
+					"hint": "Transpose the sample in semitones"
 				}
 			},
 			{
@@ -6570,7 +6653,7 @@
 						96,
 						22
 					],
-					"id": "obj-221"
+					"id": "obj-222"
 				}
 			},
 			{
@@ -6606,7 +6689,7 @@
 							"parameter_modmode": 0
 						}
 					},
-					"id": "obj-222",
+					"id": "obj-223",
 					"presentation": 1,
 					"presentation_rect": [
 						760,
@@ -6655,7 +6738,7 @@
 						1,
 						1
 					],
-					"id": "obj-223",
+					"id": "obj-224",
 					"presentation": 1,
 					"presentation_rect": [
 						827,
@@ -6704,7 +6787,7 @@
 						0.29,
 						1
 					],
-					"id": "obj-224",
+					"id": "obj-225",
 					"presentation": 1,
 					"presentation_rect": [
 						760,
@@ -6752,7 +6835,7 @@
 							]
 						}
 					},
-					"id": "obj-225",
+					"id": "obj-226",
 					"presentation": 1,
 					"presentation_rect": [
 						827,
@@ -6777,7 +6860,7 @@
 						89,
 						22
 					],
-					"id": "obj-226"
+					"id": "obj-227"
 				}
 			},
 			{
@@ -6795,7 +6878,7 @@
 						110,
 						22
 					],
-					"id": "obj-227"
+					"id": "obj-228"
 				}
 			},
 			{
@@ -6813,7 +6896,7 @@
 						89,
 						22
 					],
-					"id": "obj-228"
+					"id": "obj-229"
 				}
 			},
 			{
@@ -6831,7 +6914,7 @@
 						110,
 						22
 					],
-					"id": "obj-229"
+					"id": "obj-230"
 				}
 			},
 			{
@@ -6874,7 +6957,7 @@
 							]
 						}
 					},
-					"id": "obj-230",
+					"id": "obj-231",
 					"presentation": 1,
 					"presentation_rect": [
 						455,
@@ -6922,7 +7005,7 @@
 							]
 						}
 					},
-					"id": "obj-231",
+					"id": "obj-232",
 					"presentation": 1,
 					"presentation_rect": [
 						555,
@@ -6971,7 +7054,7 @@
 							]
 						}
 					},
-					"id": "obj-232",
+					"id": "obj-233",
 					"presentation": 1,
 					"presentation_rect": [
 						655,
@@ -6996,7 +7079,7 @@
 						117,
 						22
 					],
-					"id": "obj-233"
+					"id": "obj-234"
 				}
 			},
 			{
@@ -7014,7 +7097,7 @@
 						89,
 						22
 					],
-					"id": "obj-234"
+					"id": "obj-235"
 				}
 			},
 			{
@@ -7032,7 +7115,7 @@
 						117,
 						22
 					],
-					"id": "obj-235"
+					"id": "obj-236"
 				}
 			},
 			{
@@ -7050,7 +7133,7 @@
 						63,
 						22
 					],
-					"id": "obj-236",
+					"id": "obj-237",
 					"presentation": 1,
 					"presentation_rect": [
 						743,
@@ -7075,7 +7158,7 @@
 						35,
 						22
 					],
-					"id": "obj-237",
+					"id": "obj-238",
 					"presentation": 1,
 					"presentation_rect": [
 						799,
@@ -7100,7 +7183,7 @@
 						77,
 						22
 					],
-					"id": "obj-238",
+					"id": "obj-239",
 					"presentation": 1,
 					"presentation_rect": [
 						830,
@@ -7113,10 +7196,11 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "route label knob recbtn setmode view",
+					"text": "route label knob recbtn setmode view dests",
 					"numinlets": 2,
-					"numoutlets": 6,
+					"numoutlets": 7,
 					"outlettype": [
+						"",
 						"",
 						"",
 						"",
@@ -7127,10 +7211,10 @@
 					"patching_rect": [
 						740,
 						1220,
-						264,
+						306,
 						22
 					],
-					"id": "obj-239"
+					"id": "obj-240"
 				}
 			},
 			{
@@ -7152,7 +7236,7 @@
 						103,
 						22
 					],
-					"id": "obj-240"
+					"id": "obj-241"
 				}
 			},
 			{
@@ -7174,7 +7258,7 @@
 						103,
 						22
 					],
-					"id": "obj-241"
+					"id": "obj-242"
 				}
 			},
 			{
@@ -7192,7 +7276,7 @@
 						208,
 						22
 					],
-					"id": "obj-242"
+					"id": "obj-243"
 				}
 			},
 			{
@@ -7210,7 +7294,7 @@
 						89,
 						22
 					],
-					"id": "obj-243"
+					"id": "obj-244"
 				}
 			},
 			{
@@ -7228,7 +7312,7 @@
 						208,
 						22
 					],
-					"id": "obj-244"
+					"id": "obj-245"
 				}
 			},
 			{
@@ -7246,7 +7330,7 @@
 						89,
 						22
 					],
-					"id": "obj-245"
+					"id": "obj-246"
 				}
 			},
 			{
@@ -7264,7 +7348,7 @@
 						208,
 						22
 					],
-					"id": "obj-246"
+					"id": "obj-247"
 				}
 			},
 			{
@@ -7282,7 +7366,7 @@
 						89,
 						22
 					],
-					"id": "obj-247"
+					"id": "obj-248"
 				}
 			},
 			{
@@ -7300,7 +7384,7 @@
 						208,
 						22
 					],
-					"id": "obj-248"
+					"id": "obj-249"
 				}
 			},
 			{
@@ -7318,7 +7402,7 @@
 						89,
 						22
 					],
-					"id": "obj-249"
+					"id": "obj-250"
 				}
 			},
 			{
@@ -7336,7 +7420,7 @@
 						89,
 						22
 					],
-					"id": "obj-250"
+					"id": "obj-251"
 				}
 			},
 			{
@@ -7354,7 +7438,25 @@
 						89,
 						22
 					],
-					"id": "obj-251"
+					"id": "obj-252"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend dlabels 8",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1300,
+						1250,
+						131,
+						22
+					],
+					"id": "obj-253"
 				}
 			},
 			{
@@ -7375,7 +7477,7 @@
 						0.6,
 						1
 					],
-					"id": "obj-252",
+					"id": "obj-254",
 					"presentation": 1,
 					"presentation_rect": [
 						656,
@@ -7424,14 +7526,15 @@
 							]
 						}
 					},
-					"id": "obj-253",
+					"id": "obj-255",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
 						372,
 						230,
 						20
-					]
+					],
+					"hint": "Drum whose sound is shown (follows the selected kick / snare / hihat track)"
 				}
 			},
 			{
@@ -7478,14 +7581,15 @@
 						0.188,
 						1
 					],
-					"id": "obj-254",
+					"id": "obj-256",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Kick pitch in semitones (C3 = 50 Hz)"
 				}
 			},
 			{
@@ -7503,7 +7607,7 @@
 						96,
 						22
 					],
-					"id": "obj-255"
+					"id": "obj-257"
 				}
 			},
 			{
@@ -7550,14 +7654,15 @@
 						0.188,
 						1
 					],
-					"id": "obj-256",
+					"id": "obj-258",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Punch: pitch at the attack, as a multiple of the base pitch"
 				}
 			},
 			{
@@ -7575,7 +7680,7 @@
 						103,
 						22
 					],
-					"id": "obj-257"
+					"id": "obj-259"
 				}
 			},
 			{
@@ -7623,14 +7728,15 @@
 						0.188,
 						1
 					],
-					"id": "obj-258",
+					"id": "obj-260",
 					"presentation": 1,
 					"presentation_rect": [
 						1020,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Pitch time: how fast the pitch drops to the base (ms)"
 				}
 			},
 			{
@@ -7648,7 +7754,7 @@
 						103,
 						22
 					],
-					"id": "obj-259"
+					"id": "obj-261"
 				}
 			},
 			{
@@ -7696,14 +7802,15 @@
 						0.188,
 						1
 					],
-					"id": "obj-260",
+					"id": "obj-262",
 					"presentation": 1,
 					"presentation_rect": [
 						1078,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Decay of the kick (ms)"
 				}
 			},
 			{
@@ -7721,7 +7828,7 @@
 						103,
 						22
 					],
-					"id": "obj-261"
+					"id": "obj-263"
 				}
 			},
 			{
@@ -7769,14 +7876,15 @@
 						0.188,
 						1
 					],
-					"id": "obj-262",
+					"id": "obj-264",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
 						452,
 						44,
 						48
-					]
+					],
+					"hint": "Drive: tanh saturation"
 				}
 			},
 			{
@@ -7794,7 +7902,7 @@
 						103,
 						22
 					],
-					"id": "obj-263"
+					"id": "obj-265"
 				}
 			},
 			{
@@ -7841,14 +7949,15 @@
 						0.188,
 						1
 					],
-					"id": "obj-264",
+					"id": "obj-266",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
 						452,
 						44,
 						48
-					]
+					],
+					"hint": "Click: short noise burst at the attack"
 				}
 			},
 			{
@@ -7866,7 +7975,7 @@
 						103,
 						22
 					],
-					"id": "obj-265"
+					"id": "obj-267"
 				}
 			},
 			{
@@ -7914,14 +8023,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-266",
+					"id": "obj-268",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Pitch of the snare tone in semitones (C3 = 180 Hz)"
 				}
 			},
 			{
@@ -7939,7 +8049,7 @@
 						96,
 						22
 					],
-					"id": "obj-267"
+					"id": "obj-269"
 				}
 			},
 			{
@@ -7988,14 +8098,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-268",
+					"id": "obj-270",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Tone decay (ms)"
 				}
 			},
 			{
@@ -8013,7 +8124,7 @@
 						96,
 						22
 					],
-					"id": "obj-269"
+					"id": "obj-271"
 				}
 			},
 			{
@@ -8062,14 +8173,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-270",
+					"id": "obj-272",
 					"presentation": 1,
 					"presentation_rect": [
 						1020,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Noise decay (ms)"
 				}
 			},
 			{
@@ -8087,7 +8199,7 @@
 						96,
 						22
 					],
-					"id": "obj-271"
+					"id": "obj-273"
 				}
 			},
 			{
@@ -8136,14 +8248,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-272",
+					"id": "obj-274",
 					"presentation": 1,
 					"presentation_rect": [
 						1078,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Color: high-pass cutoff of the noise (Hz)"
 				}
 			},
 			{
@@ -8161,7 +8274,7 @@
 						103,
 						22
 					],
-					"id": "obj-273"
+					"id": "obj-275"
 				}
 			},
 			{
@@ -8209,14 +8322,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-274",
+					"id": "obj-276",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
 						452,
 						44,
 						48
-					]
+					],
+					"hint": "Mix: 0 = tone only, 1 = noise only"
 				}
 			},
 			{
@@ -8234,7 +8348,7 @@
 						89,
 						22
 					],
-					"id": "obj-275"
+					"id": "obj-277"
 				}
 			},
 			{
@@ -8282,14 +8396,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-276",
+					"id": "obj-278",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
 						452,
 						44,
 						48
-					]
+					],
+					"hint": "Snap: very short noise burst at the attack"
 				}
 			},
 			{
@@ -8307,7 +8422,7 @@
 						96,
 						22
 					],
-					"id": "obj-277"
+					"id": "obj-279"
 				}
 			},
 			{
@@ -8356,14 +8471,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-278",
+					"id": "obj-280",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Tone: high-pass cutoff and pitch of the metal squares (2-10 kHz)"
 				}
 			},
 			{
@@ -8381,7 +8497,7 @@
 						96,
 						22
 					],
-					"id": "obj-279"
+					"id": "obj-281"
 				}
 			},
 			{
@@ -8430,14 +8546,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-280",
+					"id": "obj-282",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Decay (ms): short = closed, long = open"
 				}
 			},
 			{
@@ -8455,7 +8572,7 @@
 						103,
 						22
 					],
-					"id": "obj-281"
+					"id": "obj-283"
 				}
 			},
 			{
@@ -8503,14 +8620,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-282",
+					"id": "obj-284",
 					"presentation": 1,
 					"presentation_rect": [
 						1020,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Resonance of the high-pass filter"
 				}
 			},
 			{
@@ -8528,7 +8646,7 @@
 						96,
 						22
 					],
-					"id": "obj-283"
+					"id": "obj-285"
 				}
 			},
 			{
@@ -8576,14 +8694,15 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-284",
+					"id": "obj-286",
 					"presentation": 1,
 					"presentation_rect": [
 						1078,
 						398,
 						44,
 						48
-					]
+					],
+					"hint": "Metal: 0 = noise, 1 = six 808-style square waves"
 				}
 			},
 			{
@@ -8601,7 +8720,7 @@
 						103,
 						22
 					],
-					"id": "obj-285"
+					"id": "obj-287"
 				}
 			},
 			{
@@ -8620,7 +8739,7 @@
 						89,
 						22
 					],
-					"id": "obj-286"
+					"id": "obj-288"
 				}
 			},
 			{
@@ -8641,7 +8760,7 @@
 						75,
 						22
 					],
-					"id": "obj-287"
+					"id": "obj-289"
 				}
 			},
 			{
@@ -8659,7 +8778,7 @@
 						3199,
 						22
 					],
-					"id": "obj-288"
+					"id": "obj-290"
 				}
 			},
 			{
@@ -8677,7 +8796,7 @@
 						3199,
 						22
 					],
-					"id": "obj-289"
+					"id": "obj-291"
 				}
 			},
 			{
@@ -8695,7 +8814,7 @@
 						3199,
 						22
 					],
-					"id": "obj-290"
+					"id": "obj-292"
 				}
 			},
 			{
@@ -8714,7 +8833,7 @@
 						75,
 						22
 					],
-					"id": "obj-291"
+					"id": "obj-293"
 				}
 			},
 			{
@@ -8735,7 +8854,7 @@
 						75,
 						22
 					],
-					"id": "obj-292"
+					"id": "obj-294"
 				}
 			},
 			{
@@ -8753,7 +8872,7 @@
 						30,
 						22
 					],
-					"id": "obj-293"
+					"id": "obj-295"
 				}
 			},
 			{
@@ -8771,7 +8890,7 @@
 						30,
 						22
 					],
-					"id": "obj-294"
+					"id": "obj-296"
 				}
 			},
 			{
@@ -8789,7 +8908,7 @@
 						30,
 						22
 					],
-					"id": "obj-295"
+					"id": "obj-297"
 				}
 			},
 			{
@@ -8811,7 +8930,7 @@
 						1
 					],
 					"fontsize": 10,
-					"id": "obj-296",
+					"id": "obj-298",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
@@ -8839,7 +8958,7 @@
 						0.6,
 						1
 					],
-					"id": "obj-297",
+					"id": "obj-299",
 					"presentation": 1,
 					"presentation_rect": [
 						10,
@@ -8867,7 +8986,7 @@
 						0.6,
 						1
 					],
-					"id": "obj-298",
+					"id": "obj-300",
 					"presentation": 1,
 					"presentation_rect": [
 						10,
@@ -11726,11 +11845,35 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-183",
+						5
+					],
+					"destination": [
+						"obj-196",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-196",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-80",
 						7
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -11738,11 +11881,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-196",
+						"obj-197",
 						0
 					],
 					"destination": [
-						"obj-197",
+						"obj-198",
 						0
 					]
 				}
@@ -11750,7 +11893,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-197",
+						"obj-198",
 						0
 					],
 					"destination": [
@@ -11762,7 +11905,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-197",
+						"obj-198",
 						0
 					],
 					"destination": [
@@ -11778,7 +11921,7 @@
 						7
 					],
 					"destination": [
-						"obj-198",
+						"obj-199",
 						0
 					]
 				}
@@ -11786,7 +11929,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-197",
+						"obj-198",
 						0
 					],
 					"destination": [
@@ -11798,23 +11941,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-199",
-						0
-					],
-					"destination": [
-						"obj-200",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-200",
 						0
 					],
 					"destination": [
-						"obj-198",
+						"obj-201",
 						0
 					]
 				}
@@ -11826,7 +11957,7 @@
 						0
 					],
 					"destination": [
-						"obj-202",
+						"obj-199",
 						0
 					]
 				}
@@ -11838,7 +11969,7 @@
 						0
 					],
 					"destination": [
-						"obj-198",
+						"obj-203",
 						0
 					]
 				}
@@ -11850,7 +11981,7 @@
 						0
 					],
 					"destination": [
-						"obj-204",
+						"obj-199",
 						0
 					]
 				}
@@ -11862,7 +11993,19 @@
 						0
 					],
 					"destination": [
-						"obj-198",
+						"obj-205",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-205",
+						0
+					],
+					"destination": [
+						"obj-199",
 						0
 					]
 				}
@@ -11874,19 +12017,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-206",
-						0
-					],
-					"destination": [
-						"obj-207",
+						"obj-197",
 						0
 					]
 				}
@@ -11898,7 +12029,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-208",
 						0
 					]
 				}
@@ -11906,35 +12037,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-209",
+						"obj-208",
 						0
 					],
 					"destination": [
+						"obj-197",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-210",
 						0
+					],
+					"destination": [
+						"obj-211",
+						0
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-209",
+						"obj-210",
 						1
 					],
 					"destination": [
-						"obj-211",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-210",
-						0
-					],
-					"destination": [
-						"obj-196",
+						"obj-212",
 						0
 					]
 				}
@@ -11946,7 +12077,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -11958,7 +12089,7 @@
 						0
 					],
 					"destination": [
-						"obj-213",
+						"obj-197",
 						0
 					]
 				}
@@ -11970,7 +12101,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-214",
 						0
 					]
 				}
@@ -11982,7 +12113,7 @@
 						0
 					],
 					"destination": [
-						"obj-215",
+						"obj-197",
 						0
 					]
 				}
@@ -11994,7 +12125,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-216",
 						0
 					]
 				}
@@ -12006,7 +12137,7 @@
 						0
 					],
 					"destination": [
-						"obj-217",
+						"obj-197",
 						0
 					]
 				}
@@ -12018,7 +12149,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-218",
 						0
 					]
 				}
@@ -12030,7 +12161,7 @@
 						0
 					],
 					"destination": [
-						"obj-219",
+						"obj-197",
 						0
 					]
 				}
@@ -12042,7 +12173,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-220",
 						0
 					]
 				}
@@ -12054,7 +12185,7 @@
 						0
 					],
 					"destination": [
-						"obj-221",
+						"obj-197",
 						0
 					]
 				}
@@ -12066,7 +12197,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-222",
 						0
 					]
 				}
@@ -12078,19 +12209,7 @@
 						0
 					],
 					"destination": [
-						"obj-226",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-226",
-						0
-					],
-					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12114,7 +12233,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12138,7 +12257,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12162,7 +12281,19 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-226",
+						0
+					],
+					"destination": [
+						"obj-230",
 						0
 					]
 				}
@@ -12174,19 +12305,7 @@
 						0
 					],
 					"destination": [
-						"obj-233",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-233",
-						0
-					],
-					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12210,7 +12329,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12234,7 +12353,19 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-233",
+						0
+					],
+					"destination": [
+						"obj-236",
 						0
 					]
 				}
@@ -12246,7 +12377,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12258,7 +12389,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12270,7 +12401,7 @@
 						0
 					],
 					"destination": [
-						"obj-196",
+						"obj-197",
 						0
 					]
 				}
@@ -12278,11 +12409,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-196",
-						1
+						"obj-239",
+						0
 					],
 					"destination": [
-						"obj-239",
+						"obj-197",
 						0
 					]
 				}
@@ -12290,8 +12421,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
-						0
+						"obj-197",
+						1
 					],
 					"destination": [
 						"obj-240",
@@ -12302,8 +12433,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
-						1
+						"obj-240",
+						0
 					],
 					"destination": [
 						"obj-241",
@@ -12315,22 +12446,10 @@
 				"patchline": {
 					"source": [
 						"obj-240",
-						0
+						1
 					],
 					"destination": [
 						"obj-242",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-242",
-						0
-					],
-					"destination": [
-						"obj-212",
 						0
 					]
 				}
@@ -12354,7 +12473,7 @@
 						0
 					],
 					"destination": [
-						"obj-212",
+						"obj-213",
 						0
 					]
 				}
@@ -12362,8 +12481,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-240",
-						1
+						"obj-242",
+						0
 					],
 					"destination": [
 						"obj-244",
@@ -12378,7 +12497,7 @@
 						0
 					],
 					"destination": [
-						"obj-214",
+						"obj-213",
 						0
 					]
 				}
@@ -12402,7 +12521,7 @@
 						0
 					],
 					"destination": [
-						"obj-214",
+						"obj-215",
 						0
 					]
 				}
@@ -12410,8 +12529,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-240",
-						2
+						"obj-242",
+						1
 					],
 					"destination": [
 						"obj-246",
@@ -12426,7 +12545,7 @@
 						0
 					],
 					"destination": [
-						"obj-216",
+						"obj-215",
 						0
 					]
 				}
@@ -12450,7 +12569,7 @@
 						0
 					],
 					"destination": [
-						"obj-216",
+						"obj-217",
 						0
 					]
 				}
@@ -12458,8 +12577,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-240",
-						3
+						"obj-242",
+						2
 					],
 					"destination": [
 						"obj-248",
@@ -12474,7 +12593,7 @@
 						0
 					],
 					"destination": [
-						"obj-218",
+						"obj-217",
 						0
 					]
 				}
@@ -12498,7 +12617,7 @@
 						0
 					],
 					"destination": [
-						"obj-218",
+						"obj-219",
 						0
 					]
 				}
@@ -12506,34 +12625,34 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
-						2
-					],
-					"destination": [
-						"obj-250",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-250",
-						0
-					],
-					"destination": [
-						"obj-224",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-239",
+						"obj-242",
 						3
 					],
 					"destination": [
+						"obj-250",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-250",
+						0
+					],
+					"destination": [
+						"obj-219",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-240",
+						2
+					],
+					"destination": [
 						"obj-251",
 						0
 					]
@@ -12546,7 +12665,7 @@
 						0
 					],
 					"destination": [
-						"obj-206",
+						"obj-225",
 						0
 					]
 				}
@@ -12554,11 +12673,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
+						"obj-240",
+						3
+					],
+					"destination": [
+						"obj-252",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-252",
+						0
+					],
+					"destination": [
+						"obj-207",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-240",
 						4
 					],
 					"destination": [
-						"obj-208",
+						"obj-209",
 						0
 					]
 				}
@@ -12566,11 +12709,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-254",
-						0
+						"obj-240",
+						5
 					],
 					"destination": [
-						"obj-255",
+						"obj-253",
 						0
 					]
 				}
@@ -12578,11 +12721,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-255",
+						"obj-253",
 						0
 					],
 					"destination": [
-						"obj-113",
+						"obj-17",
 						0
 					]
 				}
@@ -12726,7 +12869,7 @@
 						0
 					],
 					"destination": [
-						"obj-122",
+						"obj-113",
 						0
 					]
 				}
@@ -12870,7 +13013,7 @@
 						0
 					],
 					"destination": [
-						"obj-131",
+						"obj-122",
 						0
 					]
 				}
@@ -12950,36 +13093,12 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-253",
-						0
-					],
-					"destination": [
-						"obj-287",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-287",
-						0
-					],
-					"destination": [
-						"obj-288",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-288",
-						0
-					],
-					"destination": [
 						"obj-286",
 						0
+					],
+					"destination": [
+						"obj-287",
+						0
 					]
 				}
 			},
@@ -12987,10 +13106,58 @@
 				"patchline": {
 					"source": [
 						"obj-287",
+						0
+					],
+					"destination": [
+						"obj-131",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-255",
+						0
+					],
+					"destination": [
+						"obj-289",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-289",
+						0
+					],
+					"destination": [
+						"obj-290",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-290",
+						0
+					],
+					"destination": [
+						"obj-288",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-289",
 						1
 					],
 					"destination": [
-						"obj-289",
+						"obj-291",
 						0
 					]
 				}
@@ -12998,11 +13165,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-289",
+						"obj-291",
 						0
 					],
 					"destination": [
-						"obj-286",
+						"obj-288",
 						0
 					]
 				}
@@ -13010,11 +13177,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-287",
+						"obj-289",
 						2
 					],
 					"destination": [
-						"obj-290",
+						"obj-292",
 						0
 					]
 				}
@@ -13022,11 +13189,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-290",
+						"obj-292",
 						0
 					],
 					"destination": [
-						"obj-286",
+						"obj-288",
 						0
 					]
 				}
@@ -13038,30 +13205,6 @@
 						1
 					],
 					"destination": [
-						"obj-291",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-291",
-						0
-					],
-					"destination": [
-						"obj-292",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-292",
-						0
-					],
-					"destination": [
 						"obj-293",
 						0
 					]
@@ -13074,7 +13217,7 @@
 						0
 					],
 					"destination": [
-						"obj-253",
+						"obj-294",
 						0
 					]
 				}
@@ -13082,11 +13225,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-292",
+						"obj-294",
+						0
+					],
+					"destination": [
+						"obj-295",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-295",
+						0
+					],
+					"destination": [
+						"obj-255",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-294",
 						1
 					],
 					"destination": [
-						"obj-294",
+						"obj-296",
 						0
 					]
 				}
@@ -13094,11 +13261,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-294",
+						"obj-296",
 						0
 					],
 					"destination": [
-						"obj-253",
+						"obj-255",
 						0
 					]
 				}
@@ -13106,11 +13273,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-292",
+						"obj-294",
 						2
 					],
 					"destination": [
-						"obj-295",
+						"obj-297",
 						0
 					]
 				}
@@ -13118,11 +13285,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-295",
+						"obj-297",
 						0
 					],
 					"destination": [
-						"obj-253",
+						"obj-255",
 						0
 					]
 				}

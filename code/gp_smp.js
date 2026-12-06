@@ -8,6 +8,7 @@
 // Inlet 0:
 //   note <n> | gate <vel> <ms> | mod <0..1>        dal sequencer (nota 48 = C3 = altezza originale)
 //   m_A m_B m_C m_D m_tune <amount>                matrice di modulazione: manopola + amount × mod
+//   m_freeze <amount>                              freeze attivo quando Freeze + amount × mod supera 0.5
 //   steptime <ms>                                  durata di un 1/16
 //   mode <0..4>                                    one-shot, slice, kit, granulare, wavetable
 //   ui <A|B|C|D> <0..1>                            le quattro manopole (significato secondo la modalità)
@@ -19,7 +20,7 @@
 // Inlet 1: bang a lettura completata del buffer~ temporaneo (caricamento del kit)
 // Inlet 2: bang a lettura completata del buffer~ principale
 // Outlet 0: parametri del gen~   1: buffer~ principale   2: buffer~ temporaneo
-// Outlet 3: verso il pannello (label, knob, recbtn, setmode, view ...)
+// Outlet 3: verso il pannello (label, knob, recbtn, setmode, view, dests = nomi delle manopole per il motore)
 // Outlet 4: selector~ della sorgente da registrare   5: opendialog fold
 
 autowatch = 1;
@@ -43,7 +44,7 @@ const NSL = [4, 8, 16, 32], BARS = [1, 2, 4];
 
 const S = {
 	mode: 0, tune: 0, rev: 0, freeze: 0,
-	note: 48, mod: 0, mm: { A: 0, B: 0, C: 0, D: 0, tune: 0 }, vel: 1, dur: 100, stepms: 125,
+	note: 48, mod: 0, mm: { A: 0, B: 0, C: 0, D: 0, tune: 0, freeze: 0 }, fzOut: -1, vel: 1, dur: 100, stepms: 125,
 	nsl: 16, cut: 0, recbars: 1, recording: false, trigc: 0, recc: 0,
 	sliceStarts: [0, 1], kitStarts: null, fileName: "", dropType: "",
 	frames: 1, durms: 1, marksKey: "",
@@ -67,16 +68,18 @@ function gate(v, ms) {
 }
 function mod(v) {
 	S.mod = v;
+	freezeOut();
 	if (S.mode >= 3 && modOn()) apply();   // granulare e wavetable seguono la mod in continuo
 }
 // matrice di modulazione: amount per manopola (somma degli slot, 1 = 100%)
 const modOn = () => Object.keys(S.mm).some(k => S.mm[k] !== 0);
-function setmm(k, v) { S.mm[k] = +v || 0; apply(); }
+function setmm(k, v) { S.mm[k] = +v || 0; apply(); freezeOut(); }
 function m_A(v) { setmm("A", v); }
 function m_B(v) { setmm("B", v); }
 function m_C(v) { setmm("C", v); }
 function m_D(v) { setmm("D", v); }
 function m_tune(v) { setmm("tune", v); }
+function m_freeze(v) { setmm("freeze", v); }
 function steptime(ms) { if (ms > 0) S.stepms = ms; }
 function anything() { post("gp_smp: unknown message " + messagename + "\n"); }
 
@@ -155,6 +158,7 @@ function apply() {
 // ---------- dal pannello ----------
 function sendPanel() {
 	LABELS[S.mode].forEach((l, i) => outlet(3, "label", KEYS[i], l));
+	outlet(3, "dests", ...LABELS[S.mode]);
 	knobs[S.mode].forEach((v, i) => outlet(3, "knob", KEYS[i], v));
 	view("mode", MODES[S.mode]);
 	sendSlicesView();
@@ -181,8 +185,15 @@ function tune(v) { S.tune = v; apply(); }
 function rev(v) { S.rev = v ? 1 : 0; apply(); }
 function freeze(v) {
 	S.freeze = v ? 1 : 0;
-	gen("freeze", S.freeze);
-	view("freeze", S.freeze);
+	freezeOut();
+}
+// freeze effettivo: pulsante + matrice (amount × mod), acceso sopra 0.5
+function freezeOut() {
+	const f = S.freeze + S.mm.freeze * S.mod > 0.5 ? 1 : 0;
+	if (f === S.fzOut) return;
+	S.fzOut = f;
+	gen("freeze", f);
+	view("freeze", f);
 }
 function nslices(i) { S.nsl = NSL[clamp(i, 0, 3)]; computeSlices(); }
 function cut(v) { S.cut = v ? 1 : 0; computeSlices(); }

@@ -86,6 +86,7 @@ Parametri globali e comandi:
 - **Valori di partenza**: `DEFAULT` unico per tutte le tracce (len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, oct 4, range 0, mod 0 S&H, rate 16 = 1/1, slot vuoti); Root C, scala cromatica.
 - **rnd N** rimescola ritmo e melodia della traccia N.
 - **reset** riporta tutte le tracce al passo 0.
+- **dlabels N A B C D**: nomi delle manopole del sampler N nella modalità corrente (mandati da `gp_smp.js` con `dests`, via `prepend dlabels N`); il motore li usa al posto di Knob A–D nei menu della matrice e li rimanda se la traccia è selezionata.
 
 I messaggi in uscita dal motore hanno la forma `N note 48`, `N gate 1 75` (velocity e durata in ms), `N mod 0.42` e `N m_decay 0.8` (matrice: amount sommati per ogni parametro della voce, mandati quando cambia uno slot e al `dump`). Le destinazioni Seq prob / gate / range sono applicate dal motore stesso a ogni passo, con la mod del passo precedente. L'accento cade sui passi 0, 4, 8… di ogni pattern.
 
@@ -121,7 +122,7 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 | 4 | `gp.kick~` | pitch (48 = 50 Hz) | inviluppo amp + pitch | tune, punch, ptime, decay, drive, click |
 | 5 | `gp.snare~` | pitch del tono (48 = 180 Hz) | inviluppo | tune, tdec, ndec, color, mix, snap |
 | 6 | `gp.hat~` | sposta il taglio (48 = Tone) | inviluppo | tone, decay, reso, metal |
-| 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza (48 = originale), fetta, campione del kit | colpo + inviluppo AR | A, B, C, D, tune |
+| 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza (48 = originale), fetta, campione del kit | colpo + inviluppo AR | A, B, C, D, tune, freeze |
 
 - **gp.synth~**: saw + sub quadra.
 - **gp.kick~**, **gp.snare~**, **gp.hat~**: motori `gen~ gp_kick|gp_snare|gp_hat` (codice in `code/*.genexpr`). L'abstraction traduce `gate <vel> <ms>` in `vel` + `trig` (contatore: ogni cambio è un colpo) e passa `note`, `mod` e i parametri del pannello Drum (`tune`, `decay`, …) dritti al gen~. Kick: sinusoide con inviluppo di pitch (punch, ptime), click, tanh. Snare: tono con leggera caduta + rumore passa-alto TPT con snap. Hihat: rumore e sei quadre 808 (metal) in un passa-alto risonante TPT. Matrice: per ogni parametro `x` c'è `m_x`; valore effettivo = x + m_x · mod · scala (tempi e frequenze in ottave: ×2^(m·mod·3)).
@@ -203,3 +204,4 @@ node other/genera_patch.js
 - 06/12/2026: rimossa la modalità loop del sampler (gen~: wavetable passa a mode 4, via loopms/loff/lpos; gp_smp.js: mode 0..4). Launchpad: `closebang` -> `release` spegne i LED 11–99 e rimanda `0E 00` (Live mode). README con `media/patch_ui.png`.
 - 06/12/2026: volumi `live.gain~` per traccia (al posto di `*~ 0.25`, iniziale -12 dB); drum su `gen~` (`code/gp_kick|snare|hat.genexpr`): `gate <vel> <ms>` -> `vel` + `trig` (contatore), `note`, `mod` e i parametri del pannello passano dritti al gen~; pannello Drum con tre gruppi di live.dial sovrapposti mostrati/nascosti con `thispatcher` (`script show|hide drum_<voce>_<param>`), segue `sel 4|5|6` dal motore; `gp.cv~` riceve `pout|gout|mout <0..16>`: `*~` a 0 se off, `dac~ 1` con `set N`; gate 0.5 con 2 ms a 0 di retrigger, mod × 0.5.
 - 06/12/2026: default neutri (`DEFAULT` unico in gp_engine.js, hits 0, oct 4, range 0); scala come `glob.mask` di 12 note (`g key <pc>` dalla tastiera `v8ui gp_keys.js`, `g keys <root> <mask>` verso di essa, scala 9 = custom, i preset accendono la mask da Root); matrice di modulazione: `slots[3] {d, a}` per traccia, `dests(i)` = none + destinazioni della voce + Seq prob/gate/range; alla voce vanno gli amount sommati `m_<param>` (drum: Param m_* nei genexpr; synth: `pak` + `expr` sul cutoff; sampler: m_A..m_D, m_tune in gp_smp.js); le destinazioni del sequencer si applicano in `bang()`; pannello con `umenu` riempiti da `d m<k>d clear|append|set` e `live.numbox` per gli amount; master `live.gain~` stereo; drum e sampler con riferimento nota 48.
+- 06/12/2026: destinazione `freeze` per il sampler (`m_freeze` in gp_smp.js: freeze effettivo = pulsante + m_freeze · mod > 0.5, calcolato in `freezeOut()` a ogni mod e mandato solo se cambia); `dlabels` dal sampler al motore (`voiceDests(i)` sostituisce le etichette A–D, `sendDestMenus()`); tooltip con l'attributo `hint` delle box (`P.hint`, testi in `HINTS` in genera_patch.js).

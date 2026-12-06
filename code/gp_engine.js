@@ -10,6 +10,7 @@
 //   g scale <0..9>       scala globale (vedi SCALES; 9 = custom, le note scelte sulla tastiera)
 //   g key <0..11>        accende o spegne una nota della scala (tastiera dell'interfaccia, C = 0)
 //   rnd <t>              rimescola ritmo e registro della traccia t
+//   dlabels <t> <A> <B> <C> <D>   nomi delle manopole del sampler t nella modalità corrente (per i menu della matrice)
 //   sel <t>              seleziona la traccia mostrata nel pannello di dettaglio
 //   ps <param> <v>       imposta un parametro della traccia selezionata
 //                        (m1d m2d m3d <i> = destinazione dello slot di modulazione, indice in dests();
@@ -88,11 +89,20 @@ const VOICE_DESTS = {
 	kick: [["tune", "Tune"], ["punch", "Punch"], ["ptime", "P.Time"], ["decay", "Decay"], ["drive", "Drive"], ["click", "Click"]],
 	snare: [["tune", "Tune"], ["tdec", "T.Decay"], ["ndec", "N.Decay"], ["color", "Color"], ["mix", "Mix"], ["snap", "Snap"]],
 	hat: [["tone", "Tone"], ["decay", "Decay"], ["reso", "Reso"], ["metal", "Metal"]],
-	smp: [["A", "Knob A"], ["B", "Knob B"], ["C", "Knob C"], ["D", "Knob D"], ["tune", "Tune"]]
+	smp: [["A", "Knob A"], ["B", "Knob B"], ["C", "Knob C"], ["D", "Knob D"], ["tune", "Tune"], ["freeze", "Freeze"]]
 };
 const SEQ_DESTS = [["prob", "Seq prob"], ["gate", "Seq gate"], ["range", "Seq range"]];
 const NSLOT = 3;
-function dests(i) { return [["none", "none"]].concat(VOICE_DESTS[KIND[i]], SEQ_DESTS); }
+// destinazioni della voce con i nomi da mostrare: per il sampler le manopole A-D prendono il nome
+// del parametro nella modalità corrente (dlabels dal sampler)
+function voiceDests(i) {
+	const lab = tracks[i] && tracks[i].dlab;
+	return VOICE_DESTS[KIND[i]].map(([n, l]) => {
+		const k = "ABCD".indexOf(n);
+		return [n, lab && k >= 0 && lab[k] ? lab[k] : l];
+	});
+}
+function dests(i) { return [["none", "none"]].concat(voiceDests(i), SEQ_DESTS); }
 
 const glob = { root: 0, scale: 0, mask: new Array(12).fill(1) };   // cromatica: tutte le note accese
 let stepms = 125;   // 120 BPM
@@ -328,7 +338,12 @@ function dumpDetail() {
 	const tr = tracks[selected - 1];
 	for (const name of PARAMS) outlet(1, "d", name, "set", tr.p[name]);
 	outlet(1, "d", "ratei", "set", rateIndex(tr.p.rate));
-	// pannello Modulation: destinazioni possibili per la voce della traccia, poi i valori degli slot
+	sendDestMenus();
+}
+
+// pannello Modulation: destinazioni possibili per la voce della traccia selezionata, poi i valori degli slot
+function sendDestMenus() {
+	const tr = tracks[selected - 1];
 	const ds = dests(selected - 1);
 	tr.slots.forEach((sl, k) => {
 		const n = "m" + (k + 1);
@@ -337,6 +352,13 @@ function dumpDetail() {
 		outlet(1, "d", n + "d", "set", sl.d);
 		outlet(1, "d", n + "a", "set", sl.a);
 	});
+}
+
+function dlabels(t, ...labels) {
+	const tr = tracks[t - 1];
+	if (!tr || KIND[t - 1] !== "smp") return;
+	tr.dlab = labels.map(String);
+	if (t === selected) sendDestMenus();
 }
 
 function dump() {

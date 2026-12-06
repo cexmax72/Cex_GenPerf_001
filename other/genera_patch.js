@@ -172,6 +172,12 @@ class Patcher {
 		if (color) b.activebgoncolor = color;
 		return this.add(b, pres);
 	}
+	// tooltip mostrato al passaggio del mouse (attributo hint della box)
+	hint(id, text) {
+		const b = this.boxes.find(x => x.box.id === id);
+		if (b) b.box.hint = text;
+		return id;
+	}
 	link(a, ao, b, bi) {
 		this.lines.push({ patchline: { source: [a, ao], destination: [b, bi] } });
 	}
@@ -434,13 +440,60 @@ const DRUMS = [
 	[6, 'hat', [['tone', 'Tone', 2000, 10000, 6000, 3, 2], ['decay', 'Decay', 10, 1500, 60, 2, 2], ['reso', 'Reso', 0, 0.95, 0.3, 1],
 		['metal', 'Metal', 0, 1, 0.3, 1]]]
 ];
+// tooltip dei controlli (inglese, come tutta la UI)
+const HINTS = {
+	len: 'Steps: pattern length, 1-32 steps of 1/16',
+	hits: 'Hits: euclidean hits spread evenly over the steps',
+	rot: 'Rotate: shifts the pattern by N steps',
+	prob: 'Probability that each hit plays (%)',
+	div: 'Clock divider: 1 = every 1/16, 2 = every 1/8, 4 = every 1/4 ...',
+	gate: 'Gate length in % of the step',
+	oct: 'Base octave of the melody (4 = C3)',
+	range: 'Melodic range in scale degrees (0 = fixed note)',
+	loop: 'Length of the melodic phrase in notes (bits of the Turing register)',
+	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
+	drum_kick_tune: 'Kick pitch in semitones (C3 = 50 Hz)',
+	drum_kick_punch: 'Punch: pitch at the attack, as a multiple of the base pitch',
+	drum_kick_ptime: 'Pitch time: how fast the pitch drops to the base (ms)',
+	drum_kick_decay: 'Decay of the kick (ms)',
+	drum_kick_drive: 'Drive: tanh saturation',
+	drum_kick_click: 'Click: short noise burst at the attack',
+	drum_snare_tune: 'Pitch of the snare tone in semitones (C3 = 180 Hz)',
+	drum_snare_tdec: 'Tone decay (ms)',
+	drum_snare_ndec: 'Noise decay (ms)',
+	drum_snare_color: 'Color: high-pass cutoff of the noise (Hz)',
+	drum_snare_mix: 'Mix: 0 = tone only, 1 = noise only',
+	drum_snare_snap: 'Snap: very short noise burst at the attack',
+	drum_hat_tone: 'Tone: high-pass cutoff and pitch of the metal squares (2-10 kHz)',
+	drum_hat_decay: 'Decay (ms): short = closed, long = open',
+	drum_hat_reso: 'Resonance of the high-pass filter',
+	drum_hat_metal: 'Metal: 0 = noise, 1 = six 808-style square waves',
+	A: 'Start (one-shot) · Shift, first slice (slice, kit) · Position (grain, wave)',
+	B: 'Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)',
+	C: 'Attack · Density 1-100 grains/s (grain)',
+	D: 'Release · Spray, random position (grain)',
+	smptune: 'Transpose the sample in semitones',
+	mod: 'Modulation source of the selected track (3rd CV)',
+	ratei: 'Rate of the modulation source, in time (1/1 = one bar)',
+	slotd: 'Destination of this modulation slot',
+	slota: 'Amount of this slot: -100..100 % of the destination range',
+	master: 'Master volume (dB, stereo)',
+	vol: 'Track volume (dB)',
+	pout: 'Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16',
+	gout: 'Gate CV output of the track (5 V): off or interface output 1-16',
+	mout: 'Mod CV output of the track (0-5 V): off or interface output 1-16',
+	keys: 'Notes of the scale: click a key to add or remove it (dot = root)',
+	root: 'Root note of the scale',
+	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
+	drum: 'Drum whose sound is shown (follows the selected kick / snare / hihat track)'
+};
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
 
 // pannello Drum (presentazione: colonna destra sotto il cerchio). Segue la traccia selezionata:
 // tre gruppi di manopole sovrapposti, quello della drum scelta è visibile (thispatcher script show/hide).
 function drumPanel(P, voices, eng) {
 	const X = 904, Y = 372;
-	const tab = P.tab('drum', ['kick', 'snare', 'hihat'], [1700, 380, 230, 20], [X, Y, 230, 20], 0);
+	const tab = P.hint(P.tab('drum', ['kick', 'snare', 'hihat'], [1700, 380, 230, 20], [X, Y, 230, 20], 0), HINTS.drum);
 	const names = [];
 	DRUMS.forEach(([t, nm, params], d) => {
 		names.push(params.map(p => 'drum_' + nm + '_' + p[0]));
@@ -448,6 +501,7 @@ function drumPanel(P, voices, eng) {
 			const px = X + (j % 4) * 58, py = Y + 26 + Math.floor(j / 4) * 54;
 			const dl = P.dial('drum_' + nm + '_' + pn, label, lo, hi, 1700 + j * 60, 420 + d * 120, [px, py, 44, 48],
 				{ float: unit !== 7, unit, exp: ex, init, color: CORAL, hidden: d > 0 });
+			P.hint(dl, HINTS['drum_' + nm + '_' + pn]);
 			const pp = P.obj('prepend ' + pn, 1700 + j * 60, 475 + d * 120);
 			P.link(dl, 0, pp, 0); P.link(pp, 0, voices[t - 1], 0);
 		});
@@ -475,7 +529,7 @@ function drumPanel(P, voices, eng) {
 }
 
 // pannello di un sampler (presentazione: 435 x 172 a partire da y0s())
-function samplerPanel(P, i, label, v, st, lb) {
+function samplerPanel(P, i, label, v, st, lb, eng) {
 	const t = i + 1, k = i - 6, x0 = 10 + k * 445, y0 = y0s();
 	const px = 20 + k * 720, py = 820;      // posizione nella vista di patching
 	const n = 's' + t + '_';
@@ -495,11 +549,12 @@ function samplerPanel(P, i, label, v, st, lb) {
 	const knobs = [];
 	['A', 'B', 'C', 'D'].forEach((key, j) => {
 		const d = P.dial(n + key, key, 0, 1, px + j * 60, py + 190, [x0 + j * 50, y0 + 100, 44, 48], { float: true, color: TEAL });
+		P.hint(d, HINTS[key]);
 		const pp = P.obj('prepend ui ' + key, px + j * 60, py + 245);
 		P.link(d, 0, pp, 0); P.link(pp, 0, v, 0);
 		knobs.push(d);
 	});
-	const tune = P.dial(n + 'tune', 'Tune', -24, 24, px + 240, py + 190, [x0 + 200, y0 + 100, 44, 48]);
+	const tune = P.hint(P.dial(n + 'tune', 'Tune', -24, 24, px + 240, py + 190, [x0 + 200, y0 + 100, 44, 48]), HINTS.smptune);
 	const ptune = P.obj('prepend tune', px + 240, py + 245);
 	P.link(tune, 0, ptune, 0); P.link(ptune, 0, v, 0);
 	// rev, freeze, rec, sorgente
@@ -524,7 +579,7 @@ function samplerPanel(P, i, label, v, st, lb) {
 	const nm = P.msg('normalize', px + 500, py + 330, [x0 + 375, y0 + 150, 60, 22]);
 	P.link(rp, 0, v, 0); P.link(kt, 0, v, 0); P.link(nm, 0, v, 0);
 	// ritorno dal sampler: etichette e valori delle manopole, rec, modalità, vista
-	const rt = P.obj('route label knob recbtn setmode view', px, py + 400);
+	const rt = P.obj('route label knob recbtn setmode view dests', px, py + 400);
 	P.link(v, 1, rt, 0);
 	const rl = P.obj('route A B C D', px, py + 430);
 	const rk = P.obj('route A B C D', px + 200, py + 430);
@@ -538,6 +593,9 @@ function samplerPanel(P, i, label, v, st, lb) {
 	const pmo = P.obj('prepend set', px + 480, py + 430);
 	P.link(rt, 2, prb, 0); P.link(prb, 0, rec, 0); P.link(rt, 3, pmo, 0); P.link(pmo, 0, mode, 0);
 	P.link(rt, 4, vw, 0);
+	// nomi delle manopole nella modalità corrente: il motore li usa nei menu della matrice
+	const dl = P.obj('prepend dlabels ' + t, px + 560, py + 430);
+	P.link(rt, 5, dl, 0); P.link(dl, 0, eng, 0);
 }
 
 function main() {
@@ -557,10 +615,10 @@ function main() {
 	P.link(play, 0, metro, 0); P.link(tempo, 0, ex, 0); P.link(ex, 0, metro, 1); P.link(ex, 0, st, 0);
 
 	P.comment('Root', 20, 195, 40, [10, 46, 40, 20]);
-	const root = P.tab('root', NOTE_NAMES, [20, 215, 300, 20], [50, 46, 330, 20]);
+	const root = P.hint(P.tab('root', NOTE_NAMES, [20, 215, 300, 20], [50, 46, 330, 20]), HINTS.root);
 	const rootm = P.msg('g root $1', 20, 240);
 	P.comment('Scale', 340, 195, 40, [395, 46, 45, 20]);
-	const scale = P.tab('scale', SCALE_NAMES, [340, 215, 360, 20], [440, 46, 360, 20]);
+	const scale = P.hint(P.tab('scale', SCALE_NAMES, [340, 215, 360, 20], [440, 46, 360, 20]), HINTS.scale);
 	const scalem = P.msg('g scale $1', 340, 240);
 	P.link(root, 0, rootm, 0); P.link(scale, 0, scalem, 0);
 
@@ -615,26 +673,26 @@ function main() {
 		const w = params.length * 54;
 		P.comment(title, gx, 420, 200, [px, py, w, 20]);
 		params.forEach(([name, label, lo, hi], i) => {
-			ui[name] = P.dial(name, label, lo, hi, gx + i * 60, 450, [px + i * 54, py + 20, 44, 48]);
+			ui[name] = P.hint(P.dial(name, label, lo, hi, gx + i * 60, 450, [px + i * 54, py + 20, 44, 48]), HINTS[name]);
 		});
 		px += w + 24;
 		gx += params.length * 60 + 20;
 	}
 	// tastiera: le note accese sono la scala della melodia (globale)
 	P.comment('Notes (scale of the melody: click to add / remove)', gx, 420, 300, [px, py, 290, 20]);
-	const keys = P.v8ui('gp_keys.js', 1, [gx, 450, 280, 48], [px, py + 20, 290, 48]);
+	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 280, 48], [px, py + 20, 290, 48]), HINTS.keys);
 	P.link(grt, 2, keys, 0); P.link(keys, 0, eng, 0);
 
 	// pannello Modulation (colonna destra, sotto Drum): sorgente, rate e matrice a 3 slot
 	const MX = 904, MY = 532;
 	P.comment('Modulation (3rd CV) of the selected track', 1960, 520, 300, [MX, MY, 230, 20]);
-	ui.mod = P.tab('mod', MOD_NAMES, [1960, 550, 180, 20], [MX, MY + 22, 180, 20]);
-	ui.ratei = P.menu('ratei', RATE_NAMES, 2150, 550, [MX + 184, MY + 23, 46, 18], 7);
+	ui.mod = P.hint(P.tab('mod', MOD_NAMES, [1960, 550, 180, 20], [MX, MY + 22, 180, 20]), HINTS.mod);
+	ui.ratei = P.hint(P.menu('ratei', RATE_NAMES, 2150, 550, [MX + 184, MY + 23, 46, 18], 7), HINTS.ratei);
 	for (let k = 1; k <= 3; k++) {
 		const yy = MY + 24 + k * 22;
 		P.comment(String(k), 1960, 560 + k * 30, 20, [MX, yy, 14, 20], { textcolor: GREY });
-		ui['m' + k + 'd'] = P.umenu(1980, 560 + k * 30, [MX + 14, yy, 150, 20]);
-		ui['m' + k + 'a'] = P.numbox('m' + k + 'a', 'Amt ' + k, -100, 100, 2120, 560 + k * 30, [MX + 170, yy + 1, 60, 18]);
+		ui['m' + k + 'd'] = P.hint(P.umenu(1980, 560 + k * 30, [MX + 14, yy, 150, 20]), HINTS.slotd);
+		ui['m' + k + 'a'] = P.hint(P.numbox('m' + k + 'a', 'Amt ' + k, -100, 100, 2120, 560 + k * 30, [MX + 170, yy + 1, 60, 18]), HINTS.slota);
 	}
 	DETAIL.forEach((name, c) => {
 		P.link(prt, c, ui[name], 0);
@@ -646,7 +704,7 @@ function main() {
 	const rev = P.obj('route 1 2 3 4 5 6 7 8', 20, 340);
 	P.link(eng, 0, rev, 0);
 	// master stereo, come i volumi delle tracce: -12 dB (circa 0.25)
-	const master = P.gain('master', 'Master', 20, 600, [960, 8, 128, 36], -12, 2);
+	const master = P.hint(P.gain('master', 'Master', 20, 600, [960, 8, 128, 36], -12, 2), HINTS.master);
 	P.comment('Master', 120, 560, 60, [910, 14, 50, 20]);
 	const dac = P.ezdac(20, 640, [1094, 8, 40, 40]);
 	P.comment('Audio on/off', 70, 652, 100);
@@ -661,17 +719,17 @@ function main() {
 		const v = P.obj(voice, x, 400);
 		voices.push(v);
 		P.link(rev, i, v, 0);
-		const g = P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [656, ry + 1, 100, 31]);
+		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [656, ry + 1, 100, 31]), HINTS.vol);
 		P.link(v, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);
 		P.link(g, 0, mixs, 0);
 		[['P', 'pout'], ['G', 'gout'], ['M', 'mout']].forEach(([n, msg], k) => {
-			const m = P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [762 + k * 46, ry + 8, 42, 17]);
+			const m = P.hint(P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [762 + k * 46, ry + 8, 42, 17]), HINTS[msg]);
 			const pp = P.obj('prepend ' + msg, x + k * 46, 490);
 			P.link(m, 0, pp, 0); P.link(pp, 0, c, 0);
 		});
-		if (voice.startsWith('gp.smp~')) samplerPanel(P, i, label, v, st, lb);
+		if (voice.startsWith('gp.smp~')) samplerPanel(P, i, label, v, st, lb, eng);
 	});
 	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16',
 		20, 580, 640, [656, 342, 480, 20], { textcolor: GREY });
