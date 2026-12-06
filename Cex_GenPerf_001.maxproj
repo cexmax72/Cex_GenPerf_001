@@ -36,8 +36,12 @@
 				"kind": "patcher",
 				"local": 1
 			},
-			"gp.sampler~.maxpat": {
+			"gp.smp~.maxpat": {
 				"kind": "patcher",
+				"local": 1
+			},
+			"gp_smp.gendsp": {
+				"kind": "gendsp",
 				"local": 1
 			},
 			"gp.cv~.maxpat": {
@@ -59,6 +63,14 @@
 				"local": 1
 			},
 			"gp_launchpad.js": {
+				"kind": "javascript",
+				"local": 1
+			},
+			"gp_smp.js": {
+				"kind": "javascript",
+				"local": 1
+			},
+			"gp_smpview.js": {
 				"kind": "javascript",
 				"local": 1
 			}

@@ -116,21 +116,30 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 | 4 | `gp.kick~` | pitch base | inviluppo amp + pitch | decay |
 | 5 | `gp.snare~` | pitch del tono | inviluppo | decay del rumore |
 | 6 | `gp.hat~` | cutoff | inviluppo | decay (chiuso/aperto) |
-| 7–8 | `gp.sampler~ <traccia> <file>` | rate (60 = originale) | ripartenza + inviluppo | offset di partenza da 0 a metà della durata del campione (max 300 ms) |
+| 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza, fetta, campione del kit o partenza del loop | colpo + inviluppo AR | secondo la modalità: partenza, altezza, posizione, spray |
 
 - **gp.synth~**: saw + sub quadra.
 - **gp.kick~**: sinusoide con inviluppo di pitch e tanh~.
 - **gp.snare~**: tono + rumore filtrato.
 - **gp.hat~**: rumore passa-alto.
-- **gp.sampler~**: groove~ + buffer~.
+- **gp.smp~**: motore `gen~ gp_smp` + controllo `v8 gp_smp.js`.
 
-I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il buffer di ciascun sampler si chiama `<traccia>_gpsmp` (`7_gpsmp`, `8_gpsmp`). Max sostituisce `#1` solo all'inizio di un nome, per questo i nomi per traccia sono nella forma `7_gpsmp` e `1_gpcv_pitch`. Nel pannello, per ogni sampler, ci sono:
+I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il buffer di ciascun sampler si chiama `<traccia>_gpsmp` (`7_gpsmp`, `8_gpsmp`); `<traccia>_gptmp` serve a caricare i kit. Max sostituisce `#1` solo all'inizio di un nome, per questo i nomi per traccia sono nella forma `7_gpsmp` e `1_gpcv_pitch`.
 
-- una `waveform~` collegata al buffer, con sopra un `dropfile`: trascinandoci un file audio lo si carica;
-- il pulsante **replace**, che apre la finestra di scelta del file;
-- il nome del file caricato.
+#### Sampler `gp.smp~`: struttura
 
-A caricamento completato, `info~` legge la durata del campione: il punto di partenza modulato non supera metà della durata (al più 300 ms).
+| Parte | Ruolo |
+|---|---|
+| `gen~ gp_smp` (`patchers/gp_smp.gendsp`, codice in `code/gp_smp.genexpr`) | motore: 2 voci a testina con dissolvenza di 5 ms (one-shot, slice, kit), 16 grani con finestra di Hann (granulare, loop, freeze), oscillatore wavetable, scrittura nel buffer (registrazione). Uscite: audio, posizione di lettura 0..1 (-1 = silenzio), stato della registrazione |
+| `v8 gp_smp.js <traccia>` | traduce note/gate/mod e pannello in parametri del motore; calcola le fette (uguali o sui transienti: salto di energia logaritmica su blocchi di 512 campioni); carica i kit concatenando i file nel buffer principale; registrazione (dimensiona il buffer a 1/2/4 battute, poi normalizza) |
+| `buffer~ <t>_gpsmp` → `info~` | a lettura completata manda il nome del file e il bang di fine caricamento allo script |
+| `selector~ 2` | sorgente della registrazione: `adc~ 1` o `receive~ gp_mix` (il mix delle 8 tracce, inviato dalla patch principale con `send~ gp_mix`) |
+| `snapshot~` | posizione di lettura (33 ms) e stato della registrazione (50 ms) verso lo script e la vista |
+| `v8ui gp_smpview.js` (patch principale) | forma d'onda (1024 picchi letti dal buffer), fette, fetta in riproduzione, testina, FREEZE, REC |
+
+I parametri del motore sono tutti `Param`: un colpo è un cambio del contatore `trig`, la registrazione parte o si ferma a ogni cambio di `rec`. Le regioni (`rs`, `re`, `loff`) sono normalizzate 0..1, così lo script non deve conoscere la frequenza di campionamento. Il messaggio `smp <buffer>` collega il `Buffer` del codebox al buffer della traccia.
+
+Nel pannello, per ogni sampler: modalità (`live.tab`), vista con `dropfile` sopra (file = carica, cartella = kit), manopole A–D (etichette cambiate dallo script con `_parameter_shortname`), Tune, Mod, Rev, Freeze, Rec, sorgente, numero di fette, taglio, battute da registrare, replace, kit.
 
 ### Uscite CV: `gp.cv~ N`
 
@@ -182,3 +191,4 @@ node other/genera_patch.js
 - 05/12/2026: controller Launchpad Mini MK3 (gp_launchpad.js) con viste Pattern ed Edit.
 - 05/12/2026: schema SVG della mappatura del Launchpad e istruzioni nel README.
 - 06/12/2026: Launchpad: colonna destra = selezione in entrambe le viste (doppio tocco = Edit); Mute (CC 98) e Solo (CC 95) come modificatori tenuti; Solo + Reset = toglie i solo. Il parser MIDI gestisce anche il rilascio dei tasti (CC valore 0).
+- 06/12/2026: nuovo sampler gp.smp~ al posto di gp.sampler~: motore gen~ a 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o mix, fette uguali o sui transienti, kit da cartella, vista v8ui.

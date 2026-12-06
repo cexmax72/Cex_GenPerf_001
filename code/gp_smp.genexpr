@@ -1,0 +1,204 @@
+// gp_smp.genexpr - Cex_GenPerf_001
+// Motore audio del sampler (codebox di gen~). Il generatore other/genera_patch.js
+// lo inserisce in patchers/gp_smp.gendsp: modifica questo file e rigenera.
+//
+// Modalità (Param mode):
+//   0 one-shot   1 slice   2 kit   -> testina di lettura sulla regione [rs, re), 2 voci con dissolvenza
+//   3 granulare  4 loop             -> nuvola di grani (16), nel loop la posizione avanza a tempo
+//   5 wavetable                     -> oscillatore che legge una finestra del campione
+// Freeze: congela la posizione corrente e la tiene suonando con i grani, finché resta attivo.
+// Registrazione: a ogni cambio di "rec" parte (o si ferma) la scrittura di in1 nel buffer.
+//
+// in1  audio da registrare
+// out1 audio   out2 posizione di lettura 0..1 (-1 = silenzio)   out3 1 durante la registrazione
+
+Buffer smp("gp_smp_vuoto");
+Data gr(16, 5);   // grani: 0 attivo, 1 partenza (campioni), 2 fase (campioni), 3 lunghezza, 4 incremento
+Data vo(2, 6);    // voci: 0 stato (0 spenta, 1 suona, 2 sfuma), 1 posizione, 2 incremento, 3 inizio, 4 fine, 5 guadagno
+
+Param mode(0);
+Param trig(0);      // contatore: ogni cambio è un colpo
+Param vel(1);
+Param dur(100);     // durata del gate in ms
+Param ratio(1);     // velocità di lettura (1 = altezza originale)
+Param rs(0);        // inizio regione, 0..1 della durata del buffer
+Param re(1);        // fine regione, 0..1
+Param rev(0);
+Param atk(2);       // ms
+Param rel(150);     // ms
+Param gpos(0);      // posizione 0..1 (granulare, wavetable)
+Param gsize(80);    // durata del grano in ms
+Param gdens(20);    // grani al secondo
+Param spray(0);     // casualità della posizione 0..1
+Param loopms(2000); // durata dell'intera regione nel loop (ms)
+Param loff(0);      // loop: partenza dopo un colpo, 0..1 della regione
+Param wfreq(110);   // wavetable: frequenza
+Param wlen(1024);   // wavetable: lunghezza della finestra (campioni)
+Param freeze(0);
+Param rec(0);       // contatore: ogni cambio avvia o ferma la registrazione
+
+History ltrig(0), env(0), estage(0), et(0), cur(0);
+History lpos(0), gacc(0), fpos(0), lfz(0), fz(0);
+History lrec(0), recon(0), wpos(0);
+
+len = dim(smp);
+len1 = max(len, 1);
+sr = samplerate;
+dir = rev > 0.5 ? -1 : 1;
+r0 = clamp(rs, 0, 1) * (len1 - 1);
+r1 = re > rs ? clamp(re, 0, 1) * len1 : len1;
+
+// ---------- colpo e inviluppo (attacco, tenuta per la durata del gate, rilascio) ----------
+t = trig != ltrig;
+ltrig = trig;
+v = max(vel, 0.001);
+if (t) {
+	estage = 1;
+	et = 0;
+}
+et = et + 1;
+if (estage == 1) {
+	env = env + v / max(1, mstosamps(atk));
+	if (env >= v) {
+		env = v;
+		estage = 2;
+	}
+} else if (estage == 2) {
+	if (et >= mstosamps(dur)) estage = 3;
+} else if (estage == 3) {
+	env = env - v / max(1, mstosamps(rel));
+	if (env <= 0) {
+		env = 0;
+		estage = 0;
+	}
+}
+
+// ---------- testina di lettura: one-shot, slice, kit ----------
+if (t && mode < 2.5) {
+	poke(vo, 2, cur, 0);                 // la voce precedente sfuma in 5 ms
+	nv = 1 - cur;
+	poke(vo, 1, nv, 0);
+	poke(vo, dir > 0 ? r0 : r1 - 1, nv, 1);
+	poke(vo, ratio * dir, nv, 2);
+	poke(vo, r0, nv, 3);
+	poke(vo, r1, nv, 4);
+	poke(vo, 1, nv, 5);
+	cur = nv;
+}
+vsum = 0;
+vposn = -1;
+fade = 1 / mstosamps(5);
+edge = 1 / mstosamps(2);
+for (i = 0; i < 2; i += 1) {
+	st = peek(vo, i, 0);
+	if (st > 0) {
+		p = peek(vo, i, 1);
+		inc = peek(vo, i, 2);
+		a = peek(vo, i, 3);
+		b = peek(vo, i, 4);
+		g = peek(vo, i, 5);
+		s = peek(smp, p, 0, index="samples", interp="linear", boundmode="clamp");
+		if (st == 2) g = g - fade;
+		w = clamp(min(p - a, b - p) * edge, 0, 1);   // niente clic ai bordi della regione
+		vsum = vsum + s * g * w;
+		if (i == cur) vposn = p / len1;
+		p = p + inc;
+		if (p >= b || p < a || g <= 0) st = 0;
+		poke(vo, st, i, 0);
+		poke(vo, p, i, 1);
+		poke(vo, g, i, 5);
+	}
+}
+
+// ---------- posizione dei grani ----------
+gmode = mode > 2.5 && mode < 4.5;
+cp = 0;
+if (mode > 3.5 && mode < 4.5) {         // loop a tempo: la posizione avanza in loopms
+	if (t) lpos = r0 + clamp(loff, 0, 1) * (r1 - r0);
+	lpos = lpos + (r1 - r0) / max(1, mstosamps(loopms));
+	if (lpos >= r1) lpos = lpos - (r1 - r0);
+	if (lpos < r0) lpos = r0;
+	cp = lpos;
+} else {
+	cp = gpos * len1;
+}
+
+// ---------- wavetable ----------
+wl = clamp(wlen, 16, len1);
+wst = clamp(gpos, 0, 1) * (len1 - wl);
+wph = phasor(wfreq);
+wt = peek(smp, wst + wph * wl, 0, index="samples", interp="linear", boundmode="wrap");
+
+// ---------- freeze: cattura la posizione corrente ----------
+fzon = freeze > 0.5;
+if (fzon && lfz < 0.5) {
+	if (mode < 2.5) fpos = peek(vo, cur, 1);
+	else if (mode > 4.5) fpos = wst + wl * 0.5;
+	else fpos = cp;
+}
+lfz = fzon;
+fz = fz + (fzon - fz) * 0.0005;         // circa 50 ms di dissolvenza
+center = fzon ? fpos : cp;
+
+// ---------- nuvola di grani (granulare, loop, freeze) ----------
+fzown = fzon && !gmode;                  // nelle altre modalità il freeze usa grani propri
+gs = fzown ? 150 : gsize;
+gd = fzown ? 25 : gdens;
+sp = fzown ? 0.01 : spray;
+gsum = 0;
+if (gmode || fz > 0.001) {
+	gacc = gacc + gd / sr;
+	if (gacc >= 1) {
+		gacc = gacc - 1;
+		found = 0;
+		for (k = 0; k < 16; k += 1) {
+			if (found == 0 && peek(gr, k, 0) < 0.5) {
+				poke(gr, 1, k, 0);
+				poke(gr, center + noise() * sp * sr * 0.5, k, 1);
+				poke(gr, 0, k, 2);
+				poke(gr, max(16, mstosamps(gs)), k, 3);
+				poke(gr, ratio * dir, k, 4);
+				found = 1;
+			}
+		}
+	}
+}
+for (k = 0; k < 16; k += 1) {
+	if (peek(gr, k, 0) > 0.5) {
+		ph = peek(gr, k, 2);
+		gl = peek(gr, k, 3);
+		gp = peek(gr, k, 1) + ph * peek(gr, k, 4);
+		gw = 0.5 - 0.5 * cos(twopi * ph / gl);
+		gsum = gsum + peek(smp, gp, 0, index="samples", interp="linear", boundmode="wrap") * gw;
+		ph = ph + 1;
+		if (ph >= gl) poke(gr, 0, k, 0);
+		poke(gr, ph, k, 2);
+	}
+}
+gsum = gsum / sqrt(max(1, gd * gs / 1000));
+
+// ---------- registrazione ----------
+if (rec != lrec) {
+	recon = recon > 0.5 ? 0 : 1;
+	wpos = 0;
+}
+lrec = rec;
+if (recon > 0.5) {
+	poke(smp, in1, wpos, 0);
+	wpos = wpos + 1;
+	if (wpos >= len) recon = 0;
+}
+
+// ---------- uscite ----------
+if (gmode) {
+	out1 = gsum * (env * (1 - fz) + fz);
+} else {
+	play = mode < 2.5 ? vsum * env : wt * env;
+	out1 = play * (1 - fz) + gsum * fz;
+}
+if (fzon) out2 = fpos / len1;
+else if (env <= 0) out2 = -1;
+else if (mode < 2.5) out2 = vposn;
+else if (mode > 4.5) out2 = (wst + wph * wl) / len1;
+else out2 = cp / len1;
+out3 = recon;

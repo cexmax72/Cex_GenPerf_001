@@ -27,7 +27,9 @@ function io(text) {
 		'cycle~': [2, 1, [S]], 'lores~': [3, 1, [S]], '*~': [2, 1, [S]], 'noise~': [1, 1, [S]],
 		'svf~': [3, 4, [S, S, S, S]], 'tanh~': [1, 1, [S]], 'groove~': [3, 2, [S, S]], 'send~': [1, 0],
 		'gp.synth~': [1, 1, [S]], 'gp.kick~': [1, 1, [S]], 'gp.snare~': [1, 1, [S]], 'gp.hat~': [1, 1, [S]],
-		'gp.sampler~': [1, 2, [S, '']], 'gp.cv~': [1, 0]
+		'gp.smp~': [1, 2, [S, '']], 'gp.cv~': [1, 0],
+		'gen~': [1, 3, [S, S, S]], 'snapshot~': [2, 1], 'selector~': [3, 1, [S]], 'adc~': [1, 1, [S]],
+		'receive~': [1, 1, [S]], 'opendialog': [1, 2]
 	};
 	if (c === 'expr') {
 		let n = 1;
@@ -35,6 +37,7 @@ function io(text) {
 		return [n, 1, ['']];
 	}
 	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
+	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
 	const types = r[2] || new Array(r[1]).fill('');
@@ -113,12 +116,23 @@ class Patcher {
 		if (opts.color) { b.activedialcolor = opts.color; b.activeneedlecolor = opts.color; }
 		return this.add(b, pres);
 	}
-	tab(name, items, rect, pres) {
+	tab(name, items, rect, pres, init) {
+		const valueof = { parameter_enum: items, parameter_longname: name,
+			parameter_shortname: name, parameter_type: 2, parameter_mmax: items.length - 1,
+			parameter_unitstyle: 9, parameter_modmode: 0 };
+		if (init !== undefined) { valueof.parameter_initial_enable = 1; valueof.parameter_initial = [init]; }
 		return this.add({ maxclass: 'live.tab', numinlets: 1, numoutlets: 3, outlettype: ['', '', 'float'],
 			parameter_enable: 1, num_lines_patching: 1, num_lines_presentation: 1, patching_rect: rect, varname: name,
-			saved_attribute_attributes: { valueof: { parameter_enum: items, parameter_longname: name,
-				parameter_shortname: name, parameter_type: 2, parameter_mmax: items.length - 1,
-				parameter_unitstyle: 9, parameter_modmode: 0 } } }, pres);
+			saved_attribute_attributes: { valueof } }, pres);
+	}
+	// live.text in modalità toggle
+	ltext(name, label, rect, pres, color) {
+		const b = { maxclass: 'live.text', numinlets: 1, numoutlets: 2, outlettype: ['', ''],
+			parameter_enable: 1, mode: 1, text: label, texton: label, patching_rect: rect, varname: name,
+			saved_attribute_attributes: { valueof: { parameter_enum: ['val1', 'val2'], parameter_longname: name,
+				parameter_shortname: name, parameter_type: 2, parameter_mmax: 1, parameter_modmode: 0 } } };
+		if (color) b.activebgoncolor = color;
+		return this.add(b, pres);
 	}
 	link(a, ao, b, bi) {
 		this.lines.push({ patchline: { source: [a, ao], destination: [b, bi] } });
@@ -279,50 +293,73 @@ function hat() {
 	return P;
 }
 
-function sampler() {
-	const P = new Patcher([200, 200, 860, 560]);
-	header(P, 'gp.sampler~ <traccia> <file>', 'Drum sampler: groove~ sul buffer~ <traccia>_gpsmp. note = pitch (60 = originale), mod = punto di partenza.');
-	P.comment('Ogni altro messaggio va al buffer~: "replace" apre la scelta del file, "replace <percorso>" lo carica.', 20, 50, 650);
-	const inl = P.inlet(20, 80, 'note / gate / mod / replace');
-	const rt = P.obj('route note gate mod', 20, 120);
-	P.link(inl, 0, rt, 0);
+// motore gen~ del sampler: il codice sta in code/gp_smp.genexpr
+function gendsp() {
+	const code = fs.readFileSync(path.resolve(__dirname, '..', 'code', 'gp_smp.genexpr'), 'utf8');
+	const boxes = [
+		{ box: { id: 'obj-1', maxclass: 'codebox', code, fontface: 0, fontname: '<Monospaced>', fontsize: 12.0,
+			numinlets: 1, numoutlets: 3, outlettype: ['', '', ''], patching_rect: [20, 60, 760, 640] } },
+		{ box: { id: 'obj-2', maxclass: 'newobj', text: 'in 1', numinlets: 0, numoutlets: 1, outlettype: [''],
+			patching_rect: [20, 20, 30, 22] } }
+	];
+	const lines = [{ patchline: { source: ['obj-2', 0], destination: ['obj-1', 0] } }];
+	for (let o = 0; o < 3; o++) {
+		boxes.push({ box: { id: 'obj-' + (3 + o), maxclass: 'newobj', text: 'out ' + (o + 1), numinlets: 1, numoutlets: 0,
+			patching_rect: [20 + o * 120, 720, 40, 22] } });
+		lines.push({ patchline: { source: ['obj-1', o], destination: ['obj-' + (3 + o), 0] } });
+	}
+	const p = { patcher: { fileversion: 1, appversion: { major: 9, minor: 0, revision: 0, architecture: 'x64', modernui: 1 },
+		classnamespace: 'dsp.gen', rect: [100, 100, 820, 800], default_fontsize: 12.0, gridsize: [15.0, 15.0], boxes, lines } };
+	const out = path.join(OUTDIR, 'gp_smp.gendsp');
+	fs.writeFileSync(out, JSON.stringify(p, null, '\t') + '\n', 'utf8');
+	console.log('scritto', out);
+}
 
-	// buffer con nome per traccia (7_gpsmp, 8_gpsmp). Max sostituisce #1 solo a inizio nome: visibile anche da waveform~ nella patch principale
-	const buf = P.obj('buffer~ #1_gpsmp', 480, 220);
-	P.link(rt, 3, buf, 0);
+function smp() {
+	const P = new Patcher([200, 200, 900, 600]);
+	header(P, 'gp.smp~ <traccia> <file>', 'Sampler: one-shot, slice, kit, granulare, loop, wavetable, freeze e registrazione. Motore gen~ gp_smp, controllo v8 gp_smp.js.');
+	P.comment('Messaggi: vedi l\'intestazione di code/gp_smp.js. Buffer: <traccia>_gpsmp (visibile dalla patch principale), <traccia>_gptmp per i kit.', 20, 50, 700);
+	const inl = P.inlet(20, 80, 'note / gate / mod / pannello');
+	const ctl = P.obj('v8 gp_smp.js #1', 20, 160);
+	P.link(inl, 0, ctl, 0);
+	const lb = P.obj('loadbang', 200, 80);
+	const ini = P.msg('init', 200, 110);
+	P.link(lb, 0, ini, 0); P.link(ini, 0, ctl, 0);
 	// file iniziale: secondo argomento, oppure snare.aiff se la patch è aperta da sola
-	const pa = P.obj('patcherargs 0 snare.aiff', 480, 120);
-	const sl = P.obj('zl.slice 1', 480, 150);
-	const rep = P.obj('prepend replace', 480, 185);
-	P.link(pa, 0, sl, 0); P.link(sl, 1, rep, 0); P.link(rep, 0, buf, 0);
-
-	// a lettura completata: durata e nome del file
-	const inf = P.obj('info~ #1_gpsmp', 480, 260);
-	P.link(buf, 1, inf, 0);
-	const half = P.obj('* 0.5', 480, 300);
-	const cl = P.obj('clip 0. 300.', 480, 330);
-	P.link(inf, 6, half, 0); P.link(half, 0, cl, 0);
-	const fname = P.outlet(640, 330, 'nome del file caricato');
-	P.link(inf, 7, fname, 0);
-	P.comment('partenza massima = metà durata, al più 300 ms', 560, 300, 260);
-
-	const ex = P.obj('expr exp(($f1-60.)*0.057762265)', 20, 160);
-	const rate = P.obj('sig~ 1.', 20, 190);
-	P.link(rt, 0, ex, 0); P.link(ex, 0, rate, 0);
-	const tr = P.obj('t l b', 250, 160);
-	const start = P.obj('f', 250, 230);
-	const ofs = P.obj('* 0.', 340, 200);
-	P.link(rt, 1, tr, 0); P.link(tr, 1, start, 0);
-	P.link(rt, 2, ofs, 0); P.link(cl, 0, ofs, 1); P.link(ofs, 0, start, 1);
-	const gr = P.obj('groove~ #1_gpsmp 1', 20, 270);
-	P.link(rate, 0, gr, 0); P.link(start, 0, gr, 0);
-	const env = P.msg('$1 1 $1 $2 0 250', 160, 270);
-	const el = P.obj('line~', 160, 300);
-	P.link(tr, 0, env, 0); P.link(env, 0, el, 0);
-	const vca = P.obj('*~', 20, 340);
-	const lvl = P.obj('*~ 0.8', 20, 370);
-	const out = P.outlet(20, 410, 'audio');
-	P.link(gr, 0, vca, 0); P.link(el, 0, vca, 1); P.link(vca, 0, lvl, 0); P.link(lvl, 0, out, 0);
+	const pa = P.obj('patcherargs 0 snare.aiff', 300, 80);
+	const sl = P.obj('zl.slice 1', 300, 110);
+	const rep = P.obj('prepend replace', 300, 135);
+	P.link(pa, 0, sl, 0); P.link(sl, 1, rep, 0); P.link(rep, 0, ctl, 0);
+	// motore
+	const eng = P.obj('gen~ gp_smp', 20, 300);
+	P.link(ctl, 0, eng, 0);
+	const buf = P.obj('buffer~ #1_gpsmp', 200, 230);
+	P.link(ctl, 1, buf, 0);
+	const bt = P.obj('t b b', 200, 260);
+	const inf = P.obj('info~ #1_gpsmp', 260, 290);
+	const fn = P.obj('prepend fname', 400, 320);
+	P.link(buf, 1, bt, 0); P.link(bt, 1, inf, 0); P.link(inf, 7, fn, 0); P.link(fn, 0, ctl, 0); P.link(bt, 0, ctl, 2);
+	const tmp = P.obj('buffer~ #1_gptmp', 380, 230);
+	P.link(ctl, 2, tmp, 0); P.link(tmp, 1, ctl, 1);
+	const od = P.obj('opendialog fold', 560, 230);
+	const pk = P.obj('prepend kit', 560, 260);
+	P.link(ctl, 5, od, 0); P.link(od, 0, pk, 0); P.link(pk, 0, ctl, 0);
+	// sorgente da registrare: ingresso 1 della scheda audio o mix delle tracce
+	const adc = P.obj('adc~ 1', 20, 200);
+	const mix = P.obj('receive~ gp_mix', 80, 200);
+	const sel = P.obj('selector~ 2 1', 20, 250);
+	P.link(adc, 0, sel, 1); P.link(mix, 0, sel, 2); P.link(ctl, 4, sel, 0); P.link(sel, 0, eng, 0);
+	// stato verso il controllo
+	const sn1 = P.obj('snapshot~ 33', 160, 360);
+	const pp = P.obj('prepend pos', 160, 390);
+	const sn2 = P.obj('snapshot~ 50', 300, 360);
+	const pr = P.obj('prepend recst', 300, 390);
+	P.link(eng, 1, sn1, 0); P.link(sn1, 0, pp, 0); P.link(pp, 0, ctl, 0);
+	P.link(eng, 2, sn2, 0); P.link(sn2, 0, pr, 0); P.link(pr, 0, ctl, 0);
+	const lvl = P.obj('*~ 0.8', 20, 420);
+	const out = P.outlet(20, 460, 'audio');
+	const ui = P.outlet(460, 460, 'verso il pannello');
+	P.link(eng, 0, lvl, 0); P.link(lvl, 0, out, 0); P.link(ctl, 3, ui, 0);
 	return P;
 }
 
@@ -361,8 +398,8 @@ const TRACKS = [
 	['4 kick', 'gp.kick~'],
 	['5 snare', 'gp.snare~'],
 	['6 hihat', 'gp.hat~'],
-	['7 sampler A', 'gp.sampler~ 7 snare.aiff'],
-	['8 sampler B', 'gp.sampler~ 8 cym.aiff']
+	['7 sampler A', 'gp.smp~ 7 snare.aiff'],
+	['8 sampler B', 'gp.smp~ 8 cym.aiff']
 ];
 
 // pannello di dettaglio: [parametro, etichetta, min, max]
@@ -379,6 +416,75 @@ const MOD_NAMES = ['S&H', 'random', 'LFO', 'rampa', 'inviluppo'];
 const GREY = [0.6, 0.6, 0.6, 1];
 
 const y0s = () => 448;
+const SMP_MODES = ['one-shot', 'slice', 'kit', 'grani', 'loop', 'wave'];
+const TEAL = [0.114, 0.62, 0.459, 1];
+
+// pannello di un sampler (presentazione: 435 x 172 a partire da y0s())
+function samplerPanel(P, i, label, v, st, lb) {
+	const t = i + 1, k = i - 6, x0 = 10 + k * 445, y0 = y0s();
+	const px = 20 + k * 720, py = 820;      // posizione nella vista di patching
+	const n = 's' + t + '_';
+	P.link(st, 0, v, 0);                   // durata del passo (loop a tempo, registrazione)
+	P.comment(label, px, py, 90, [x0, y0 + 1, 80, 20]);
+	const mode = P.tab(n + 'modo', SMP_MODES, [px, py + 25, 355, 20], [x0 + 80, y0, 355, 20], 0);
+	const pm = P.obj('prepend mode', px, py + 50);
+	P.link(mode, 0, pm, 0); P.link(pm, 0, v, 0);
+	// vista della forma d'onda con dropfile sopra (file = carica, cartella = kit)
+	const vw = P.v8ui('gp_smpview.js', 0, [px, py + 80, 435, 72], [x0, y0 + 24, 435, 72]);
+	const drop = P.add({ maxclass: 'dropfile', numinlets: 1, numoutlets: 2, outlettype: ['', ''],
+		patching_rect: [px + 440, py + 80, 100, 72] }, [x0, y0 + 24, 435, 72]);
+	const dp = P.obj('prepend drop', px + 440, py + 160);
+	const dt = P.obj('prepend droptype', px + 540, py + 160);
+	P.link(drop, 0, dp, 0); P.link(drop, 1, dt, 0); P.link(dp, 0, v, 0); P.link(dt, 0, v, 0);
+	// manopole: 4 che cambiano significato con la modalità, intonazione, quantità di mod
+	const knobs = [];
+	['A', 'B', 'C', 'D'].forEach((key, j) => {
+		const d = P.dial(n + key, key, 0, 1, px + j * 60, py + 190, [x0 + j * 50, y0 + 100, 44, 48], { float: true, color: TEAL });
+		const pp = P.obj('prepend ui ' + key, px + j * 60, py + 245);
+		P.link(d, 0, pp, 0); P.link(pp, 0, v, 0);
+		knobs.push(d);
+	});
+	const tune = P.dial(n + 'tune', 'Tune', -24, 24, px + 240, py + 190, [x0 + 200, y0 + 100, 44, 48]);
+	const ptune = P.obj('prepend tune', px + 240, py + 245);
+	const mamt = P.dial(n + 'modamt', 'Mod', 0, 1, px + 300, py + 190, [x0 + 250, y0 + 100, 44, 48], { float: true, init: 0.5 });
+	const pmamt = P.obj('prepend modamt', px + 300, py + 270);
+	P.link(tune, 0, ptune, 0); P.link(ptune, 0, v, 0); P.link(mamt, 0, pmamt, 0); P.link(pmamt, 0, v, 0);
+	// rev, freeze, rec, sorgente
+	const rev = P.ltext(n + 'rev', 'Rev', [px + 380, py + 190, 62, 18], [x0 + 305, y0 + 102, 62, 18]);
+	const frz = P.ltext(n + 'freeze', 'Freeze', [px + 450, py + 190, 63, 18], [x0 + 372, y0 + 102, 63, 18], [0.55, 0.8, 1, 1]);
+	const rec = P.ltext(n + 'rec', 'Rec', [px + 380, py + 215, 62, 18], [x0 + 305, y0 + 124, 62, 18], [0.89, 0.29, 0.29, 1]);
+	const src = P.tab(n + 'sorgente', ['in', 'mix'], [px + 450, py + 215, 63, 18], [x0 + 372, y0 + 124, 63, 18], 0);
+	for (const [o, m] of [[rev, 'rev'], [frz, 'freeze'], [rec, 'rec'], [src, 'recsrc']]) {
+		const pp = P.obj('prepend ' + m, px + 380 + ['rev', 'freeze', 'rec', 'recsrc'].indexOf(m) * 90, py + 300);
+		P.link(o, 0, pp, 0); P.link(pp, 0, v, 0);
+	}
+	// fette, taglio, battute da registrare, carica file / kit
+	const nsl = P.tab(n + 'fette', ['4', '8', '16', '32'], [px, py + 330, 120, 18], [x0, y0 + 152, 120, 18], 2);
+	const cut = P.tab(n + 'taglio', ['uguali', 'transienti'], [px + 130, py + 330, 110, 18], [x0 + 124, y0 + 152, 110, 18], 0);
+	const bars = P.tab(n + 'battute', ['1 bt', '2 bt', '4 bt'], [px + 250, py + 330, 100, 18], [x0 + 238, y0 + 152, 100, 18], 0);
+	for (const [o, m, j] of [[nsl, 'nslices', 0], [cut, 'cut', 1], [bars, 'recbars', 2]]) {
+		const pp = P.obj('prepend ' + m, px + j * 130, py + 360);
+		P.link(o, 0, pp, 0); P.link(pp, 0, v, 0);
+	}
+	const rp = P.msg('replace', px + 380, py + 330, [x0 + 342, y0 + 150, 52, 22]);
+	const kt = P.msg('kit', px + 450, py + 330, [x0 + 398, y0 + 150, 37, 22]);
+	P.link(rp, 0, v, 0); P.link(kt, 0, v, 0);
+	// ritorno dal sampler: etichette e valori delle manopole, rec, modalità, vista
+	const rt = P.obj('route label knob recbtn setmode view', px, py + 400);
+	P.link(v, 1, rt, 0);
+	const rl = P.obj('route A B C D', px, py + 430);
+	const rk = P.obj('route A B C D', px + 200, py + 430);
+	P.link(rt, 0, rl, 0); P.link(rt, 1, rk, 0);
+	knobs.forEach((d, j) => {
+		const pl = P.obj('prepend _parameter_shortname', px + j * 50, py + 460 + j * 25);
+		const ps = P.obj('prepend set', px + 250 + j * 70, py + 460);
+		P.link(rl, j, pl, 0); P.link(pl, 0, d, 0); P.link(rk, j, ps, 0); P.link(ps, 0, d, 0);
+	});
+	const prb = P.obj('prepend set', px + 400, py + 430);
+	const pmo = P.obj('prepend set', px + 480, py + 430);
+	P.link(rt, 2, prb, 0); P.link(prb, 0, rec, 0); P.link(rt, 3, pmo, 0); P.link(pmo, 0, mode, 0);
+	P.link(rt, 4, vw, 0);
+}
 
 function main() {
 	const P = new Patcher([40, 60, 1320, 820], { presentation: true });
@@ -419,9 +525,9 @@ function main() {
 	const lp = P.obj('v8 gp_launchpad.js', 20, 720);
 	const lpin = P.obj('midiin @name MIDIIN2', 20, 680);
 	const lpout = P.obj('midiout @name MIDIOUT2', 20, 760);
-	const lpinit = P.msg('init', 160, 680, [10, 544, 40, 22]);
+	const lpinit = P.msg('init', 160, 680, [10, 672, 40, 22]);
 	P.comment('Launchpad Mini MK3 (porta MIDIIN2/MIDIOUT2): init lo riattiva se lo ricolleghi', 160, 650, 460,
-		[54, 545, 500, 20], { textcolor: GREY });
+		[54, 673, 500, 20], { textcolor: GREY });
 	const lptr = P.obj('route transport', 160, 760);
 	const lppre = P.obj('prepend transport', 300, 720);
 	P.link(eng, 1, lp, 0); P.link(lpin, 0, lp, 1); P.link(lp, 0, lpout, 0);
@@ -477,6 +583,7 @@ function main() {
 	const dac = P.ezdac(20, 640, [860, 8, 40, 40]);
 	P.comment('Audio on/off', 70, 652, 100);
 	P.link(master, 0, dac, 0); P.link(master, 0, dac, 1);
+	const mixs = P.obj('send~ gp_mix', 120, 600);   // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	TRACKS.forEach(([label, voice], i) => {
 		const x = 20 + i * 150;
@@ -486,30 +593,13 @@ function main() {
 		P.link(v, 0, g, 0); P.link(g, 0, master, 0);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 470);
 		P.link(rev, i, c, 0);
-		if (voice.startsWith('gp.sampler~')) {
-			// forma d'onda del campione (trascinaci sopra una .wav/.aif), pulsante replace e nome del file
-			const k = i - 6, x0 = 10 + k * 445, y0 = 448;
-			P.comment(label, x + 80, 345, 90, [x0, y0 + 11, 85, 20]);
-			const wf = P.add({ maxclass: 'waveform~', numinlets: 5, numoutlets: 6,
-				outlettype: ['float', 'float', 'float', 'float', 'list', ''], patching_rect: [x, 530, 140, 44] },
-				[x0 + 85, y0, 200, 44]);
-			const wfset = P.msg('set ' + (i + 1) + '_gpsmp', x, 505);
-			P.link(lb, 0, wfset, 0); P.link(wfset, 0, wf, 0);
-			const drop = P.add({ maxclass: 'dropfile', numinlets: 1, numoutlets: 2, outlettype: ['', ''],
-				patching_rect: [x, 530, 140, 44] }, [x0 + 85, y0, 200, 44]);
-			const dpre = P.obj('prepend replace', x, 585);
-			P.link(drop, 0, dpre, 0); P.link(dpre, 0, v, 0);
-			const rp = P.msg('replace', x + 80, 370, [x0 + 292, y0, 60, 22]);
-			P.link(rp, 0, v, 0);
-			const fset = P.msg('set $1', x, 615);
-			const fname = P.msg(voice.split(' ')[2], x, 645, [x0 + 292, y0 + 23, 145, 22]);
-			P.link(v, 1, fset, 0); P.link(fset, 0, fname, 0);
-		}
+		P.link(g, 0, mixs, 0);
+		if (voice.startsWith('gp.smp~')) samplerPanel(P, i, label, v, st, lb);
 	});
-	P.comment('Campioni: trascina un file audio sulla forma d\'onda oppure usa replace', 1100, 370, 420,
-		[10, y0s() + 50, 460, 20], { textcolor: GREY });
+	P.comment('Sampler: trascina un file audio (o una cartella = kit) sulla forma d\'onda, oppure usa replace / kit', 1100, 370, 600,
+		[10, y0s() + 178, 600, 20], { textcolor: GREY });
 	P.comment('CV: [receive~ <t>_gpcv_pitch|gate|mod]  ->  [dac~ N] su interfaccia DC-coupled', 20, 700, 600,
-		[10, y0s() + 70, 600, 20], { textcolor: GREY });
+		[10, y0s() + 198, 600, 20], { textcolor: GREY });
 	return P;
 }
 
@@ -517,6 +607,7 @@ synth().save('gp.synth~.maxpat');
 kick().save('gp.kick~.maxpat');
 snare().save('gp.snare~.maxpat');
 hat().save('gp.hat~.maxpat');
-sampler().save('gp.sampler~.maxpat');
+gendsp();
+smp().save('gp.smp~.maxpat');
 cv().save('gp.cv~.maxpat');
 main().save('Cex_GenPerf_001.maxpat');

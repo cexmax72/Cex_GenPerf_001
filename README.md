@@ -47,7 +47,7 @@ Il pannello è diviso in tre zone.
 
   Un clic sulla riga seleziona la traccia.
 - **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
-- **Campioni**: forma d'onda del file caricato in ciascun sampler, con il suo nome. Per cambiarlo trascina un file audio sulla forma d'onda, oppure usa *replace*.
+- **Sampler** (tracce 7 e 8): un pannello per sampler con modalità, forma d'onda, manopole, freeze e registrazione. Vedi [Sampler](#sampler-gpsmp).
 - **Controlli**: `live.dial` raggruppati in Ritmo, Melodia e Modulazione, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
 
 ### Launchpad Mini MK3: `code/gp_launchpad.js`
@@ -137,6 +137,32 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 
 I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`.
 
+### Sampler: `gp.smp~`
+
+Il sampler delle tracce 7 e 8 ha **6 modalità**. In ognuna i tre segnali della traccia hanno un ruolo diverso, e le quattro manopole **A B C D** cambiano nome e significato. Ogni modalità ricorda i propri valori delle manopole.
+
+| Modalità | Cosa fa | Nota → | Gate → | Mod → | Manopole A · B · C · D |
+|---|---|---|---|---|---|
+| **one-shot** | suona il campione da un punto di partenza | altezza (60 = originale) | colpo e durata | punto di partenza | Inizio · Lunghezza · Attacco · Rilascio |
+| **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | **quale fetta** suona | colpo | altezza (±12 st × Mod) | Sposta (prima fetta) · Lunghezza della fetta · Attacco · Rilascio |
+| **kit** | i file di una cartella, uno per fetta | **quale campione** suona | colpo | altezza | come slice |
+| **grani** | nuvola di grani (fino a 16) letti da una posizione | altezza dei grani | apre la nuvola | posizione di lettura | Posizione · Grano (10–500 ms) · Densità (1–100/s) · Spray |
+| **loop** | il campione suona a tempo (time-stretch a grani): la durata segue il BPM | partenza a passi di 1/16 | ripartenza (stutter) | spray | Battute (¼–8) · Grano · Densità · Spray |
+| **wave** | una finestra del campione diventa la forma d'onda di un oscillatore | altezza | inviluppo | posizione nella tavola | Posizione · Finestra (64–4096 campioni) · Attacco · Rilascio |
+
+Controlli comuni:
+- **Tune**: trasposizione in semitoni. **Mod**: quanto la mod della traccia agisce sul suo parametro.
+- **Rev**: lettura al contrario.
+- **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nelle modalità grani e loop congela la posizione dei grani.
+- **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bt / 2 bt / 4 bt**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
+- **4 / 8 / 16 / 32** e **uguali / transienti**: numero di fette e come tagliarle. Con *transienti* le fette partono dagli attacchi più forti, quindi possono essere meno di quelle richieste.
+- **replace**: sceglie un file. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
+- **Trascinare** sulla forma d'onda un file lo carica; una cartella la carica come kit.
+
+La vista mostra la forma d'onda, le fette, la fetta che sta suonando, la testina di lettura e gli stati FREEZE e REC.
+
+Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di lettura per le modalità a testina, 16 grani per granulare, loop e freeze, un oscillatore per la wavetable e la scrittura per la registrazione. Lo script `code/gp_smp.js` traduce note, gate, mod e pannello nei parametri del motore, calcola le fette, carica i kit (con un `buffer~` temporaneo) e gestisce la registrazione.
+
 ### Voci
 
 | Traccia | Abstraction | Suono | mod controlla |
@@ -145,7 +171,7 @@ I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappat
 | 4 | `gp.kick~` | sinusoide con pitch envelope, tanh~ | decay |
 | 5 | `gp.snare~` | tono + rumore filtrato | decay del rumore |
 | 6 | `gp.hat~` | rumore passa-alto | decay (chiuso/aperto) |
-| 7–8 | `gp.sampler~ <traccia> <file>` | groove~ sul buffer~ `<traccia>_gpsmp` | punto di partenza (al più metà durata, max 300 ms) |
+| 7–8 | `gp.smp~ <traccia> <file>` | sampler a 6 modalità (vedi sopra), buffer~ `<traccia>_gpsmp` | secondo la modalità |
 
 ### Uscite CV: `gp.cv~`
 
@@ -162,7 +188,9 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 | `code/gp_engine.js` | motore del sequencer |
 | `code/gp_overview.js`, `code/gp_ring.js` | interfaccia grafica (v8ui) |
 | `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
-| `other/genera_patch.js` | generatore delle `.maxpat` |
+| `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
+| `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
+| `other/genera_patch.js` | generatore delle `.maxpat` e di `gp_smp.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
 | `media/` | immagini della documentazione (schema del Launchpad) |
 | `data/`, `externals/` | preset, external (per ora vuoti) |
@@ -174,7 +202,7 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 node other/genera_patch.js
 ```
 
-Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
+Lo script **sovrascrive** le `.maxpat` e `patchers/gp_smp.gendsp`: il codice del motore del sampler si modifica in `code/gp_smp.genexpr`, poi si rigenera. Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
 
 `autoorganize` è disattivato nel `.maxproj`: con l'opzione attiva Max sposterebbe `README.md` in `other/` e lo script in `code/`.
 
@@ -195,4 +223,5 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 - **05/12/2026**: fix sampler e CV: i nomi `gp.smp.#1` e `gp.cv.#1.*` non venivano sostituiti (Max sostituisce `#1` solo a inizio nome), quindi i due sampler condividevano un unico buffer e la forma d'onda restava vuota. Ora i nomi sono `<traccia>_gpsmp` e `<traccia>_gpcv_pitch|gate|mod`. Verificato in Max: caricamento con replace, forma d'onda e nome del file.
 - **05/12/2026**: integrazione Launchpad Mini MK3 (vista Pattern ed Edit, mute/solo, trasporto, LED RGB).
 - **05/12/2026**: README: schema della mappatura del Launchpad e istruzioni d'uso.
-- **06/12/2026**: Launchpad: la colonna destra seleziona la traccia in entrambe le viste (doppio tocco = apre Edit); mute e solo si fanno tenendo premuto Mute (nuovo, 8° tasto in alto) o Solo, che non sono più modalità da accendere e spegnere; Solo + Reset toglie tutti i solo.
+- **06/12/2026**: Launchpad: la colonna destra seleziona la traccia in entrambe le viste (doppio tocco = apre Edit); mute e solo si fanno tenendo premuto Mute (nuovo, 8° tasto in alto) o Solo; Solo + Reset toglie tutti i solo.
+- **06/12/2026**: nuovo sampler `gp.smp~` (sostituisce `gp.sampler~`): motore gen~ con 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o dal mix delle tracce, fette uguali o sui transienti, kit da cartella. Verificato in Max: caricamento, forma d'onda, slice, granulare, freeze, registrazione dal mix. Da verificare a orecchio: kit, loop, wavetable, drag & drop.
