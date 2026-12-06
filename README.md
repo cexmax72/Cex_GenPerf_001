@@ -14,7 +14,7 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 
 - Max 9.x: serve l'oggetto `[v8]` (JavaScript moderno), incluso in Max 9.
 - Opzionale: un'interfaccia audio DC-coupled (tipo Expert Sleepers ES-8) per mandare i CV all'Eurorack.
-- Opzionale: un Novation Launchpad Mini MK3 come controller.
+- Opzionale: un Novation Launchpad Mini MK3 e un Melbourne Instruments Roto-Control come controller.
 - Opzionale: Node.js, solo per rigenerare le patch con `other/genera_patch.js`.
 
 ## Avvio rapido
@@ -53,7 +53,7 @@ Dall'alto in basso:
 | sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
 | Drum (destra, sotto il cerchio) | sound design di kick, snare e hihat: **kick / snare / hihat** e le manopole della drum scelta. Segue la traccia selezionata. Vedi [Drum](#drum-gpkick-gpsnare-gphat) |
 | Modulation (destra, in basso) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
-| fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad |
+| fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
 
 Passando il mouse su manopole, fader, menu e tastiera compare un **tooltip** (in inglese) che spiega il controllo.
 
@@ -161,6 +161,45 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 
 I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`.
 
+### Roto-Control: `code/gp_roto.js`
+
+Il **Melbourne Instruments Roto-Control** controlla la traccia selezionata con le sue 8 manopole motorizzate. Gli 8 pulsanti selezionano le tracce. Lavora in **MIDI mode** con CC a 7 bit, in entrambe le direzioni: quando cambi traccia o pagina, oppure muovi un controllo col mouse o col Launchpad, le manopole si spostano da sole sul valore nuovo.
+
+![Mappatura del Roto-Control: manopole per pagina e pulsanti = tracce](media/roto_mappatura.svg)
+
+#### Configurazione in ROTO-SETUP
+
+Il setup MIDI di fabbrica del Roto-Control non va bene: ha assegnata solo la manopola 1 (CC 0, canale 1), le altre manopole e i pulsanti non mandano nulla. Il setup per la patch si crea una volta sola con l'app **ROTO-SETUP** (Melbourne Instruments, provata con la versione 4.0.0), con il Roto-Control collegato via USB:
+
+1. Il Roto-Control deve essere in modalità **MIDI** (si cambia col tasto **MODE**). In ROTO-SETUP, in alto a sinistra, deve comparire **MIDI** con il setup in uso (es. **SETUP 01**) e il banco di controlli **1-8**.
+2. Clicca una manopola nell'immagine del controller e compila il pannello **KNOB**:
+   - **DISPLAY NAME**: `GP 1` … `GP 8` (il nome che compare sul display; la funzione cambia con la pagina)
+   - **MIDI CH**: `16`
+   - **MODE**: CC · **MIDI CC**: `70` … `77` · **RESOLUTION**: COARSE
+   - **TYPE**: KNOB · **MIN VALUE** `0` · **MAX VALUE** `127` (i valori proposti)
+3. Clicca un pulsante e compila il pannello **BUTTON**:
+   - **DISPLAY NAME**: `Trk 1` … `Trk 8`
+   - **MODE**: MIDI CC · **MIDI CH**: `16` · **MIDI CC**: `80` … `87`
+   - **TYPE**: PUSH · **OFF VALUE** `0` · **ON VALUE** `127`
+4. Non serve salvare: ROTO-SETUP scrive ogni campo direttamente sul Roto-Control, nel setup selezionato. Con **File > Export** puoi tenerne una copia su disco.
+
+| Controlli | Nome | Tipo | Canale | CC |
+|---|---|---|---|---|
+| manopole 1–8 | GP 1 … GP 8 | knob 0–127, coarse | 16 | 70–77 |
+| pulsanti 1–8 | Trk 1 … Trk 8 | push 0/127 | 16 | 80–87 |
+
+Se preferisci altri valori, cambiali nella riga **Roto-Control** in fondo alla patch: **ch** è il canale, **knobs CC** il CC della manopola 1, **buttons CC** il CC del pulsante 1. La patch usa le porte MIDI `Roto-Control`.
+
+Le **pagine** si scelgono nella stessa riga e valgono per la traccia selezionata:
+
+| Pagina | Manopole 1–8 |
+|---|---|
+| **rhythm** | steps · hits · rotate · prob % · div · gate % · octave · range |
+| **sound** | loop · lock · poi il suono: kick e snare = le 6 manopole del pannello Drum; hihat = Tone, Decay, Reso, Metal; sampler = A, B, C, D, Tune; synth = nessuna |
+| **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
+
+Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli della pagina e rimanda il CC solo se il valore è cambiato. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
+
 ### Matrice di modulazione
 
 Ogni traccia ha una sorgente di modulazione (il terzo CV) e **5 slot**: in ognuno scegli una **destinazione** e un **amount** da -100 a +100 %. La sorgente va da 0 a 1; il valore effettivo del parametro è il valore della manopola più amount × mod, sulla scala del parametro. Più slot sulla stessa destinazione si sommano. Con gli slot su **none** la modulazione non tocca il suono ed esce solo come CV (menu **M**).
@@ -264,12 +303,14 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_engine.js` | motore del sequencer |
 | `code/gp_overview.js`, `code/gp_ring.js`, `code/gp_keys.js` | interfaccia grafica (v8ui): panoramica, cerchio di dettaglio, tastiera della scala |
 | `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
+| `code/gp_roto.js` | controller Roto-Control (MIDI mode, CC) |
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
 | `code/gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori delle drum sintetiche (inseriti in `patchers/gp_kick.gendsp`, …) |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
-| `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`) e schema del Launchpad |
+| `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
+| `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), schemi del Launchpad e del Roto-Control |
 | `data/`, `externals/` | preset, external (per ora vuoti) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
@@ -308,3 +349,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **06/12/2026**: tastiera **Notes** per scegliere le note della scala (globale, scala **custom**); **matrice di modulazione** a 3 slot per traccia (destinazione + amount, verso i parametri del suono o del sequencer) al posto dei bersagli fissi e delle manopole Mod di drum e sampler; **Master** stereo in dB (-12 dB, circa 0.25); Tone dell'hihat 2–10 kHz; partenza senza melodia, con tutte le tracce vuote e i parametri a default; drum e sampler con riferimento C3 (nota 48). Verificato in Max: tastiera con scale preset e custom, matrice per traccia, audio dal master. Da verificare a orecchio: effetto delle destinazioni.
 - **06/12/2026**: **Freeze** come destinazione della matrice per i sampler; nei menu della matrice le manopole del sampler hanno il nome del parametro della modalità (Position, Grain, Density, Spray …) al posto di Knob A–D; **tooltip** in inglese su manopole, fader, menu e tastiera. Verificato in Max: menu con i nomi in grain, freeze acceso e spento dall'LFO, tooltip al passaggio del mouse.
 - **06/12/2026**: matrice di modulazione portata da 3 a **5 slot** per traccia; screenshot dell'interfaccia aggiornato. Verificato in Max: slot 4 e 5 con le destinazioni della traccia, valori ricordati per traccia.
+- **06/12/2026**: controller **Roto-Control** (`gp_roto.js`): 8 manopole motorizzate sulla traccia selezionata, in tre pagine (rhythm, sound, mod), e 8 pulsanti per selezionare le tracce, in MIDI mode con CC (canale 16, CC 70–77 e 80–87, cambiabili dalla patch). Verificato in Max: valori mandati alle manopole per le pagine rhythm e sound (intervalli e curve letti dai controlli), LED del pulsante della traccia selezionata. Verificato con il Roto-Control (setup creato in ROTO-SETUP 4.0.0): pulsanti che selezionano le tracce, manopole che cambiano i controlli, motori che seguono traccia e pagina. Schema della mappatura in `media/roto_mappatura.svg`.

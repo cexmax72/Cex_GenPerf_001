@@ -114,6 +114,15 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 
 `gp_launchpad.js` ha due inlet: 0 riceve i messaggi del motore più `transport` e `init`, 1 i byte di `[midiin]`. Ha tre outlet: 0 i byte verso `[midiout]`, 1 i messaggi verso il motore, 2 `transport` verso il toggle Play.
 
+### Controller Roto-Control: `code/gp_roto.js`
+
+MIDI mode, CC a 7 bit su un canale (16): manopole 1–8 = CC 70–77, pulsanti 1–8 = CC 80–87 (cambiabili con `channel`, `knobcc`, `btncc` dai numeri della riga Roto-Control). Porte `midiin`/`midiout @name Roto-Control`. Il setup MIDI di fabbrica ha solo la manopola 1 (CC 0, canale 1): il setup va creato con ROTO-SETUP (nomi GP 1–8 e Trk 1–8, pulsanti PUSH), come descritto nel README. Schema: `media/roto_mappatura.svg`, generato da `other/genera_schema_roto.js`.
+
+- `knobNames()` dà i `varname` dei controlli della patch sulle 8 manopole per pagina e traccia: rhythm = len hits rot prob div gate oct range; sound = loop lock + `drum_<kick|snare|hat>_<param>` o `s<t>_A..D, s<t>_tune`; mod = m1a..m5a, mod, ratei, vol<t>.
+- Lettura: `patcher.getnamed()`, `getvalueof()`; intervallo, curva e tipo da `_parameter_range`, `_parameter_exponent`, `_parameter_type` (enum = indice), normalizzati 0..127. Un `Task` ogni 40 ms manda i CC cambiati (echo bloccato per 300 ms sulla manopola appena girata) e i LED dei pulsanti (127 sulla traccia selezionata).
+- Scrittura: CC della manopola -> `setvalueof()` sul controllo, che lo manda al motore come l'interfaccia; CC del pulsante > 0 -> `sel <t>` al motore.
+- Inlet 0: messaggi del motore (usa `sel`), `page`, `channel`, `knobcc`, `btncc`, `release` (closebang: spegne i LED). Inlet 1: byte di `[midiin]`. Outlet 0: byte verso `[midiout]`; 1: messaggi verso il motore.
+
 ### Voci: abstraction in `patchers/`
 
 | Traccia | Voce | note | gate | matrice (m_*) |
@@ -206,3 +215,4 @@ node other/genera_patch.js
 - 06/12/2026: default neutri (`DEFAULT` unico in gp_engine.js, hits 0, oct 4, range 0); scala come `glob.mask` di 12 note (`g key <pc>` dalla tastiera `v8ui gp_keys.js`, `g keys <root> <mask>` verso di essa, scala 9 = custom, i preset accendono la mask da Root); matrice di modulazione: `slots[3] {d, a}` per traccia, `dests(i)` = none + destinazioni della voce + Seq prob/gate/range; alla voce vanno gli amount sommati `m_<param>` (drum: Param m_* nei genexpr; synth: `pak` + `expr` sul cutoff; sampler: m_A..m_D, m_tune in gp_smp.js); le destinazioni del sequencer si applicano in `bang()`; pannello con `umenu` riempiti da `d m<k>d clear|append|set` e `live.numbox` per gli amount; master `live.gain~` stereo; drum e sampler con riferimento nota 48.
 - 06/12/2026: destinazione `freeze` per il sampler (`m_freeze` in gp_smp.js: freeze effettivo = pulsante + m_freeze · mod > 0.5, calcolato in `freezeOut()` a ogni mod e mandato solo se cambia); `dlabels` dal sampler al motore (`voiceDests(i)` sostituisce le etichette A–D, `sendDestMenus()`); tooltip con l'attributo `hint` delle box (`P.hint`, testi in `HINTS` in genera_patch.js).
 - 06/12/2026: matrice a 5 slot (`NSLOT = 5` in gp_engine.js, `ps m1d … m5a`, DETAIL e pannello Modulation con 5 righe).
+- 06/12/2026: controller Roto-Control (`gp_roto.js`, v8): pagine rhythm / sound / mod sui controlli della patch trovati per varname, pulsanti = selezione traccia; riga Roto-Control nella patch (live.tab `rotopage`, numeri per canale e CC).

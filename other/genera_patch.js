@@ -39,6 +39,7 @@ function io(text) {
 		return [n, 1, ['']];
 	}
 	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
+	if (c === 'v8' && text.includes('gp_roto')) return [2, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
@@ -485,7 +486,11 @@ const HINTS = {
 	keys: 'Notes of the scale: click a key to add or remove it (dot = root)',
 	root: 'Root note of the scale',
 	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
-	drum: 'Drum whose sound is shown (follows the selected kick / snare / hihat track)'
+	drum: 'Drum whose sound is shown (follows the selected kick / snare / hihat track)',
+	rotopage: 'Roto-Control knobs: rhythm = steps..range, sound = loop, lock and the track sound, mod = matrix amounts, source, rate, volume',
+	rotoch: 'MIDI channel of the Roto-Control setup (1-16)',
+	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
+	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
 
@@ -650,6 +655,26 @@ function main() {
 	const lpcb = P.obj('closebang', 300, 640);
 	const lprel = P.msg('release', 300, 680);
 	P.link(lpcb, 0, lprel, 0); P.link(lprel, 0, lp, 0);
+
+	// ---- Melbourne Instruments Roto-Control (MIDI mode, CC): 8 manopole motorizzate sulla traccia selezionata ----
+	const ro = P.obj('v8 gp_roto.js', 520, 720);
+	const roin = P.obj('midiin @name Roto-Control', 520, 680);
+	const roout = P.obj('midiout @name Roto-Control', 520, 760);
+	P.link(eng, 1, ro, 0); P.link(roin, 0, ro, 1); P.link(ro, 0, roout, 0); P.link(ro, 1, eng, 0);
+	P.link(lprel, 0, ro, 0);   // chiusura: spegne i LED dei pulsanti
+	P.comment('Roto-Control', 680, 650, 90, [10, 698, 90, 20]);
+	const rpage = P.hint(P.tab('rotopage', ['rhythm', 'sound', 'mod'], [680, 680, 180, 20], [100, 698, 180, 20], 0), HINTS.rotopage);
+	const rpp = P.obj('prepend page', 680, 710);
+	P.link(rpage, 0, rpp, 0); P.link(rpp, 0, ro, 0);
+	[['ch', 'channel', 16, 1, 16, 'rotoch'], ['knobs CC', 'knobcc', 70, 0, 120, 'rotokcc'], ['buttons CC', 'btncc', 80, 0, 120, 'rotobcc']]
+		.forEach(([lab, msg, init, lo, hi, h], j) => {
+			const xx = [290, 370, 480][j];
+			P.comment(lab, 880 + j * 90, 650, 70, [xx, 698, lab.length * 7 + 8, 20], { textcolor: GREY });
+			const nb = P.hint(P.num(880 + j * 90, 680, lo, hi, [xx + lab.length * 7 + 8, 698, 40, 20]), HINTS[h]);
+			const iv = P.msg(String(init), 880 + j * 90, 620);
+			const pm = P.obj('prepend ' + msg, 880 + j * 90, 710);
+			P.link(lbt, 1, iv, 0); P.link(iv, 0, nb, 0); P.link(nb, 0, pm, 0); P.link(pm, 0, ro, 0);
+		});
 
 	// ---- panoramica tracce + cerchio di dettaglio (v8ui) ----
 	const ov = P.v8ui('gp_overview.js', 1, [760, 20, 640, 264], [10, 76, 640, 264]);

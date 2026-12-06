@@ -78,6 +78,10 @@
 				"kind": "javascript",
 				"local": 1
 			},
+			"gp_roto.js": {
+				"kind": "javascript",
+				"local": 1
+			},
 			"gp_smp.js": {
 				"kind": "javascript",
 				"local": 1
