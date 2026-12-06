@@ -1,0 +1,42 @@
+// gp_kick.genexpr - Cex_GenPerf_001
+// Kick sintetica (codebox di gen~): sinusoide con inviluppo di pitch, click d'attacco, saturazione tanh.
+// Il generatore other/genera_patch.js la inserisce in patchers/gp_kick.gendsp: modifica questo file e rigenera.
+//
+// Parametri del suono: arrivano dal pannello Drum della patch principale (messaggi "<nome> <valore>").
+// out1 audio
+
+Param trig(0);      // contatore: ogni cambio è un colpo
+Param vel(1);       // 0..1
+Param note(36);     // nota della traccia
+Param mod(0.5);     // modulazione della traccia 0..1
+Param tune(0);      // semitoni, -24..24
+Param punch(4);     // pitch all'attacco, multiplo della frequenza base (1..8)
+Param ptime(40);    // durata dell'inviluppo di pitch, ms
+Param decay(300);   // decadimento dell'ampiezza, ms
+Param drive(1.5);   // saturazione 1..10
+Param click(0.2);   // livello del click d'attacco 0..1
+Param mdepth(0.5);  // quanto la mod agisce sul decay: 0 niente, 1 da 0 a 2 volte
+
+History ltrig(0), aenv(0), penv(0), cenv(0), ph(0), amp(0);
+
+t = trig != ltrig;
+ltrig = trig;
+if (t) {
+	aenv = 1;
+	penv = 1;
+	cenv = 1;
+	ph = 0;
+	amp = clamp(vel, 0, 1);
+}
+
+// decadimenti esponenziali: -60 dB in "decay" ms, -40 dB in "ptime" ms, click di 4 ms
+dec = max(10, decay * clamp(1 + mdepth * (mod * 2 - 1), 0.05, 2));
+aenv = aenv * exp(-6.9 / mstosamps(dec));
+penv = penv * exp(-4.6 / mstosamps(max(1, ptime)));
+cenv = cenv * exp(-6.9 / mstosamps(4));
+
+f = mtof(note + tune) * (1 + (punch - 1) * penv);
+ph = wrap(ph + f / samplerate, 0, 1);
+s = sin(ph * twopi) * aenv + click * cenv * noise();
+d = max(drive, 1);
+out1 = tanh(s * d) / tanh(d) * amp * 0.8;

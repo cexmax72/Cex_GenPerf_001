@@ -1,0 +1,106 @@
+{
+	"patcher": {
+		"fileversion": 1,
+		"appversion": {
+			"major": 9,
+			"minor": 0,
+			"revision": 0,
+			"architecture": "x64",
+			"modernui": 1
+		},
+		"classnamespace": "dsp.gen",
+		"rect": [
+			100,
+			100,
+			820,
+			800
+		],
+		"default_fontsize": 12,
+		"gridsize": [
+			15,
+			15
+		],
+		"boxes": [
+			{
+				"box": {
+					"id": "obj-1",
+					"maxclass": "codebox",
+					"code": "// gp_kick.genexpr - Cex_GenPerf_001\n// Kick sintetica (codebox di gen~): sinusoide con inviluppo di pitch, click d'attacco, saturazione tanh.\n// Il generatore other/genera_patch.js la inserisce in patchers/gp_kick.gendsp: modifica questo file e rigenera.\n//\n// Parametri del suono: arrivano dal pannello Drum della patch principale (messaggi \"<nome> <valore>\").\n// out1 audio\n\nParam trig(0);      // contatore: ogni cambio è un colpo\nParam vel(1);       // 0..1\nParam note(36);     // nota della traccia\nParam mod(0.5);     // modulazione della traccia 0..1\nParam tune(0);      // semitoni, -24..24\nParam punch(4);     // pitch all'attacco, multiplo della frequenza base (1..8)\nParam ptime(40);    // durata dell'inviluppo di pitch, ms\nParam decay(300);   // decadimento dell'ampiezza, ms\nParam drive(1.5);   // saturazione 1..10\nParam click(0.2);   // livello del click d'attacco 0..1\nParam mdepth(0.5);  // quanto la mod agisce sul decay: 0 niente, 1 da 0 a 2 volte\n\nHistory ltrig(0), aenv(0), penv(0), cenv(0), ph(0), amp(0);\n\nt = trig != ltrig;\nltrig = trig;\nif (t) {\n\taenv = 1;\n\tpenv = 1;\n\tcenv = 1;\n\tph = 0;\n\tamp = clamp(vel, 0, 1);\n}\n\n// decadimenti esponenziali: -60 dB in \"decay\" ms, -40 dB in \"ptime\" ms, click di 4 ms\ndec = max(10, decay * clamp(1 + mdepth * (mod * 2 - 1), 0.05, 2));\naenv = aenv * exp(-6.9 / mstosamps(dec));\npenv = penv * exp(-4.6 / mstosamps(max(1, ptime)));\ncenv = cenv * exp(-6.9 / mstosamps(4));\n\nf = mtof(note + tune) * (1 + (punch - 1) * penv);\nph = wrap(ph + f / samplerate, 0, 1);\ns = sin(ph * twopi) * aenv + click * cenv * noise();\nd = max(drive, 1);\nout1 = tanh(s * d) / tanh(d) * amp * 0.8;\n",
+					"fontface": 0,
+					"fontname": "<Monospaced>",
+					"fontsize": 12,
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						60,
+						760,
+						640
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-2",
+					"maxclass": "newobj",
+					"text": "in 1",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						20,
+						30,
+						22
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-3",
+					"maxclass": "newobj",
+					"text": "out 1",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						20,
+						720,
+						40,
+						22
+					]
+				}
+			}
+		],
+		"lines": [
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						0
+					],
+					"destination": [
+						"obj-3",
+						0
+					]
+				}
+			}
+		]
+	}
+}

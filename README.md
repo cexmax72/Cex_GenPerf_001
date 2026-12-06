@@ -45,9 +45,11 @@ Dall'alto in basso:
 |---|---|
 | barra in alto | **Play**, **BPM**, **reset**; **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole); **Master** e audio on/off |
 | panoramica (sinistra) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
+| volumi e uscite CV (accanto alle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | dettaglio (destra) | cerchio grande della traccia selezionata, colpi/passi, forma della modulazione con sorgente e rate |
 | controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock), **Modulation (3rd CV)** (S&H, random, LFO, ramp, env, rate) |
 | sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
+| Drum (destra, sotto il cerchio) | sound design di kick, snare e hihat: **kick / snare / hihat** e le manopole della drum scelta. Segue la traccia selezionata. Vedi [Drum](#drum-gpkick-gpsnare-gphat) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad |
 
 Il pannello è diviso in tre zone.
@@ -61,6 +63,7 @@ Il pannello è diviso in tre zone.
   Un clic sulla riga seleziona la traccia.
 - **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
 - **Sampler** (tracce 7 e 8): un pannello per sampler con modalità, forma d'onda, manopole, freeze e registrazione. Vedi [Sampler](#sampler-gpsmp).
+- **Volumi**: un `live.gain~` per traccia (da -70 a +6 dB, iniziale -12 dB) accanto alla sua riga, con il meter del livello. Va al Master e al mix che il sampler può registrare.
 - **Controlli**: `live.dial` raggruppati in **Rhythm**, **Melody** e **Modulation (3rd CV)**, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
 - **Rate** della modulazione: è a tempo e si legge come divisione musicale: `1/16`, `1/8`, `3/16`, `1/4`, `3/8`, `1/2`, `3/4`, `1/1` (una battuta), `3/2`, `2/1`, `3/1`, `4/1` (quattro battute). È il periodo dell'LFO, il passo del random lento e il decadimento dell'inviluppo.
 - Tutta l'interfaccia (etichette, menu, testi grafici) è in **inglese**; la documentazione resta in italiano.
@@ -193,16 +196,39 @@ Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di 
 | Traccia | Abstraction | Suono | mod controlla |
 |---|---|---|---|
 | 1–3 | `gp.synth~` | saw + sub quadra, filtro lores~ | cutoff |
-| 4 | `gp.kick~` | sinusoide con pitch envelope, tanh~ | decay |
-| 5 | `gp.snare~` | tono + rumore filtrato | decay del rumore |
-| 6 | `gp.hat~` | rumore passa-alto | decay (chiuso/aperto) |
-| 7–8 | `gp.smp~ <traccia> <file>` | sampler a 6 modalità (vedi sopra), buffer~ `<traccia>_gpsmp` | secondo la modalità |
+| 4 | `gp.kick~` | `gen~ gp_kick`: sinusoide con pitch envelope, click, saturazione | decay |
+| 5 | `gp.snare~` | `gen~ gp_snare`: tono + rumore passa-alto con snap | decay del rumore |
+| 6 | `gp.hat~` | `gen~ gp_hat`: rumore e onde quadre stile 808, passa-alto risonante | decay (chiuso/aperto) |
+| 7–8 | `gp.smp~ <traccia> <file>` | sampler a 5 modalità (vedi sopra), buffer~ `<traccia>_gpsmp` | secondo la modalità |
+
+### Drum: `gp.kick~`, `gp.snare~`, `gp.hat~`
+
+Le tre drum sintetiche sono motori `gen~` (`code/gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr`). Il pannello **Drum** a destra mostra i controlli di una drum alla volta: selezionando la traccia 4, 5 o 6 (dalla panoramica o dal Launchpad) passa a quella drum; i tasti **kick / snare / hihat** la scelgono a mano. Ogni drum tiene i propri valori.
+
+| Drum | Manopole |
+|---|---|
+| kick | **Tune** (±24 st) · **Punch** (pitch all'attacco, 1–8× la frequenza) · **P.Time** (durata della discesa di pitch, 5–200 ms) · **Decay** (50–2000 ms) · **Drive** (saturazione 1–10) · **Click** (colpo di rumore d'attacco) · **Mod** |
+| snare | **Tune** · **T.Decay** (decadimento del tono, 10–500 ms) · **N.Decay** (decadimento del rumore, 30–1000 ms) · **Color** (passa-alto del rumore, 300–10000 Hz) · **Mix** (tono ↔ rumore) · **Snap** (colpo di rumore corto all'attacco) · **Mod** |
+| hihat | **Tone** (taglio del passa-alto, 2–16 kHz, anche l'altezza delle onde quadre) · **Decay** (10–1500 ms: corto = chiuso, lungo = aperto) · **Reso** (risonanza) · **Metal** (rumore ↔ sei onde quadre stile 808) · **Mod** |
+
+**Mod** dice quanto la modulazione della traccia (terzo CV) cambia il decadimento: a 0 non lo tocca, a 1 lo porta da zero a due volte il valore della manopola. La nota della traccia dà l'altezza (kick e snare, più Tune) o sposta il taglio (hihat).
 
 ### Uscite CV: `gp.cv~`
 
-Per ogni traccia ci sono tre segnali, `N_gpcv_pitch`, `N_gpcv_gate` e `N_gpcv_mod`, da leggere con `[receive~]`.
+Ogni traccia può mandare pitch, gate e mod su un'uscita a scelta della scheda audio, per pilotare moduli Eurorack con un'interfaccia **DC-coupled**. I livelli sono tarati per **Expert Sleepers ES-8 / ES-9** (±10 V: 1.0 in Max = 10 V).
 
-Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V = C2.
+| Menu | Segnale | Livello |
+|---|---|---|
+| **P** | pitch | (nota - 36) / 120: 0.1 = **1 V/ottava**, C2 (nota 36) = 0 V |
+| **G** | gate | **5 V** per la durata della nota; fra due note attaccate scende a 0 per 2 ms, così gli inviluppi ripartono |
+| **M** | mod | da 0 a **5 V** |
+
+Ogni menu va da **off** a **1–16** (ES-8: 8 uscite, ES-9: 16). Il numero è il canale di uscita di Max (`dac~`), quindi:
+1. scegli la scheda in *Options → Audio Status* e controlla in *I/O Mappings* che i canali di uscita di Max corrispondano alle uscite fisiche;
+2. le uscite **1 e 2** portano anche l'audio del Master: per le CV usa dalla 3 in su;
+3. accendi l'audio della patch (pulsante in alto a destra): le CV sono segnali audio e senza DSP restano ferme.
+
+Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gate`, `N_gpcv_mod`, da leggere con `[receive~]`. Con un'altra scheda DC-coupled la scala del pitch va ricontrollata: dipende da quanti volt corrispondono a 1.0.
 
 ## Struttura del repository
 
@@ -214,8 +240,9 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 | `code/gp_overview.js`, `code/gp_ring.js` | interfaccia grafica (v8ui) |
 | `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
+| `code/gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori delle drum sintetiche (inseriti in `patchers/gp_kick.gendsp`, …) |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
-| `other/genera_patch.js` | generatore delle `.maxpat` e di `gp_smp.gendsp` |
+| `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
 | `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`) e schema del Launchpad |
 | `data/`, `externals/` | preset, external (per ora vuoti) |
@@ -227,7 +254,7 @@ Il pitch è scalato a 0.1 per ottava: 1 V/oct su un'interfaccia ±10 V, con 0 V 
 node other/genera_patch.js
 ```
 
-Lo script **sovrascrive** le `.maxpat` e `patchers/gp_smp.gendsp`: il codice del motore del sampler si modifica in `code/gp_smp.genexpr`, poi si rigenera. Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
+Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice dei motori `gen~` (sampler e drum) si modifica nei `.genexpr` in `code/`, poi si rigenera. Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
 
 `autoorganize` è disattivato nel `.maxproj`: con l'opzione attiva Max sposterebbe `README.md` in `other/` e lo script in `code/`.
 
@@ -252,3 +279,4 @@ Lo script **sovrascrive** le `.maxpat` e `patchers/gp_smp.gendsp`: il codice del
 - **06/12/2026**: nuovo sampler `gp.smp~` (sostituisce `gp.sampler~`): motore gen~ con 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o dal mix delle tracce, fette uguali o sui transienti, kit da cartella. Verificato in Max: caricamento, forma d'onda, slice, granulare, freeze, registrazione dal mix. Da verificare a orecchio: kit, loop, wavetable, drag & drop.
 - **06/12/2026**: sampler: marker dei parametri nella vista per tutte le modalità, pulsante **normalize**; rate della modulazione a tempo (1/16 … 4/1); tutta l'interfaccia tradotta in inglese.
 - **06/12/2026**: tolta la modalità **loop** del sampler (le modalità sono ora one-shot, slice, kit, grain, wave); alla chiusura della patch il Launchpad torna alla configurazione di fabbrica (LED spenti, modalità Live); screenshot dell'interfaccia nel README.
+- **06/12/2026**: volume per ognuna delle 8 tracce (`live.gain~` con meter accanto alle righe); pannello **Drum** per il sound design di kick, snare e hihat, che segue la traccia selezionata (le tre drum passano a motori `gen~`); uscite CV selezionabili per traccia (pitch / gate / mod su uscita 1–16, tarate per ES-8/ES-9: 1 V/ottava, gate 5 V, mod 0–5 V). Verificato in Max: caricamento senza errori, meter attivi su tutte le tracce, pannello Drum che segue la selezione, cambio di uscita del pitch. Da verificare: suono delle drum a orecchio e tensioni reali con la ES-8/ES-9.

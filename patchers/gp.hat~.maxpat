@@ -10,10 +10,10 @@
 		},
 		"classnamespace": "box",
 		"rect": [
-			180,
-			180,
+			140,
+			140,
 			700,
-			480
+			420
 		],
 		"default_fontsize": 12,
 		"gridsize": [
@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Synth hihat: high-pass noise. note = cutoff, mod = decay (closed/open).",
+					"text": "Synth hihat (gen~ gp_hat): noise / 808 metal squares, resonant high-pass. mod = decay.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -60,7 +60,7 @@
 					"outlettype": [
 						""
 					],
-					"comment": "note / gate / mod",
+					"comment": "note / gate / mod / sound parameters",
 					"patching_rect": [
 						20,
 						60,
@@ -94,16 +94,16 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "scale 0 127 2000. 10000.",
-					"numinlets": 6,
+					"text": "gen~ gp_hat",
+					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
-						""
+						"signal"
 					],
 					"patching_rect": [
 						20,
-						140,
-						180,
+						300,
+						89,
 						22
 					],
 					"id": "obj-5"
@@ -112,16 +112,16 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "noise~",
+					"text": "prepend note",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
-						"signal"
+						""
 					],
 					"patching_rect": [
 						20,
-						180,
-						54,
+						140,
+						96,
 						22
 					],
 					"id": "obj-6"
@@ -130,19 +130,17 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "svf~ 8000 0.5",
-					"numinlets": 3,
-					"numoutlets": 4,
+					"text": "t b l",
+					"numinlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
-						"signal",
-						"signal",
-						"signal",
-						"signal"
+						"",
+						""
 					],
 					"patching_rect": [
-						20,
-						210,
-						103,
+						160,
+						140,
+						47,
 						22
 					],
 					"id": "obj-7"
@@ -159,8 +157,8 @@
 						""
 					],
 					"patching_rect": [
-						200,
-						140,
+						220,
+						170,
 						82,
 						22
 					],
@@ -170,16 +168,16 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "pack f 60.",
-					"numinlets": 2,
+					"text": "prepend vel",
+					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
+						220,
 						200,
-						170,
-						82,
+						89,
 						22
 					],
 					"id": "obj-9"
@@ -187,17 +185,20 @@
 			},
 			{
 				"box": {
-					"maxclass": "message",
-					"text": "$1, 0 $2",
-					"numinlets": 2,
-					"numoutlets": 1,
+					"maxclass": "newobj",
+					"text": "counter 1000000",
+					"numinlets": 5,
+					"numoutlets": 4,
 					"outlettype": [
+						"",
+						"",
+						"",
 						""
 					],
 					"patching_rect": [
+						160,
 						200,
-						200,
-						70,
+						117,
 						22
 					],
 					"id": "obj-10"
@@ -206,17 +207,16 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "line~",
-					"numinlets": 2,
-					"numoutlets": 2,
+					"text": "prepend trig",
+					"numinlets": 1,
+					"numoutlets": 1,
 					"outlettype": [
-						"signal",
-						"bang"
+						""
 					],
 					"patching_rect": [
-						200,
-						230,
-						47,
+						160,
+						240,
+						96,
 						22
 					],
 					"id": "obj-11"
@@ -225,16 +225,16 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "scale 0. 1. 20. 300.",
-					"numinlets": 6,
+					"text": "prepend mod",
+					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						360,
+						340,
 						140,
-						152,
+						89,
 						22
 					],
 					"id": "obj-12"
@@ -242,38 +242,17 @@
 			},
 			{
 				"box": {
-					"maxclass": "newobj",
-					"text": "*~",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						"signal"
-					],
+					"maxclass": "comment",
+					"text": "sound parameters: see the Params in code/gp_hat.genexpr",
+					"numinlets": 1,
+					"numoutlets": 0,
 					"patching_rect": [
-						20,
-						270,
-						40,
-						22
+						340,
+						240,
+						320,
+						20
 					],
 					"id": "obj-13"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "newobj",
-					"text": "*~ 0.4",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						"signal"
-					],
-					"patching_rect": [
-						20,
-						300,
-						54,
-						22
-					],
-					"id": "obj-14"
 				}
 			},
 			{
@@ -284,11 +263,11 @@
 					"comment": "audio",
 					"patching_rect": [
 						20,
-						340,
+						360,
 						30,
 						30
 					],
-					"id": "obj-15"
+					"id": "obj-14"
 				}
 			}
 		],
@@ -312,7 +291,7 @@
 						0
 					],
 					"destination": [
-						"obj-5",
+						"obj-6",
 						0
 					]
 				}
@@ -324,20 +303,8 @@
 						0
 					],
 					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-5",
 						0
-					],
-					"destination": [
-						"obj-7",
-						1
 					]
 				}
 			},
@@ -348,6 +315,18 @@
 						1
 					],
 					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
 						"obj-8",
 						0
 					]
@@ -369,6 +348,18 @@
 				"patchline": {
 					"source": [
 						"obj-9",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
 						0
 					],
 					"destination": [
@@ -385,6 +376,18 @@
 					],
 					"destination": [
 						"obj-11",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-11",
+						0
+					],
+					"destination": [
+						"obj-5",
 						0
 					]
 				}
@@ -408,19 +411,7 @@
 						0
 					],
 					"destination": [
-						"obj-9",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-7",
-						1
-					],
-					"destination": [
-						"obj-13",
+						"obj-5",
 						0
 					]
 				}
@@ -428,35 +419,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-11",
-						0
+						"obj-4",
+						3
 					],
 					"destination": [
-						"obj-13",
-						1
+						"obj-5",
+						0
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-13",
+						"obj-5",
 						0
 					],
 					"destination": [
 						"obj-14",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-14",
-						0
-					],
-					"destination": [
-						"obj-15",
 						0
 					]
 				}

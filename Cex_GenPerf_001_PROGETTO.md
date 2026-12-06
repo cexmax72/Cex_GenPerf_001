@@ -28,7 +28,7 @@ Per suonare:
 
 ```
 metro (1/16) ──► [v8 gp_engine.js] ──► route 1..8 ──► voce N  ──► *~ ──► master ──► ezdac~
-                    ▲          │                  └──► gp.cv~ N  (send~ N_gpcv_pitch/gate/mod)
+                    ▲          │                  └──► gp.cv~ N  (send~ N_gpcv_pitch/gate/mod + dac~ sulle uscite scelte)
                     │          └──► outlet UI ──► [v8ui gp_overview.js]  (panoramica, clic → sel/mute/rnd)
                     │                         ├──► [v8ui gp_ring.js]      (dettaglio traccia selezionata)
      live.dial / live.tab ◄──── route d g ◄──┘
@@ -119,9 +119,9 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 | 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza, fetta, campione del kit | colpo + inviluppo AR | secondo la modalità: partenza, altezza, posizione, spray |
 
 - **gp.synth~**: saw + sub quadra.
-- **gp.kick~**: sinusoide con inviluppo di pitch e tanh~.
-- **gp.snare~**: tono + rumore filtrato.
-- **gp.hat~**: rumore passa-alto.
+- **gp.kick~**, **gp.snare~**, **gp.hat~**: motori `gen~ gp_kick|gp_snare|gp_hat` (codice in `code/*.genexpr`). L'abstraction traduce `gate <vel> <ms>` in `vel` + `trig` (contatore: ogni cambio è un colpo) e passa `note`, `mod` e i parametri del pannello Drum (`tune`, `decay`, …) dritti al gen~. Kick: sinusoide con inviluppo di pitch (punch, ptime), click, tanh. Snare: tono con leggera caduta + rumore passa-alto TPT con snap. Hihat: rumore e sei quadre 808 (metal) in un passa-alto risonante TPT. `mdepth`: decay × (1 + mdepth·(2·mod − 1)).
+- **Volume**: dopo ogni voce un `live.gain~` (`vol1`…`vol8`, -70..+6 dB, iniziale -12 dB) verso il Master e `send~ gp_mix`.
+- **Pannello Drum**: tre gruppi di `live.dial` (`drum_<voce>_<param>`) nello stesso punto; `live.tab drum` → `sel 0 1 2` → messaggi `script show|hide ...` a `thispatcher`. Il motore manda `sel <t>`: con 4, 5 o 6 il tab passa a kick, snare o hihat.
 - **gp.smp~**: motore `gen~ gp_smp` + controllo `v8 gp_smp.js`.
 
 I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il buffer di ciascun sampler si chiama `<traccia>_gpsmp` (`7_gpsmp`, `8_gpsmp`); `<traccia>_gptmp` serve a caricare i kit. Max sostituisce `#1` solo all'inizio di un nome, per questo i nomi per traccia sono nella forma `7_gpsmp` e `1_gpcv_pitch`.
@@ -138,19 +138,19 @@ I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. 
 | `v8ui gp_smpview.js` (patch principale) | forma d'onda (1024 picchi letti dal buffer), fette, testina, FREEZE, REC e marker dei parametri: `marks <etichetta> <da> <a> ...` (a < 0 = linea), calcolati da `gp_smp.js` per ogni modalità con durata e frame del buffer |
 | `normalize` | porta il picco del buffer a 0.95; viene fatto anche alla fine di ogni registrazione |
 
-I parametri del motore sono tutti `Param`: un colpo è un cambio del contatore `trig`, la registrazione parte o si ferma a ogni cambio di `rec`. Le regioni (`rs`, `re`, `loff`) sono normalizzate 0..1, così lo script non deve conoscere la frequenza di campionamento. Il messaggio `smp <buffer>` collega il `Buffer` del codebox al buffer della traccia.
+I parametri del motore sono tutti `Param`: un colpo è un cambio del contatore `trig`, la registrazione parte o si ferma a ogni cambio di `rec`. Le regioni (`rs`, `re`) sono normalizzate 0..1, così lo script non deve conoscere la frequenza di campionamento. Il messaggio `smp <buffer>` collega il `Buffer` del codebox al buffer della traccia.
 
 Nel pannello, per ogni sampler: modalità (`live.tab`), vista con `dropfile` sopra (file = carica, cartella = kit), manopole A–D (etichette cambiate dallo script con `_parameter_shortname`), Tune, Mod, Rev, Freeze, Rec, sorgente, numero di fette, taglio, battute da registrare, replace, kit.
 
 ### Uscite CV: `gp.cv~ N`
 
-Ogni traccia genera tre segnali, raggiungibili ovunque con `[receive~ N_gpcv_pitch]`, `[receive~ N_gpcv_gate]` e `[receive~ N_gpcv_mod]`:
+Ogni traccia genera tre segnali, tarati per Expert Sleepers ES-8 / ES-9 (±10 V, 1.0 = 10 V), raggiungibili anche con `[receive~ N_gpcv_pitch]`, `[receive~ N_gpcv_gate]` e `[receive~ N_gpcv_mod]`:
 
-- **pitch** = (nota − 36) / 120, cioè 0.1 per ottava. Su un'interfaccia DC-coupled ±10 V (tipo Expert Sleepers ES-8) corrisponde a 1 V/ottava, con 0 V = C2.
-- **gate** = 0/1 per la durata del gate.
-- **mod** = 0..1.
+- **pitch** = (nota − 36) / 120, cioè 0.1 per ottava = 1 V/ottava, con 0 V = C2.
+- **gate** = 0.5 (5 V) per la durata del gate; a ogni nota scende a 0 per 2 ms (retrigger).
+- **mod** = 0..0.5 (0–5 V).
 
-Per mandarli all'Eurorack basta collegarli a `[dac~ N]` sui canali dell'interfaccia.
+Nella patch principale tre `live.menu` per traccia (`cv<t>_pout|gout|mout`, off / 1–16) mandano `pout|gout|mout <n>` a `gp.cv~`: per ogni segnale un `*~` (0 se off, 1 altrimenti) e un `dac~ 1` che riceve `set <n>`. Le uscite 1–2 portano anche il Master.
 
 ## Rigenerare le patch
 
@@ -195,3 +195,4 @@ node other/genera_patch.js
 - 06/12/2026: nuovo sampler gp.smp~ al posto di gp.sampler~: motore gen~ a 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o mix, fette uguali o sui transienti, kit da cartella, vista v8ui.
 - 06/12/2026: marker dei parametri nella vista del sampler, pulsante normalize, rate della mod a tempo (ratei, 1/16 … 4/1), UI tradotta in inglese (regola: tutte le UI in inglese, documentazione in italiano).
 - 06/12/2026: rimossa la modalità loop del sampler (gen~: wavetable passa a mode 4, via loopms/loff/lpos; gp_smp.js: mode 0..4). Launchpad: `closebang` -> `release` spegne i LED 11–99 e rimanda `0E 00` (Live mode). README con `media/patch_ui.png`.
+- 06/12/2026: volumi `live.gain~` per traccia (al posto di `*~ 0.25`, iniziale -12 dB); drum su `gen~` (`code/gp_kick|snare|hat.genexpr`): `gate <vel> <ms>` -> `vel` + `trig` (contatore), `note`, `mod` e i parametri del pannello passano dritti al gen~; pannello Drum con tre gruppi di live.dial sovrapposti mostrati/nascosti con `thispatcher` (`script show|hide drum_<voce>_<param>`), segue `sel 4|5|6` dal motore; `gp.cv~` riceve `pout|gout|mout <0..16>`: `*~` a 0 se off, `dac~ 1` con `set N`; gate 0.5 con 2 ms a 0 di retrigger, mod × 0.5.

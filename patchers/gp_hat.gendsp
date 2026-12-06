@@ -1,0 +1,106 @@
+{
+	"patcher": {
+		"fileversion": 1,
+		"appversion": {
+			"major": 9,
+			"minor": 0,
+			"revision": 0,
+			"architecture": "x64",
+			"modernui": 1
+		},
+		"classnamespace": "dsp.gen",
+		"rect": [
+			100,
+			100,
+			820,
+			800
+		],
+		"default_fontsize": 12,
+		"gridsize": [
+			15,
+			15
+		],
+		"boxes": [
+			{
+				"box": {
+					"id": "obj-1",
+					"maxclass": "codebox",
+					"code": "// gp_hat.genexpr - Cex_GenPerf_001\n// Hihat sintetico (codebox di gen~): rumore e/o sei onde quadre stile 808 (\"metal\"),\n// filtro passa-alto risonante a variabile di stato (TPT), inviluppo esponenziale.\n// Il generatore other/genera_patch.js lo inserisce in patchers/gp_hat.gendsp: modifica questo file e rigenera.\n//\n// Parametri del suono: arrivano dal pannello Drum della patch principale (messaggi \"<nome> <valore>\").\n// out1 audio\n\nParam trig(0);      // contatore: ogni cambio è un colpo\nParam vel(1);       // 0..1\nParam note(60);     // nota della traccia: sposta il taglio di ±2.5 ottave sull'intera gamma MIDI\nParam mod(0.5);     // modulazione della traccia 0..1\nParam tone(8000);   // taglio del passa-alto, Hz (anche l'altezza delle onde quadre)\nParam decay(60);    // decadimento, ms (corto = chiuso, lungo = aperto)\nParam reso(0.3);    // risonanza del filtro 0..0.95\nParam metal(0.3);   // 0 solo rumore, 1 solo onde quadre\nParam mdepth(0.5);  // quanto la mod agisce sul decay\n\nHistory ltrig(0), env(0), amp(0), ic1(0), ic2(0);\nHistory p1(0), p2(0), p3(0), p4(0), p5(0), p6(0);\n\nt = trig != ltrig;\nltrig = trig;\nif (t) {\n\tenv = 1;\n\tamp = clamp(vel, 0, 1);\n}\n\nmd = clamp(1 + mdepth * (mod * 2 - 1), 0.05, 2);\nenv = env * exp(-6.9 / mstosamps(max(5, decay * md)));\n\n// sei onde quadre alle frequenze della 808, scalate con Tone\nsr = samplerate;\nr = tone / 8000 / sr;\np1 = wrap(p1 + 205.3 * r, 0, 1);\np2 = wrap(p2 + 304.4 * r, 0, 1);\np3 = wrap(p3 + 369.6 * r, 0, 1);\np4 = wrap(p4 + 522.7 * r, 0, 1);\np5 = wrap(p5 + 540.0 * r, 0, 1);\np6 = wrap(p6 + 800.0 * r, 0, 1);\nsq = (p1 < 0.5 ? 1 : -1) + (p2 < 0.5 ? 1 : -1) + (p3 < 0.5 ? 1 : -1)\n\t+ (p4 < 0.5 ? 1 : -1) + (p5 < 0.5 ? 1 : -1) + (p6 < 0.5 ? 1 : -1);\nmt = clamp(metal, 0, 1);\nx = noise() * (1 - mt) + sq / 6 * mt;\n\n// passa-alto risonante\nfc = clamp(tone * pow(2, (note - 60) / 24), 200, sr * 0.45);\ng = tan(pi * fc / sr);\nk = 2 - 2 * clamp(reso, 0, 0.95);\na1 = 1 / (1 + g * (g + k));\na2 = g * a1;\na3 = g * a2;\nv3 = x - ic2;\nv1 = a1 * ic1 + a2 * v3;\nv2 = ic2 + a2 * ic1 + a3 * v3;\nic1 = 2 * v1 - ic1;\nic2 = 2 * v2 - ic2;\nhp = x - k * v1 - v2;\n\nout1 = hp * env * amp * 0.7;\n",
+					"fontface": 0,
+					"fontname": "<Monospaced>",
+					"fontsize": 12,
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						60,
+						760,
+						640
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-2",
+					"maxclass": "newobj",
+					"text": "in 1",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						20,
+						30,
+						22
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-3",
+					"maxclass": "newobj",
+					"text": "out 1",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						20,
+						720,
+						40,
+						22
+					]
+				}
+			}
+		],
+		"lines": [
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						0
+					],
+					"destination": [
+						"obj-3",
+						0
+					]
+				}
+			}
+		]
+	}
+}

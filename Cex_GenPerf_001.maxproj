@@ -44,6 +44,18 @@
 				"kind": "gendsp",
 				"local": 1
 			},
+			"gp_kick.gendsp": {
+				"kind": "gendsp",
+				"local": 1
+			},
+			"gp_snare.gendsp": {
+				"kind": "gendsp",
+				"local": 1
+			},
+			"gp_hat.gendsp": {
+				"kind": "gendsp",
+				"local": 1
+			},
 			"gp.cv~.maxpat": {
 				"kind": "patcher",
 				"local": 1
