@@ -21,7 +21,7 @@ Per suonare:
 
 1. accendi l'audio (ezdac~);
 2. attiva **Play**;
-3. regola BPM, Root e Scala;
+3. regola BPM, Root e Scale;
 4. clicca una traccia nella panoramica (M = mute, S = solo, R = rimescola) e modificala con le manopole del pannello di dettaglio.
 
 ## Architettura
@@ -72,13 +72,13 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 | oct | 0–9 | ottava base |
 | range | 0–24 | ampiezza melodica in gradi di scala (0 = nota fissa, adatto ai drum) |
 | mod | 0–4 | sorgente del terzo CV: 0 S&H sui colpi, 1 random lento, 2 LFO triangolare, 3 rampa sul pattern, 4 inviluppo |
-| rate | 1–64 | velocità della sorgente mod, in passi |
+| rate | 1–64 | velocità della sorgente mod, in passi. Dal pannello si sceglie fra valori a tempo (messaggio `ratei` 0–11): 1/16, 1/8, 3/16, 1/4, 3/8, 1/2, 3/4, 1/1, 3/2, 2/1, 3/1, 4/1 = 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64 passi |
 | mute | 0/1 | silenzia la traccia |
 | solo | 0/1 | se almeno una traccia è in solo, suonano solo le tracce in solo (anche più di una); il mute ha la precedenza |
 
 Parametri globali e comandi:
 
-- **Root** (0–11) e **Scala**: 0 cromatica, 1 maggiore, 2 minore, 3 dorica, 4 frigia, 5 penta maggiore, 6 penta minore, 7 minore armonica, 8 esatonale.
+- **Root** (0–11) e **Scale**: 0 cromatica, 1 maggiore, 2 minore, 3 dorica, 4 frigia, 5 penta maggiore, 6 penta minore, 7 minore armonica, 8 esatonale.
 - **rnd N** rimescola ritmo e melodia della traccia N.
 - **reset** riporta tutte le tracce al passo 0.
 
@@ -135,7 +135,8 @@ I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. 
 | `buffer~ <t>_gpsmp` → `info~` | a lettura completata manda il nome del file e il bang di fine caricamento allo script |
 | `selector~ 2` | sorgente della registrazione: `adc~ 1` o `receive~ gp_mix` (il mix delle 8 tracce, inviato dalla patch principale con `send~ gp_mix`) |
 | `snapshot~` | posizione di lettura (33 ms) e stato della registrazione (50 ms) verso lo script e la vista |
-| `v8ui gp_smpview.js` (patch principale) | forma d'onda (1024 picchi letti dal buffer), fette, fetta in riproduzione, testina, FREEZE, REC |
+| `v8ui gp_smpview.js` (patch principale) | forma d'onda (1024 picchi letti dal buffer), fette, testina, FREEZE, REC e marker dei parametri: `marks <etichetta> <da> <a> ...` (a < 0 = linea), calcolati da `gp_smp.js` per ogni modalità con durata e frame del buffer |
+| `normalize` | porta il picco del buffer a 0.95; viene fatto anche alla fine di ogni registrazione |
 
 I parametri del motore sono tutti `Param`: un colpo è un cambio del contatore `trig`, la registrazione parte o si ferma a ogni cambio di `rec`. Le regioni (`rs`, `re`, `loff`) sono normalizzate 0..1, così lo script non deve conoscere la frequenza di campionamento. Il messaggio `smp <buffer>` collega il `Buffer` del codebox al buffer della traccia.
 
@@ -192,3 +193,4 @@ node other/genera_patch.js
 - 05/12/2026: schema SVG della mappatura del Launchpad e istruzioni nel README.
 - 06/12/2026: Launchpad: colonna destra = selezione in entrambe le viste (doppio tocco = Edit); Mute (CC 98) e Solo (CC 95) come modificatori tenuti; Solo + Reset = toglie i solo. Il parser MIDI gestisce anche il rilascio dei tasti (CC valore 0).
 - 06/12/2026: nuovo sampler gp.smp~ al posto di gp.sampler~: motore gen~ a 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o mix, fette uguali o sui transienti, kit da cartella, vista v8ui.
+- 06/12/2026: marker dei parametri nella vista del sampler, pulsante normalize, rate della mod a tempo (ratei, 1/16 … 4/1), UI tradotta in inglese (regola: tutte le UI in inglese, documentazione in italiano).

@@ -24,7 +24,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "gp.cv~ <traccia>",
+					"text": "gp.cv~ <track>",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Converte nota/gate/mod in segnali CV: send~ <t>_gpcv_pitch / _gate / _mod",
+					"text": "Converts note/gate/mod to CV signals: send~ <t>_gpcv_pitch / _gate / _mod",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -55,7 +55,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "pitch = (nota - 36) / 120  ->  0.1 per ottava (1 V/oct su interfaccia DC-coupled tipo ES-8 a +/-10 V)",
+					"text": "pitch = (note - 36) / 120  ->  0.1 per octave (1 V/oct on a +/-10 V DC-coupled interface such as ES-8)",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

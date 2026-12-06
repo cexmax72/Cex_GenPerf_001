@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Kick sintetizzato: sinusoide con inviluppo di pitch, saturazione tanh~. mod = decay.",
+					"text": "Synth kick: sine with pitch envelope, tanh~ saturation. mod = decay.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

@@ -11,6 +11,7 @@
 //   rnd <t>              rimescola ritmo e registro della traccia t
 //   sel <t>              seleziona la traccia mostrata nel pannello di dettaglio
 //   ps <param> <v>       imposta un parametro della traccia selezionata
+//                        (ratei <0..11> = rate della mod come indice di RATES: 1/16 ... 4/1)
 //   reset                riporta tutte le tracce al passo 0
 //   dump                 rimanda all'interfaccia tutti i valori correnti
 //
@@ -61,6 +62,14 @@ const LIMITS = {
 	solo:  [0, 1]    // se almeno una traccia è in solo, suonano solo le tracce in solo
 };
 const PARAMS = Object.keys(LIMITS);
+
+// rate della mod a tempo: valori in passi da 1/16 e nomi musicali (1/1 = una battuta)
+const RATES = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];
+function rateIndex(v) {
+	let best = 0;
+	RATES.forEach((r, i) => { if (Math.abs(r - v) < Math.abs(RATES[best] - v)) best = i; });
+	return best;
+}
 
 // Assegnazione di default: 1-3 synth, 4-6 drum sintetizzate, 7-8 drum sampler
 const DEFAULTS = [
@@ -192,13 +201,17 @@ function ps(name, v) { p(selected, name, v); }
 function steptime(ms) { if (ms > 0) stepms = ms; }
 
 function p(t, name, v) {
+	if (name === "ratei") { name = "rate"; v = RATES[Math.max(0, Math.min(RATES.length - 1, Math.round(v)))]; }
 	const tr = tracks[t - 1];
-	if (!tr || !(name in LIMITS)) { post("gp_engine: parametro sconosciuto " + t + " " + name + "\n"); return; }
+	if (!tr || !(name in LIMITS)) { post("gp_engine: unknown parameter " + t + " " + name + "\n"); return; }
 	const lim = LIMITS[name];
 	tr.p[name] = clamp(Math.round(v), lim[0], lim[1]);
 	// l'eco aggiorna la panoramica; il pannello di dettaglio solo se la traccia è selezionata
 	outlet(1, t, name, "set", tr.p[name]);
-	if (t === selected) outlet(1, "d", name, "set", tr.p[name]);
+	if (t === selected) {
+		outlet(1, "d", name, "set", tr.p[name]);
+		if (name === "rate") outlet(1, "d", "ratei", "set", rateIndex(tr.p.rate));
+	}
 }
 
 function g(name, v) {
@@ -227,6 +240,7 @@ function dumpTrack(i) {
 
 function dumpDetail() {
 	for (const name of PARAMS) outlet(1, "d", name, "set", tracks[selected - 1].p[name]);
+	outlet(1, "d", "ratei", "set", rateIndex(tracks[selected - 1].p.rate));
 }
 
 function dump() {

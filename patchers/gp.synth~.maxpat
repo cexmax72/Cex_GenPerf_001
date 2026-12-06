@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Voce synth: saw + sub quadra, filtro lores~ con cutoff dalla mod, inviluppo dal gate.",
+					"text": "Synth voice: saw + square sub, lores~ filter with cutoff from mod, envelope from gate.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

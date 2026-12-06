@@ -9,17 +9,17 @@ const path = require('path');
 const OUT = path.resolve(__dirname, '..', 'media', 'launchpad_mappatura.svg');
 
 const KCOL = ['#7F77DD', '#7F77DD', '#7F77DD', '#D85A30', '#D85A30', '#D85A30', '#1D9E75', '#1D9E75'];
-const NAMES = ['1 Synth basso', '2 Synth lead', '3 Synth arp', '4 Kick', '5 Snare', '6 Hihat', '7 Sampler A', '8 Sampler B'];
+const NAMES = ['1 Bass synth', '2 Lead synth', '3 Arp synth', '4 Kick', '5 Snare', '6 Hihat', '7 Sampler A', '8 Sampler B'];
 // pattern di default (len, hits, rot) come in gp_engine.js
 const TR = [[16, 5, 0], [13, 5, 2], [12, 7, 0], [16, 4, 0], [16, 2, 4], [16, 11, 0], [12, 5, 1], [7, 3, 0]];
 const EDIT = [
-	['passi', [4, 6, 8, 10, 12, 16, 24, 32], 16],
-	['colpi', [1, 2, 3, 4, 5, 6, 7, 8], 4],
-	['rotazione', [0, 1, 2, 3, 4, 5, 6, 7], 0],
-	['probabilità %', [12, 25, 37, 50, 62, 75, 87, 100], 100],
-	['divisore', [1, 2, 3, 4, 6, 8, 12, 16], 1],
-	['ottava', [1, 2, 3, 4, 5, 6, 7, 8], 3],
-	['ampiezza', [0, 2, 4, 7, 10, 12, 16, 24], 0],
+	['steps', [4, 6, 8, 10, 12, 16, 24, 32], 16],
+	['hits', [1, 2, 3, 4, 5, 6, 7, 8], 4],
+	['rotate', [0, 1, 2, 3, 4, 5, 6, 7], 0],
+	['prob %', [12, 25, 37, 50, 62, 75, 87, 100], 100],
+	['div', [1, 2, 3, 4, 6, 8, 12, 16], 1],
+	['octave', [1, 2, 3, 4, 5, 6, 7, 8], 3],
+	['range', [0, 2, 4, 7, 10, 12, 16, 24], 0],
 	['lock %', [0, 15, 30, 45, 60, 75, 90, 100], 100]
 ];
 const TOP = ['Play', 'Reset', 'Pat', 'Edit', 'Solo', '<', '>', 'Mute'];
@@ -93,17 +93,17 @@ let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${heigh
 
 // vista Pattern
 let x0 = 20 + LX, y0 = 58;
-svg += `<text x="20" y="28" class="t">Vista Pattern</text><text x="20" y="46" class="s">righe = tracce · colonna destra = seleziona la traccia</text>`;
+svg += `<text x="20" y="28" class="t">Pattern view</text><text x="20" y="46" class="s">rows = tracks · right column = select track</text>`;
 svg += `<rect x="${x0 - 8}" y="${y0 - 8}" width="${W + 16}" height="${H + 16}" rx="12" fill="#0e0e10"/>`;
 svg += grid(x0, y0, 'pat') + labels(x0 - 10, y0, NAMES);
-svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">bianco = playhead · colore pieno = colpo · &lt; &gt; = pagine di 8 passi</text><text x="${x0}" y="${y0 + H + 52}" class="s">tieni Mute / Solo + colonna destra = mute / solo · Solo + Reset = via i solo</text>`;
+svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">white = playhead · full colour = hit · &lt; &gt; = pages of 8 steps</text><text x="${x0}" y="${y0 + H + 52}" class="s">hold Mute / Solo + right column = mute / solo · Solo + Reset = clear solos</text>`;
 
 // vista Edit
 x0 = pane + 20 + LX;
-svg += `<text x="${pane + 20}" y="28" class="t">Vista Edit</text><text x="${pane + 20}" y="46" class="s">traccia selezionata (esempio: 4 Kick) · pad = imposta il valore</text>`;
+svg += `<text x="${pane + 20}" y="28" class="t">Edit view</text><text x="${pane + 20}" y="46" class="s">selected track (example: 4 Kick) · pad = set value</text>`;
 svg += `<rect x="${x0 - 8}" y="${y0 - 8}" width="${W + 16}" height="${H + 16}" rx="12" fill="#0e0e10"/>`;
 svg += grid(x0, y0, 'edit') + labels(x0 - 10, y0, EDIT.map(e => e[0]));
-svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">bianco = valore attuale · &lt; &gt; = traccia precedente / successiva</text><text x="${x0}" y="${y0 + H + 52}" class="s">doppio tocco sulla colonna destra = apri Edit su quella traccia</text>`;
+svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">white = current value · &lt; &gt; = previous / next track</text><text x="${x0}" y="${y0 + H + 52}" class="s">double tap on the right column = open Edit on that track</text>`;
 svg += '</svg>\n';
 
 fs.writeFileSync(OUT, svg, 'utf8');

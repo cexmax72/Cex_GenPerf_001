@@ -27,14 +27,14 @@ outlets = 6;
 
 const TRACK = jsarguments.length > 1 ? jsarguments[1] : 7;
 const BUF = TRACK + "_gpsmp", TMP = TRACK + "_gptmp";
-const MODES = ["one-shot", "slice", "kit", "granulare", "loop", "wavetable"];
+const MODES = ["one-shot", "slice", "kit", "granular", "loop", "wavetable"];
 const LABELS = [
-	["Inizio", "Lungh.", "Attacco", "Rilascio"],
-	["Sposta", "Lungh.", "Attacco", "Rilascio"],
-	["Sposta", "Lungh.", "Attacco", "Rilascio"],
-	["Posiz.", "Grano", "Densità", "Spray"],
-	["Battute", "Grano", "Densità", "Spray"],
-	["Posiz.", "Finestra", "Attacco", "Rilascio"]
+	["Start", "Length", "Attack", "Release"],
+	["Shift", "Length", "Attack", "Release"],
+	["Shift", "Length", "Attack", "Release"],
+	["Position", "Grain", "Density", "Spray"],
+	["Bars", "Grain", "Density", "Spray"],
+	["Position", "Window", "Attack", "Release"]
 ];
 const KEYS = ["A", "B", "C", "D"];
 const DEF = [[0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0.3, 0.3, 0.45, 0.1], [0.4, 0.3, 0.55, 0], [0.2, 0.5, 0.1, 0.4]];
@@ -46,6 +46,7 @@ const S = {
 	note: 60, mod: 0, vel: 1, dur: 100, stepms: 125,
 	nsl: 16, cut: 0, recbars: 1, recording: false, trigc: 0, recc: 0,
 	sliceStarts: [0, 1], kitStarts: null, fileName: "", dropType: "",
+	frames: 1, durms: 1, marksKey: "",
 	lastPos: -2, lastRecSt: 0, kitQ: [], kitData: [], kitDir: ""
 };
 
@@ -69,7 +70,7 @@ function mod(v) {
 	if (S.mode >= 3) apply();       // granulare, loop e wavetable seguono la mod in continuo
 }
 function steptime(ms) { if (ms > 0) S.stepms = ms; }
-function anything() { post("gp_smp: messaggio sconosciuto " + messagename + "\n"); }
+function anything() { post("gp_smp: unknown message " + messagename + "\n"); }
 
 // ---------- parametri del motore secondo la modalità ----------
 function regions() {
@@ -77,62 +78,86 @@ function regions() {
 	return S.sliceStarts;
 }
 
+// marker per la vista: terne <etichetta> <da> <a>, con a < 0 = linea singola
+function marks(...m) {
+	const key = m.map(v => typeof v === "number" ? v.toFixed(4) : v).join(" ");
+	if (key === S.marksKey) return;
+	S.marksKey = key;
+	view("marks", ...m);
+}
+
 function apply() {
 	const [A, B, C, D] = knobs[S.mode];
 	const atk = 1 + C * C * 500, rel = 5 + D * D * 2000;
 	const m = S.mod * S.modamt;
 	const n60 = Math.round(S.note) - 60;
+	const dur = Math.max(1, S.durms), frames = Math.max(1, S.frames);
 	gen("vel", S.vel);
 	gen("dur", S.dur);
 	gen("rev", S.rev);
 	switch (S.mode) {
 		case 0: {   // one-shot: nota = altezza, mod = punto di partenza
 			const st = clamp(A + m * 0.5, 0, 0.99);
+			const en = st + (1 - st) * Math.max(0.01, B);
 			gen("rs", st);
-			gen("re", st + (1 - st) * Math.max(0.01, B));
+			gen("re", en);
 			gen("ratio", ratioOf(S.note - 60 + S.tune));
 			gen("atk", atk); gen("rel", rel);
+			marks("", st, en, "start", st, -1, "end", en, -1);
 			break;
 		}
 		case 1: case 2: {   // slice / kit: nota = quale fetta, mod = altezza
-			const s = regions(), n = s.length - 1;
+			const r = regions(), n = r.length - 1;
 			const shift = Math.round(A * (n - 1));
 			const idx = (((n60 + shift) % n) + n) % n;
-			gen("rs", s[idx]);
-			gen("re", s[idx] + (s[idx + 1] - s[idx]) * Math.max(0.05, B));
+			const en = r[idx] + (r[idx + 1] - r[idx]) * Math.max(0.05, B);
+			gen("rs", r[idx]);
+			gen("re", en);
 			gen("ratio", ratioOf(S.tune + m * 12));
 			gen("atk", atk); gen("rel", rel);
-			view("hl", s[idx], s[idx + 1]);
+			marks((S.mode === 2 ? "sample " : "slice ") + (idx + 1), r[idx], en, "shift", r[shift], -1);
 			break;
 		}
-		case 3:   // granulare: nota = altezza dei grani, mod = posizione
-			gen("gpos", clamp(A + m * 0.5, 0, 1));
-			gen("gsize", 10 + B * B * 490);
+		case 3: {  // granulare: nota = altezza dei grani, mod = posizione
+			const gp = clamp(A + m * 0.5, 0, 1), gs = 10 + B * B * 490;
+			const sw = D * 500 / dur;              // spray: fino a +/- 0.5 s
+			gen("gpos", gp);
+			gen("gsize", gs);
 			gen("gdens", 1 + C * C * 99);
 			gen("spray", D);
 			gen("ratio", ratioOf(S.note - 60 + S.tune));
 			gen("atk", 20); gen("rel", 400);
-			break;
-		case 4: {  // loop a tempo: nota = punto di partenza a 1/16, mod = spray
-			const bars = LOOPBARS[Math.round(A * (LOOPBARS.length - 1))];
-			gen("rs", 0); gen("re", 1);
-			gen("loopms", bars * 16 * S.stepms);
-			gen("loff", (((n60 % 16) + 16) % 16) / 16);
-			gen("gsize", 20 + B * B * 230);
-			gen("gdens", 5 + C * C * 95);
-			gen("spray", clamp(D * 0.2 + m * 0.3, 0, 1));
-			gen("ratio", ratioOf(S.tune));
-			gen("atk", 5); gen("rel", 40);
+			marks("spray", gp - sw, gp + sw, "grain", gp, gp + gs / dur, "pos", gp, -1);
 			break;
 		}
-		case 5:   // wavetable: nota = altezza, mod = posizione nella tavola
-			gen("gpos", clamp(A + m * 0.5, 0, 1));
-			gen("wlen", Math.round(64 * Math.pow(2, B * 6)));
+		case 4: {  // loop a tempo: nota = punto di partenza a 1/16, mod = spray
+			const bars = LOOPBARS[Math.round(A * (LOOPBARS.length - 1))];
+			const lo = (((n60 % 16) + 16) % 16) / 16, gs = 20 + B * B * 230;
+			const sp = clamp(D * 0.2 + m * 0.3, 0, 1), sw = sp * 500 / dur;
+			gen("rs", 0); gen("re", 1);
+			gen("loopms", bars * 16 * S.stepms);
+			gen("loff", lo);
+			gen("gsize", gs);
+			gen("gdens", 5 + C * C * 95);
+			gen("spray", sp);
+			gen("ratio", ratioOf(S.tune));
+			gen("atk", 5); gen("rel", 40);
+			marks("loop " + barsLabel(bars), 0, 1, "spray", lo - sw, lo + sw, "grain", lo, lo + gs / dur, "start", lo, -1);
+			break;
+		}
+		case 5: {  // wavetable: nota = altezza, mod = posizione nella tavola
+			const gp = clamp(A + m * 0.5, 0, 1), wl = Math.round(64 * Math.pow(2, B * 6));
+			const wn = Math.min(1, wl / frames), ws = gp * (1 - wn);
+			gen("gpos", gp);
+			gen("wlen", wl);
 			gen("wfreq", 440 * Math.pow(2, (S.note + S.tune - 69) / 12));
 			gen("atk", atk); gen("rel", rel);
+			marks("window " + wl, ws, ws + wn, "pos", ws, -1);
 			break;
+		}
 	}
 }
+function barsLabel(b) { return b < 1 ? "1/" + Math.round(1 / b) + " bar" : b + (b === 1 ? " bar" : " bars"); }
 
 // ---------- dal pannello ----------
 function sendPanel() {
@@ -171,6 +196,10 @@ function nslices(i) { S.nsl = NSL[clamp(i, 0, 3)]; computeSlices(); }
 function cut(v) { S.cut = v ? 1 : 0; computeSlices(); }
 function recbars(i) { S.recbars = BARS[clamp(i, 0, 2)]; }
 function recsrc(v) { outlet(4, v ? 2 : 1); }
+function normalize() {
+	outlet(1, "normalize", 0.95);   // picco a -0.4 dB
+	view("reload");
+}
 
 // ---------- caricamento ----------
 function replace(path) {
@@ -193,7 +222,12 @@ function bang() {
 }
 
 function postload() {
+	const b = new Buffer(BUF);
+	S.frames = b.framecount();
+	S.durms = b.length();
+	S.marksKey = "";
 	computeSlices();
+	apply();
 	view("file", S.fileName);
 	view("reload");
 }
@@ -249,7 +283,7 @@ function kit(dir) {
 	}
 	f.close();
 	names.sort();
-	if (!names.length) { post("gp_smp: nessun file audio in " + d + "\n"); return; }
+	if (!names.length) { post("gp_smp: no audio files in " + d + "\n"); return; }
 	S.kitDir = base(d);
 	S.kitQ = names.slice(0, 32).map(n => d + n);
 	S.kitData = [];
@@ -281,7 +315,7 @@ function kitNext() {
 	}
 	starts.push(1);
 	S.kitStarts = starts;
-	S.fileName = "kit " + S.kitDir + " (" + S.kitData.length + " campioni)";
+	S.fileName = "kit " + S.kitDir + " (" + S.kitData.length + " samples)";
 	S.kitData = [];
 	outlet(3, "setmode", 2);
 	mode(2);
@@ -303,7 +337,7 @@ function rec(v) {
 function recst(v) {
 	if (S.lastRecSt && !v && S.recording) {
 		S.recording = false;
-		S.fileName = "registrazione";
+		S.fileName = "recording";
 		outlet(1, "normalize", 0.9);   // il mix delle tracce entra a livello basso
 		outlet(3, "recbtn", 0);
 		view("rec", 0);

@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Hihat sintetizzato: rumore passa-alto. note = cutoff, mod = decay (chiuso/aperto).",
+					"text": "Synth hihat: high-pass noise. note = cutoff, mod = decay (closed/open).",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

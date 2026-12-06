@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Snare sintetizzato: tono (cycle~) + rumore passa-alto (svf~). mod = decay del rumore.",
+					"text": "Synth snare: tone (cycle~) + high-pass noise (svf~). mod = noise decay.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

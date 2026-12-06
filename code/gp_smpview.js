@@ -3,7 +3,8 @@
 // testina di lettura, modalità, nome del file, stato di freeze e registrazione.
 //
 // Ingresso (messaggi "view ..." di gp_smp.js, senza "view"):
-//   buf <nome>  reload  slices <s0 s1 ... 1>  hl <da> <a>  pos <0..1|-1>
+//   buf <nome>  reload  slices <s0 s1 ... 1>  pos <0..1|-1>
+//   marks <etichetta> <da> <a> ...   (a < 0 = linea singola; regioni e linee dei parametri)
 //   rec <0/1>  freeze <0/1>  mode <nome>  file <nome>
 
 autowatch = 1;
@@ -15,7 +16,7 @@ mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
 const COL = [0.114, 0.620, 0.459];   // verde acqua, come i sampler nel pannello
-let bufName = "", peaks = [], cuts = [], hlr = null, ppos = -1, recOn = 0, frz = 0, modeName = "", fileName = "";
+let bufName = "", peaks = [], cuts = [], mk = [], ppos = -1, recOn = 0, frz = 0, modeName = "", fileName = "";
 const recTask = new Task(() => reload(), this);
 recTask.interval = 250;
 
@@ -42,8 +43,12 @@ function reload() {
 	mgraphics.redraw();
 }
 
-function slices(...s) { cuts = s; hlr = null; mgraphics.redraw(); }
-function hl(a, b) { hlr = [a, b]; mgraphics.redraw(); }
+function slices(...s) { cuts = s; mgraphics.redraw(); }
+function marks(...m) {
+	mk = [];
+	for (let i = 0; i + 2 < m.length; i += 3) mk.push([String(m[i]), m[i + 1], m[i + 2]]);
+	mgraphics.redraw();
+}
 function pos(p) { ppos = p; mgraphics.redraw(); }
 function rec(v) {
 	recOn = v ? 1 : 0;
@@ -62,12 +67,15 @@ function paint() {
 	g.fill();
 	const top = 16, bh = h - top - 4, mid = top + bh / 2;
 
-	// fetta in riproduzione
-	if (hlr && cuts.length) {
-		g.set_source_rgba(COL[0], COL[1], COL[2], 0.18);
-		g.rectangle(hlr[0] * w, top, (hlr[1] - hlr[0]) * w, bh);
+	// regioni dei parametri (sotto la forma d'onda)
+	const c01 = v => Math.max(0, Math.min(1, v));
+	const regs = mk.filter(m => m[2] >= 0);
+	regs.forEach((m, i) => {
+		const x0 = c01(m[1]) * w, x1 = c01(m[2]) * w;
+		g.set_source_rgba(1, 1, 1, i === regs.length - 1 ? 0.13 : 0.06);
+		g.rectangle(x0, top, Math.max(1, x1 - x0), bh);
 		g.fill();
-	}
+	});
 	// forma d'onda
 	g.set_source_rgba(COL[0], COL[1], COL[2], recOn ? 0.5 : 0.9);
 	if (peaks.length) {
@@ -87,6 +95,28 @@ function paint() {
 		g.line_to(x, top + bh);
 	}
 	g.stroke();
+	// bordi ed etichette delle regioni, linee dei parametri
+	g.set_font_size(9);
+	let ly = top + bh - 3;
+	for (const [lab, a, b] of mk) {
+		const x0 = c01(a) * w;
+		if (b >= 0) {
+			const x1 = c01(b) * w;
+			g.set_source_rgba(1, 1, 1, 0.45);
+			g.set_line_width(1);
+			g.move_to(x0 + 0.5, top); g.line_to(x0 + 0.5, top + bh);
+			g.move_to(x1 - 0.5, top); g.line_to(x1 - 0.5, top + bh);
+			g.stroke();
+			if (lab) { g.set_source_rgba(1, 1, 1, 0.8); g.move_to(Math.min(x0 + 3, w - 50), ly); g.show_text(lab); ly -= 10; }
+		} else {
+			g.set_source_rgba(0.98, 0.75, 0.3, 1);
+			g.set_line_width(1.5);
+			g.move_to(x0, top); g.line_to(x0, top + bh);
+			g.stroke();
+			g.move_to(Math.min(x0 + 3, w - 30), top + 9);
+			g.show_text(lab);
+		}
+	}
 	// testina
 	if (ppos >= 0) {
 		g.set_source_rgba(frz ? 0.55 : 1, frz ? 0.8 : 1, 1, 0.95);

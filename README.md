@@ -22,7 +22,7 @@ Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e poss
 1. Apri `Cex_GenPerf_001.maxproj` in Max 9.
 2. La patch principale si apre in presentation mode.
 3. Accendi l'audio (ezdac~) e attiva **Play**.
-4. Regola **BPM**, **Root** e **Scala**.
+4. Regola **BPM**, **Root** e **Scale**.
 5. Clicca una traccia nella panoramica e modificala nel pannello di dettaglio.
 
 ## Funzionalità
@@ -48,7 +48,9 @@ Il pannello è diviso in tre zone.
   Un clic sulla riga seleziona la traccia.
 - **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
 - **Sampler** (tracce 7 e 8): un pannello per sampler con modalità, forma d'onda, manopole, freeze e registrazione. Vedi [Sampler](#sampler-gpsmp).
-- **Controlli**: `live.dial` raggruppati in Ritmo, Melodia e Modulazione, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
+- **Controlli**: `live.dial` raggruppati in **Rhythm**, **Melody** e **Modulation (3rd CV)**, più `live.tab` per root, scala e sorgente mod. Agiscono sulla traccia selezionata.
+- **Rate** della modulazione: è a tempo e si legge come divisione musicale: `1/16`, `1/8`, `3/16`, `1/4`, `3/8`, `1/2`, `3/4`, `1/1` (una battuta), `3/2`, `2/1`, `3/1`, `4/1` (quattro battute). È il periodo dell'LFO, il passo del random lento e il decadimento dell'inviluppo.
+- Tutta l'interfaccia (etichette, menu, testi grafici) è in **inglese**; la documentazione resta in italiano.
 
 ### Launchpad Mini MK3: `code/gp_launchpad.js`
 
@@ -112,14 +114,14 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 
 | Riga | Parametro | Valori degli 8 pad (da sinistra) |
 |---|---|---|
-| 1 | passi (lunghezza del pattern) | 4 · 6 · 8 · 10 · 12 · 16 · 24 · 32 |
-| 2 | colpi euclidei | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
-| 3 | rotazione | 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 |
-| 4 | probabilità % | 12 · 25 · 37 · 50 · 62 · 75 · 87 · 100 |
-| 5 | divisore del clock | 1 · 2 · 3 · 4 · 6 · 8 · 12 · 16 |
-| 6 | ottava | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
-| 7 | ampiezza melodica (gradi) | 0 · 2 · 4 · 7 · 10 · 12 · 16 · 24 |
-| 8 | lock % (100 = melodia in loop) | 0 · 15 · 30 · 45 · 60 · 75 · 90 · 100 |
+| 1 | steps: passi (lunghezza del pattern) | 4 · 6 · 8 · 10 · 12 · 16 · 24 · 32 |
+| 2 | hits: colpi euclidei | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
+| 3 | rotate: rotazione | 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 |
+| 4 | prob %: probabilità | 12 · 25 · 37 · 50 · 62 · 75 · 87 · 100 |
+| 5 | div: divisore del clock | 1 · 2 · 3 · 4 · 6 · 8 · 12 · 16 |
+| 6 | octave: ottava | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
+| 7 | range: ampiezza melodica (gradi) | 0 · 2 · 4 · 7 · 10 · 12 · 16 · 24 |
+| 8 | lock %: 100 = melodia in loop | 0 · 15 · 30 · 45 · 60 · 75 · 90 · 100 |
 
 - **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**. Anche qui puoi tenere premuto Mute o Solo per mettere in mute o in solo le tracce.
 - Valori diversi da quelli degli 8 pad, per esempio 9 colpi o 20 passi, si impostano con le manopole del pannello. Il Launchpad mostra la barra fino al valore più vicino per difetto.
@@ -143,23 +145,34 @@ Il sampler delle tracce 7 e 8 ha **6 modalità**. In ognuna i tre segnali della 
 
 | Modalità | Cosa fa | Nota → | Gate → | Mod → | Manopole A · B · C · D |
 |---|---|---|---|---|---|
-| **one-shot** | suona il campione da un punto di partenza | altezza (60 = originale) | colpo e durata | punto di partenza | Inizio · Lunghezza · Attacco · Rilascio |
-| **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | **quale fetta** suona | colpo | altezza (±12 st × Mod) | Sposta (prima fetta) · Lunghezza della fetta · Attacco · Rilascio |
+| **one-shot** | suona il campione da un punto di partenza | altezza (60 = originale) | colpo e durata | punto di partenza | Start · Length · Attack · Release |
+| **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | **quale fetta** suona | colpo | altezza (±12 st × Mod) | Shift (prima fetta) · Length (della fetta) · Attack · Release |
 | **kit** | i file di una cartella, uno per fetta | **quale campione** suona | colpo | altezza | come slice |
-| **grani** | nuvola di grani (fino a 16) letti da una posizione | altezza dei grani | apre la nuvola | posizione di lettura | Posizione · Grano (10–500 ms) · Densità (1–100/s) · Spray |
-| **loop** | il campione suona a tempo (time-stretch a grani): la durata segue il BPM | partenza a passi di 1/16 | ripartenza (stutter) | spray | Battute (¼–8) · Grano · Densità · Spray |
-| **wave** | una finestra del campione diventa la forma d'onda di un oscillatore | altezza | inviluppo | posizione nella tavola | Posizione · Finestra (64–4096 campioni) · Attacco · Rilascio |
+| **grain** | nuvola di grani (fino a 16) letti da una posizione | altezza dei grani | apre la nuvola | posizione di lettura | Position · Grain (10–500 ms) · Density (1–100/s) · Spray |
+| **loop** | il campione suona a tempo (time-stretch a grani): la durata segue il BPM | partenza a passi di 1/16 | ripartenza (stutter) | spray | Bars (¼–8) · Grain · Density · Spray |
+| **wave** | una finestra del campione diventa la forma d'onda di un oscillatore | altezza | inviluppo | posizione nella tavola | Position · Window (64–4096 campioni) · Attack · Release |
 
 Controlli comuni:
 - **Tune**: trasposizione in semitoni. **Mod**: quanto la mod della traccia agisce sul suo parametro.
 - **Rev**: lettura al contrario.
-- **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nelle modalità grani e loop congela la posizione dei grani.
-- **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bt / 2 bt / 4 bt**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
-- **4 / 8 / 16 / 32** e **uguali / transienti**: numero di fette e come tagliarle. Con *transienti* le fette partono dagli attacchi più forti, quindi possono essere meno di quelle richieste.
+- **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nelle modalità grain e loop congela la posizione dei grani.
+- **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bar / 2 bar / 4 bar**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
+- **4 / 8 / 16 / 32** e **equal / transient**: numero di fette e come tagliarle (uguali o sugli attacchi). Con *transient* le fette partono dagli attacchi più forti, quindi possono essere meno di quelle richieste.
 - **replace**: sceglie un file. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
+- **normalize**: porta il picco del campione a 0.95 (circa -0.4 dB), utile quando un file o una registrazione suona troppo basso.
 - **Trascinare** sulla forma d'onda un file lo carica; una cartella la carica come kit.
 
-La vista mostra la forma d'onda, le fette, la fetta che sta suonando, la testina di lettura e gli stati FREEZE e REC.
+La vista mostra la forma d'onda, le fette, la testina di lettura, gli stati FREEZE e REC e i **marker dei parametri** della modalità attiva:
+
+| Modalità | Marker |
+|---|---|
+| one-shot | regione suonata, linee **start** ed **end** |
+| slice / kit | fetta (o campione) che sta suonando con la parte suonata (Length), linea **shift** sulla prima fetta |
+| grain | linea **pos**, regione **grain** (durata del grano), regione **spray** (dispersione) |
+| loop | regione **loop** con la durata in battute, linea **start** (partenza dopo un colpo), **grain** e **spray** |
+| wave | regione **window** (la finestra letta dall'oscillatore, con la sua lunghezza in campioni) e linea **pos** |
+
+I marker seguono le manopole e la modulazione.
 
 Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di lettura per le modalità a testina, 16 grani per granulare, loop e freeze, un oscillatore per la wavetable e la scrittura per la registrazione. Lo script `code/gp_smp.js` traduce note, gate, mod e pannello nei parametri del motore, calcola le fette, carica i kit (con un `buffer~` temporaneo) e gestisce la registrazione.
 
@@ -225,3 +238,4 @@ Lo script **sovrascrive** le `.maxpat` e `patchers/gp_smp.gendsp`: il codice del
 - **05/12/2026**: README: schema della mappatura del Launchpad e istruzioni d'uso.
 - **06/12/2026**: Launchpad: la colonna destra seleziona la traccia in entrambe le viste (doppio tocco = apre Edit); mute e solo si fanno tenendo premuto Mute (nuovo, 8° tasto in alto) o Solo; Solo + Reset toglie tutti i solo.
 - **06/12/2026**: nuovo sampler `gp.smp~` (sostituisce `gp.sampler~`): motore gen~ con 6 modalità (one-shot, slice, kit, granulare, loop a tempo, wavetable), freeze, registrazione da ingresso o dal mix delle tracce, fette uguali o sui transienti, kit da cartella. Verificato in Max: caricamento, forma d'onda, slice, granulare, freeze, registrazione dal mix. Da verificare a orecchio: kit, loop, wavetable, drag & drop.
+- **06/12/2026**: sampler: marker dei parametri nella vista per tutte le modalità, pulsante **normalize**; rate della modulazione a tempo (1/16 … 4/1); tutta l'interfaccia tradotta in inglese.

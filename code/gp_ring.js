@@ -14,7 +14,7 @@ mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
 // ---- condiviso con gp_overview.js ----
-const NAMES = ["Synth basso", "Synth lead", "Synth arp", "Kick", "Snare", "Hihat", "Sampler A", "Sampler B"];
+const NAMES = ["Bass synth", "Lead synth", "Arp synth", "Kick", "Snare", "Hihat", "Sampler A", "Sampler B"];
 const KIND = [0, 0, 0, 1, 1, 1, 2, 2];   // 0 synth, 1 drum sintetizzate, 2 drum sampler
 const COLORS = [[0.498, 0.467, 0.867], [0.847, 0.353, 0.188], [0.114, 0.620, 0.459]];
 function isHit(p, s) {   // identica a isHit() in gp_engine.js
@@ -25,7 +25,14 @@ function isHit(p, s) {   // identica a isHit() in gp_engine.js
 function rgba(t, a) { const c = COLORS[KIND[t - 1]]; return [c[0], c[1], c[2], a]; }
 // --------------------------------------
 
-const MOD_NAMES = ["S&H", "random lento", "LFO", "rampa", "inviluppo"];
+const MOD_NAMES = ["S&H", "slow random", "LFO", "ramp", "envelope"];
+// rate a tempo, come RATES in gp_engine.js (passi da 1/16 -> nome musicale)
+const RATES = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];
+const RATE_NAMES = ["1/16", "1/8", "3/16", "1/4", "3/8", "1/2", "3/4", "1/1", "3/2", "2/1", "3/1", "4/1"];
+function rateName(v) {
+	const i = RATES.indexOf(v);
+	return i >= 0 ? RATE_NAMES[i] : v + "/16";
+}
 
 let selected = 1;
 const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0, solo: 0 };
@@ -98,7 +105,7 @@ function paint() {
 		g.set_source_rgba(0.6, 0.6, 0.6, 1);
 		g.set_font_size(10);
 		g.move_to(10, h - 7);
-		g.show_text("mod: " + MOD_NAMES[P.mod] + "  ·  rate " + P.rate);
+		g.show_text("mod: " + MOD_NAMES[P.mod] + "  ·  rate " + rateName(P.rate));
 	}
 }
 

@@ -24,7 +24,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "gp.smp~ <traccia> <file>",
+					"text": "gp.smp~ <track> <file>",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Sampler: one-shot, slice, kit, granulare, loop, wavetable, freeze e registrazione. Motore gen~ gp_smp, controllo v8 gp_smp.js.",
+					"text": "Sampler: one-shot, slice, kit, granular, loop, wavetable, freeze and recording. Engine gen~ gp_smp, control v8 gp_smp.js.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -55,7 +55,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Messaggi: vedi l'intestazione di code/gp_smp.js. Buffer: <traccia>_gpsmp (visibile dalla patch principale), <traccia>_gptmp per i kit.",
+					"text": "Messages: see the header of code/gp_smp.js. Buffers: <track>_gpsmp (shared with the main patch), <track>_gptmp for kits.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -75,7 +75,7 @@
 					"outlettype": [
 						""
 					],
-					"comment": "note / gate / mod / pannello",
+					"comment": "note / gate / mod / panel",
 					"patching_rect": [
 						20,
 						80,
@@ -523,7 +523,7 @@
 					"maxclass": "outlet",
 					"numinlets": 1,
 					"numoutlets": 0,
-					"comment": "verso il pannello",
+					"comment": "to the panel",
 					"patching_rect": [
 						460,
 						460,
