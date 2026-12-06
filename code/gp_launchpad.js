@@ -9,10 +9,12 @@
 // Viste:
 //   Pattern  ogni riga = traccia (1 in alto). 8 pad = 8 passi della pagina corrente
 //            (colore pieno = colpo, bianco = playhead). Pad = seleziona la traccia.
-//            Colonna destra = mute (o solo, se il tasto Solo è acceso).
 //   Edit     traccia selezionata: ogni riga = parametro con 8 valori a barra.
-//            Colonna destra = scelta della traccia.
-// Riga in alto: Play, Reset, Pattern, Edit, Solo, ◄, ► (pagine in Pattern, traccia in Edit).
+// Colonna destra (entrambe le viste): seleziona la traccia (bianco = selezionata),
+//   doppio tocco = apre la vista Edit su quella traccia.
+//   Tenendo premuto Mute o Solo, la colonna destra fa mute (rosso) o solo (ambra).
+// Riga in alto: Play, Reset, Pattern, Edit, Solo, ◄, ► (pagine in Pattern, traccia in Edit), Mute.
+//   Solo + Reset = toglie tutti i solo.
 //
 // Inlet 0: messaggi dell'outlet 1 di gp_engine.js, più "transport <0/1>" e "init"
 // Inlet 1: byte MIDI grezzi da [midiin]
@@ -47,7 +49,10 @@ const EDIT_ROWS = [
 
 const T = [];
 for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, div: 1, oct: 3, range: 0, lock: 100, mute: 0, solo: 0 });
-let selT = 1, view = "pat", page = 0, soloMode = false, playing = 0;
+let selT = 1, view = "pat", page = 0, playing = 0;
+let holdMute = false, holdSolo = false;       // modificatori tenuti premuti
+let lastTap = { t: 0, time: 0 };              // per il doppio tocco sulla colonna destra
+const DOUBLE_TAP_MS = 350;
 let pos = new Array(NT).fill(-1), flash = new Array(NT).fill(0);
 let shown = {};          // indice LED -> "r,g,b" già inviato
 let ready = false;
@@ -81,8 +86,6 @@ function frame() {
 				}
 				F[padIndex(r, c)] = col;
 			}
-			if (soloMode) F[sideIndex(r)] = p.solo ? AMBER : tcol(t, 0.12);
-			else F[sideIndex(r)] = p.mute ? RED : tcol(t, t === selT ? 1 : 0.45);
 		} else {
 			const [name, vals] = EDIT_ROWS[r];
 			const v = T[selT - 1][name];
@@ -93,18 +96,22 @@ function frame() {
 				if (c <= idx) col = (c === idx && vals[c] === v) ? WHITE : tcol(selT, 0.9);
 				F[padIndex(r, c)] = col;
 			}
-			F[sideIndex(r)] = t === selT ? WHITE : tcol(t, 0.25);
 		}
+		// colonna destra: stato mute/solo se il modificatore è tenuto, altrimenti selezione
+		const live = !(p.mute || (anySolo && !p.solo));
+		if (holdMute) F[sideIndex(r)] = p.mute ? RED : tcol(t, 0.12);
+		else if (holdSolo) F[sideIndex(r)] = p.solo ? AMBER : tcol(t, 0.12);
+		else F[sideIndex(r)] = t === selT ? WHITE : tcol(t, live ? 0.6 : 0.15);
 	}
 	// riga in alto
 	F[91] = playing ? GREEN : scale(GREEN, 0.15);
 	F[92] = GREY;
 	F[93] = view === "pat" ? WHITE : GREY;
 	F[94] = view === "edit" ? WHITE : GREY;
-	F[95] = soloMode ? AMBER : scale(AMBER, 0.15);
+	F[95] = holdSolo ? AMBER : scale(AMBER, anySolo ? 0.45 : 0.12);   // più acceso se c'è un solo attivo
 	F[96] = GREY;
 	F[97] = GREY;
-	F[98] = OFF;
+	F[98] = holdMute ? RED : scale(RED, T.some(p => p.mute) ? 0.45 : 0.12);
 	F[99] = tcol(selT, 1);   // logo: colore della traccia selezionata
 	return F;
 }
@@ -178,7 +185,7 @@ function msg_int(b) {
 	const [d1, d2] = data;
 	data = [];                                      // running status
 	if (type === 0x90 && d2 > 0) pad(d1);
-	else if (type === 0xB0 && d2 > 0) button(d1);
+	else if (type === 0xB0) { if (d2 > 0) button(d1); else buttonUp(d1); }
 }
 
 function pad(note) {
@@ -191,22 +198,39 @@ function pad(note) {
 	}
 }
 
+function side(t) {
+	const p = T[t - 1];
+	if (holdMute) { outlet(1, "p", t, "mute", p.mute ? 0 : 1); return; }
+	if (holdSolo) { outlet(1, "p", t, "solo", p.solo ? 0 : 1); return; }
+	const now = Date.now();
+	if (lastTap.t === t && now - lastTap.time < DOUBLE_TAP_MS) {   // doppio tocco: vista Edit
+		lastTap = { t: 0, time: 0 };
+		view = "edit";
+		render();
+	} else lastTap = { t, time: now };
+	outlet(1, "sel", t);
+}
+
+function buttonUp(cc) {
+	if (cc === 95) { holdSolo = false; render(); }
+	else if (cc === 98) { holdMute = false; render(); }
+}
+
 function button(cc) {
 	if (cc % 10 === 9 && cc < 90) {               // colonna destra
-		const t = 8 - Math.floor(cc / 10) + 1;
-		if (view === "pat") {
-			const p = T[t - 1];
-			if (soloMode) outlet(1, "p", t, "solo", p.solo ? 0 : 1);
-			else outlet(1, "p", t, "mute", p.mute ? 0 : 1);
-		} else outlet(1, "sel", t);
+		side(8 - Math.floor(cc / 10) + 1);
 		return;
 	}
 	switch (cc) {
 		case 91: outlet(2, "transport", playing ? 0 : 1); break;
-		case 92: outlet(1, "reset"); break;
+		case 92:
+			if (holdSolo) T.forEach((p, i) => { if (p.solo) outlet(1, "p", i + 1, "solo", 0); });
+			else outlet(1, "reset");
+			break;
 		case 93: view = "pat"; render(); break;
 		case 94: view = "edit"; render(); break;
-		case 95: soloMode = !soloMode; render(); break;
+		case 95: holdSolo = true; holdMute = false; render(); break;
+		case 98: holdMute = true; holdSolo = false; render(); break;
 		case 96:
 			if (view === "pat") { page = Math.max(0, page - 1); render(); }
 			else outlet(1, "sel", selT > 1 ? selT - 1 : NT);

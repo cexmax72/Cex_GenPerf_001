@@ -91,8 +91,8 @@ Il Launchpad usa la seconda interfaccia USB (`MIDIIN2/MIDIOUT2 (LPMiniMK3 MIDI)`
 | Zona | Vista Pattern | Vista Edit |
 |---|---|---|
 | Griglia 8×8 | una riga per traccia (1 in alto): 8 passi della pagina corrente, colore pieno = colpo, bianco = playhead. Pad = seleziona la traccia | traccia selezionata: una riga per parametro con 8 valori a barra (passi, colpi, rotazione, probabilità, divisore, ottava, ampiezza, lock). Pad = imposta il valore |
-| Colonna destra | mute (rosso); con **Solo** acceso diventa solo (ambra) | sceglie la traccia da modificare |
-| Riga in alto | Play · Reset · Pattern · Edit · Solo · ◄ · ► (pagine di 8 passi) | come a sinistra, ma ◄ ► cambiano traccia |
+| Colonna destra | seleziona la traccia (bianco); doppio tocco = apre Edit; con **Mute** tenuto = mute (rosso), con **Solo** tenuto = solo (ambra) | uguale |
+| Riga in alto | Play · Reset (con Solo tenuto: toglie i solo) · Pattern · Edit · Solo · ◄ · ► (pagine di 8 passi) · Mute | come a sinistra, ma ◄ ► cambiano traccia |
 | Logo | colore della traccia selezionata | colore della traccia selezionata |
 
 Dettagli tecnici, dal Programmer's Reference Manual di Novation:
@@ -181,3 +181,4 @@ node other/genera_patch.js
 - 05/12/2026: fix dei nomi per traccia: `#1` va a inizio nome (`7_gpsmp`, `1_gpcv_pitch`); prima i sampler condividevano un unico buffer e le uscite CV di tutte le tracce avevano gli stessi nomi.
 - 05/12/2026: controller Launchpad Mini MK3 (gp_launchpad.js) con viste Pattern ed Edit.
 - 05/12/2026: schema SVG della mappatura del Launchpad e istruzioni nel README.
+- 06/12/2026: Launchpad: colonna destra = selezione in entrambe le viste (doppio tocco = Edit); Mute (CC 98) e Solo (CC 95) come modificatori tenuti; Solo + Reset = toglie i solo. Il parser MIDI gestisce anche il rilascio dei tasti (CC valore 0).

@@ -22,7 +22,7 @@ const EDIT = [
 	['ampiezza', [0, 2, 4, 7, 10, 12, 16, 24], 0],
 	['lock %', [0, 15, 30, 45, 60, 75, 90, 100], 100]
 ];
-const TOP = ['Play', 'Reset', 'Pat', 'Edit', 'Solo', '<', '>', ''];
+const TOP = ['Play', 'Reset', 'Pat', 'Edit', 'Solo', '<', '>', 'Mute'];
 
 const P = 34, G = 5, R = 6;   // lato pad, spazio, raggio angoli
 const isHit = (l, k, r, s) => k > 0 && (((s + r) * k) % l) < k;
@@ -38,6 +38,7 @@ function grid(x0, y0, view) {
 		if (c === 0) fill = '#1D9E75';
 		if ((view === 'pat' && c === 2) || (view === 'edit' && c === 3)) fill = '#f2f2f2';
 		if (c === 4) fill = '#6b5320';
+		if (c === 7) fill = '#6e2222';
 		s += `<circle cx="${x + P / 2}" cy="${y + P / 2}" r="${P / 2 - 2}" fill="${fill}"/>`;
 		if (t) s += `<text x="${x + P / 2}" y="${y + P / 2 + 3.5}" class="b ${fill === '#f2f2f2' ? 'dk' : ''}">${esc(t)}</text>`;
 	});
@@ -49,7 +50,7 @@ function grid(x0, y0, view) {
 			let fill = '#2c2c2e', txt = '';
 			if (view === 'pat') {
 				const [l, k, ro] = TR[r];
-				if (c < l) fill = isHit(l, k, ro, c) ? KCOL[r] : KCOL[r] + '33';
+				if (c < l) fill = isHit(l, k, ro, c) ? KCOL[r] + (r === 4 ? '55' : '') : KCOL[r] + '33';   // traccia 5 in mute: attenuata
 				if (c === 3) fill = '#f2f2f2';
 			} else {
 				const [, vals, cur] = EDIT[r];
@@ -63,8 +64,9 @@ function grid(x0, y0, view) {
 		// colonna destra (tonda)
 		const [x, y] = cell(8, r + 1);
 		let fill, t = '';
-		if (view === 'pat') { fill = r === 4 ? '#E24B4A' : KCOL[r]; t = r === 4 ? 'M' : ''; }
-		else { fill = r === 3 ? '#f2f2f2' : KCOL[r] + '55'; t = r === 3 ? 'sel' : ''; }
+		// selezione (bianco) in entrambe le viste; traccia 5 in mute = attenuata
+		fill = r === 3 ? '#f2f2f2' : KCOL[r] + (r === 4 ? '33' : '99');
+		t = r === 3 ? 'sel' : '';
 		s += `<circle cx="${x + P / 2}" cy="${y + P / 2}" r="${P / 2 - 2}" fill="${fill}"/>`;
 		if (t) s += `<text x="${x + P / 2}" y="${y + P / 2 + 3.5}" class="b ${fill === '#f2f2f2' ? 'dk' : ''}">${t}</text>`;
 	}
@@ -80,7 +82,7 @@ const H = 9 * (P + G) - G;
 const LX = 118;                             // spazio etichette a sinistra
 const pane = 20 + LX + W + 40;
 const width = pane * 2;
-const height = H + 110;
+const height = H + 128;
 
 let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <style>
@@ -91,17 +93,17 @@ let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${heigh
 
 // vista Pattern
 let x0 = 20 + LX, y0 = 58;
-svg += `<text x="20" y="28" class="t">Vista Pattern</text><text x="20" y="46" class="s">righe = tracce · pad = seleziona · colonna destra = mute / solo</text>`;
+svg += `<text x="20" y="28" class="t">Vista Pattern</text><text x="20" y="46" class="s">righe = tracce · colonna destra = seleziona la traccia</text>`;
 svg += `<rect x="${x0 - 8}" y="${y0 - 8}" width="${W + 16}" height="${H + 16}" rx="12" fill="#0e0e10"/>`;
 svg += grid(x0, y0, 'pat') + labels(x0 - 10, y0, NAMES);
-svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">bianco = playhead · colore pieno = colpo · &lt; &gt; = pagine di 8 passi</text>`;
+svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">bianco = playhead · colore pieno = colpo · &lt; &gt; = pagine di 8 passi</text><text x="${x0}" y="${y0 + H + 52}" class="s">tieni Mute / Solo + colonna destra = mute / solo · Solo + Reset = via i solo</text>`;
 
 // vista Edit
 x0 = pane + 20 + LX;
 svg += `<text x="${pane + 20}" y="28" class="t">Vista Edit</text><text x="${pane + 20}" y="46" class="s">traccia selezionata (esempio: 4 Kick) · pad = imposta il valore</text>`;
 svg += `<rect x="${x0 - 8}" y="${y0 - 8}" width="${W + 16}" height="${H + 16}" rx="12" fill="#0e0e10"/>`;
 svg += grid(x0, y0, 'edit') + labels(x0 - 10, y0, EDIT.map(e => e[0]));
-svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">bianco = valore attuale · colonna destra = scegli traccia · &lt; &gt; = traccia</text>`;
+svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">bianco = valore attuale · &lt; &gt; = traccia precedente / successiva</text><text x="${x0}" y="${y0 + H + 52}" class="s">doppio tocco sulla colonna destra = apri Edit su quella traccia</text>`;
 svg += '</svg>\n';
 
 fs.writeFileSync(OUT, svg, 'utf8');

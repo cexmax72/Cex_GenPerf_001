@@ -65,17 +65,32 @@ Il Launchpad Novation Mini MK3 è un controller del sequencer. La griglia mostra
 
 La patch usa la **seconda** interfaccia USB del Launchpad: `MIDIIN2 (LPMiniMK3 MIDI)` e `MIDIOUT2 (LPMiniMK3 MIDI)`. Devono essere attive in *Options → MIDI Setup*. La prima interfaccia (`LPMiniMK3 MIDI`) serve ai DAW e resta libera, per esempio per Ableton Live.
 
+#### Colonna destra: selezione, mute e solo
+
+La colonna destra di tasti tondi funziona allo stesso modo in entrambe le viste.
+
+| Azione | Come |
+|---|---|
+| **selezionare una traccia** | premi il suo tasto nella colonna destra (bianco = traccia selezionata) |
+| **aprire Edit su una traccia** | doppio tocco sul suo tasto nella colonna destra |
+| **mute** | **tieni premuto Mute** (8° tasto in alto) e premi i tasti delle tracce: rosso = muta |
+| **solo** | **tieni premuto Solo** (5° tasto in alto) e premi i tasti delle tracce: ambra = in solo. Puoi mettere in solo più tracce insieme. |
+| **togliere tutti i solo** | tieni premuto Solo e premi Reset |
+
+Mute e Solo funzionano come Shift: agiscono solo finché li tieni premuti, quindi non resta mai attiva una modalità per errore. Mentre li tieni, la colonna destra mostra chi è in mute o in solo. Quando li lasci, torna a mostrare la selezione e le tracce che non suonano restano attenuate. I tasti Mute e Solo restano un po' accesi finché c'è almeno una traccia in mute o in solo.
+
 #### Riga in alto (tasti tondi)
 
 | Tasto | Funzione |
 |---|---|
 | 1 **Play** | avvia / ferma il sequencer; resta allineato con Play nel pannello (verde = in riproduzione) |
-| 2 **Reset** | riporta tutte le tracce al passo 1 |
+| 2 **Reset** | riporta tutte le tracce al passo 1 · con Solo tenuto: toglie tutti i solo |
 | 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) |
 | 4 **Edit** | passa alla vista Edit |
-| 5 **Solo** | nella vista Pattern, la colonna destra fa solo invece di mute (ambra = attivo) |
+| 5 **Solo** | da tenere premuto: la colonna destra mette in solo le tracce |
 | 6 **<** | Pattern: pagina precedente · Edit: traccia precedente |
 | 7 **>** | Pattern: pagina successiva · Edit: traccia successiva |
+| 8 **Mute** | da tenere premuto: la colonna destra mette in mute le tracce |
 | logo | si colora come la traccia selezionata |
 
 #### Vista Pattern
@@ -88,10 +103,7 @@ Ogni riga della griglia è una traccia: la **1 in alto**, la **8 in basso**. I c
   - spento = oltre la lunghezza della traccia;
   - **bianco** = playhead, che si accende pieno quando il colpo suona.
 - **<** e **>** scorrono le pagine: passi 1–8, 9–16, 17–24, 25–32.
-- **Premere un pad** seleziona la sua traccia. La traccia compare nel pannello di dettaglio di Max ed è quella su cui lavora la vista Edit.
-- **Colonna destra** (tasti tondi):
-  - **mute** della traccia: rosso = muta;
-  - con **Solo** acceso diventa **solo**: ambra = in solo. Puoi mettere in solo più tracce insieme.
+- **Premere un pad** di una riga, come premere il tasto della traccia nella colonna destra, seleziona la traccia. La traccia compare nel pannello di dettaglio di Max ed è quella su cui lavora la vista Edit.
 - Le tracce che non suonano, perché in mute o escluse dal solo, appaiono attenuate.
 
 #### Vista Edit
@@ -109,7 +121,7 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 | 7 | ampiezza melodica (gradi) | 0 · 2 · 4 · 7 · 10 · 12 · 16 · 24 |
 | 8 | lock % (100 = melodia in loop) | 0 · 15 · 30 · 45 · 60 · 75 · 90 · 100 |
 
-- **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**.
+- **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**. Anche qui puoi tenere premuto Mute o Solo per mettere in mute o in solo le tracce.
 - Valori diversi da quelli degli 8 pad, per esempio 9 colpi o 20 passi, si impostano con le manopole del pannello. Il Launchpad mostra la barra fino al valore più vicino per difetto.
 - Gate, sorgente e velocità della modulazione, mute e solo non sono in questa vista: si regolano dal pannello, oppure dalla vista Pattern per mute e solo.
 
@@ -183,3 +195,4 @@ Lo script **sovrascrive** le `.maxpat`. Se modifichi una patch a mano in Max, ri
 - **05/12/2026**: fix sampler e CV: i nomi `gp.smp.#1` e `gp.cv.#1.*` non venivano sostituiti (Max sostituisce `#1` solo a inizio nome), quindi i due sampler condividevano un unico buffer e la forma d'onda restava vuota. Ora i nomi sono `<traccia>_gpsmp` e `<traccia>_gpcv_pitch|gate|mod`. Verificato in Max: caricamento con replace, forma d'onda e nome del file.
 - **05/12/2026**: integrazione Launchpad Mini MK3 (vista Pattern ed Edit, mute/solo, trasporto, LED RGB).
 - **05/12/2026**: README: schema della mappatura del Launchpad e istruzioni d'uso.
+- **06/12/2026**: Launchpad: la colonna destra seleziona la traccia in entrambe le viste (doppio tocco = apre Edit); mute e solo si fanno tenendo premuto Mute (nuovo, 8° tasto in alto) o Solo, che non sono più modalità da accendere e spegnere; Solo + Reset toglie tutti i solo.
