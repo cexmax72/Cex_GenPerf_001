@@ -280,6 +280,8 @@ I motori sono scritti in GenExpr (`code/gp_synth.genexpr`, `gp_kick.genexpr`, `g
 
 #### Synth (tracce 1–3)
 
+![Pannello Sound dei synth: motori VA, FM, Pluck e Macro](media/sound_synth.png)
+
 Mono, con **glide** (portamento). Le ultime cinque manopole sono uguali per tutti i motori:
 
 - **Glide** (0–1000 ms, 0 = spento);
@@ -318,6 +320,8 @@ Modelli del motore Macro:
 | **sync** (hard sync) | altezza dello slave | livello del master | saw ↔ square |
 
 #### Drum (tracce 4–6)
+
+![Pannello Sound delle drum: kick, snare e hihat con il motore 808](media/sound_drum.png)
 
 La nota della traccia dà l'altezza (kick e snare, più Tune) o sposta le frequenze (hihat), con riferimento C3 (nota 48, l'ottava 4 di partenza): kick 50 Hz, tono della snare 180 Hz, hihat al valore di Tone.
 
@@ -368,7 +372,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
-| `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), schemi del Launchpad e del Roto-Control |
+| `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), pannello Sound dei synth e delle drum (`sound_synth.png`, `sound_drum.png`), schemi del Launchpad e del Roto-Control |
 | `data/`, `externals/` | preset, external (per ora vuoti) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
@@ -409,3 +413,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **06/12/2026**: matrice di modulazione portata da 3 a **5 slot** per traccia; screenshot dell'interfaccia aggiornato. Verificato in Max: slot 4 e 5 con le destinazioni della traccia, valori ricordati per traccia.
 - **06/12/2026**: controller **Roto-Control** (`gp_roto.js`): 8 manopole motorizzate sulla traccia selezionata, in tre pagine (rhythm, sound, mod), e 8 pulsanti per selezionare le tracce, in MIDI mode con CC (canale 16, CC 70–77 e 80–87, cambiabili dalla patch). Verificato in Max: valori mandati alle manopole per le pagine rhythm e sound (intervalli e curve letti dai controlli), LED del pulsante della traccia selezionata. Verificato con il Roto-Control (setup creato in ROTO-SETUP 4.0.0): pulsanti che selezionano le tracce, manopole che cambiano i controlli, motori che seguono traccia e pagina. Schema della mappatura in `media/roto_mappatura.svg`.
 - **07/12/2026**: tracce synth e drum con **motori a scelta** per traccia: synth VA, FM (4 operatori, 8 algoritmi), Pluck (Karplus-Strong) e Macro (5 modelli), mono con glide e inviluppo ADSR; kick 808 / 909 / FM, snare 808 / 909 / Clap, hihat 808 / Noise / FM. Un unico pannello **Sound** (menu Engine e fino a 14 manopole) sostituisce il pannello Drum; nella matrice di modulazione le destinazioni sono le manopole del motore scelto; Roto-Control con due pagine **sound 1** e **sound 2**. Partenza: Bass VA, Lead Macro, Arp Pluck. Verificato in Max: compilazione senza errori, pannello che segue traccia e motore, menu della matrice che seguono il motore. Da verificare: il suono di ogni motore a orecchio e le pagine sound sul Roto-Control.
+- **07/12/2026**: README: screenshot del pannello Sound per i quattro motori synth e per kick, snare e hihat.
