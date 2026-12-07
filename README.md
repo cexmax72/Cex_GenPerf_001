@@ -170,28 +170,24 @@ Il **Melbourne Instruments Roto-Control** controlla la traccia selezionata con l
 
 #### Configurazione in ROTO-SETUP
 
-Il setup MIDI di fabbrica del Roto-Control non va bene: ha assegnata solo la manopola 1 (CC 0, canale 1), le altre manopole e i pulsanti non mandano nulla. Il setup per la patch si crea una volta sola con l'app **ROTO-SETUP** (Melbourne Instruments, provata con la versione 4.0.0), con il Roto-Control collegato via USB:
+Il setup MIDI di fabbrica del Roto-Control non va bene: ha assegnata solo la manopola 1 (CC 0, canale 1). Il setup per la patch è pronto in `data/roto_setup.json` e si carica una volta sola con l'app **ROTO-SETUP** (Melbourne Instruments, provata con la versione 4.0.0), con il Roto-Control collegato via USB:
 
-1. Il Roto-Control deve essere in modalità **MIDI** (si cambia col tasto **MODE**). In ROTO-SETUP, in alto a sinistra, deve comparire **MIDI** con il setup in uso (es. **SETUP 01**) e il banco di controlli **1-8**.
-2. Clicca una manopola nell'immagine del controller e compila il pannello **KNOB**:
-   - **DISPLAY NAME**: `GP 1` … `GP 8` (il nome che compare sul display; la funzione cambia con la pagina)
-   - **MIDI CH**: `16`
-   - **MODE**: CC · **MIDI CC**: `70` … `77` · **RESOLUTION**: COARSE
-   - **TYPE**: KNOB · **MIN VALUE** `0` · **MAX VALUE** `127` (i valori proposti)
-3. Clicca un pulsante e compila il pannello **BUTTON**:
-   - **DISPLAY NAME**: `Trk 1` … `Trk 8`
-   - **MODE**: MIDI CC · **MIDI CH**: `16` · **MIDI CC**: `80` … `87`
-   - **TYPE**: PUSH · **OFF VALUE** `0` · **ON VALUE** `127`
-4. Non serve salvare: ROTO-SETUP scrive ogni campo direttamente sul Roto-Control, nel setup selezionato. Con **File > Export** puoi tenerne una copia su disco.
+1. Il Roto-Control deve essere in modalità **MIDI** (si cambia col tasto **MODE**). In ROTO-SETUP, in alto a sinistra, deve comparire **MIDI** con il setup in uso (es. **SETUP 01**).
+2. **File > Import**, scegli `data/roto_setup.json` e conferma la sovrascrittura del setup. ROTO-SETUP lo scrive direttamente sul Roto-Control.
+3. Chiudi ROTO-SETUP prima di aprire la patch.
 
-| Controlli | Nome | Tipo | Canale | CC |
+Il file lo crea `node other/genera_roto_setup.js`. Il setup usa i **4 banchi** di controlli del Roto-Control (1-8, 9-16, 17-24, 25-32) come le 4 pagine della patch; ogni banco ha gli stessi CC su un canale diverso:
+
+| Banco (frecce < >) | Pagina | Canale | Manopole (nomi sul display) | Pulsanti |
 |---|---|---|---|---|
-| manopole 1–8 | GP 1 … GP 8 | knob 0–127, coarse | 16 | 70–77 |
-| pulsanti 1–8 | Trk 1 … Trk 8 | push 0/127 | 16 | 80–87 |
+| 1-8 | rhythm | 16 | CC 70–77: Steps · Hits · Rotate · Prob · Div · Gate · Octave · Range | CC 80–87: Trk 1 … Trk 8 |
+| 9-16 | sound 1 | 15 | CC 70–77: Snd 1 … Snd 8 | CC 80–87 |
+| 17-24 | sound 2 | 14 | CC 70–77: Snd 9 … Snd 14 · Loop · Lock | CC 80–87 |
+| 25-32 | mod | 13 | CC 70–77: Amt 1 … Amt 5 · Source · Rate · Volume | CC 80–87 |
 
-Se preferisci altri valori, cambiali nella riga **Roto-Control** in fondo alla patch: **ch** è il canale, **knobs CC** il CC della manopola 1, **buttons CC** il CC del pulsante 1. La patch usa le porte MIDI `Roto-Control`.
+Manopole: knob 0–127, coarse. Pulsanti: push 0/127. Se preferisci altri valori, cambiali nella riga **Roto-Control** in fondo alla patch: **ch** è il canale del banco 1 (i banchi 2–4 usano i tre canali sotto), **knobs CC** il CC della manopola 1, **buttons CC** il CC del pulsante 1. Poi metti gli stessi valori nelle costanti di `other/genera_roto_setup.js`, rigenera il setup e reimportalo. La patch usa le porte MIDI `Roto-Control`. Il setup a un solo banco usato prima è in `data/roto_setup_originale.json`.
 
-Le **pagine** si scelgono nella stessa riga e valgono per la traccia selezionata:
+Le **pagine** si scelgono con le **frecce < >** del Roto-Control, che cambiano banco. La patch riconosce la pagina dal canale appena giri una manopola o premi un pulsante, e la mostra nella riga Roto-Control. Le pagine valgono per la traccia selezionata:
 
 | Pagina | Manopole 1–8 |
 |---|---|
@@ -200,7 +196,7 @@ Le **pagine** si scelgono nella stessa riga e valgono per la traccia selezionata
 | **sound 2** | manopole 9–14 del pannello Sound · loop · lock |
 | **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
 
-Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli della pagina e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
+La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così quando cambi banco le manopole vanno subito sul valore giusto. Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli delle 4 pagine e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
 
 ### Matrice di modulazione
 
@@ -383,9 +379,11 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
+| `other/genera_roto_setup.js` | generatore del setup del Roto-Control (`data/roto_setup.json`, da importare in ROTO-SETUP) |
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
 | `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), pannello Sound dei synth e delle drum (`sound_synth.png`, `sound_drum.png`), schemi del Launchpad e del Roto-Control |
-| `data/`, `externals/` | preset, external (per ora vuoti) |
+| `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco) |
+| `externals/` | external (per ora vuoto) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
 ## Rigenerare le patch
@@ -427,3 +425,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **07/12/2026**: tracce synth e drum con **motori a scelta** per traccia: synth VA, FM (4 operatori, 8 algoritmi), Pluck (Karplus-Strong) e Macro (5 modelli), mono con glide e inviluppo ADSR; kick 808 / 909 / FM, snare 808 / 909 / Clap, hihat 808 / Noise / FM. Un unico pannello **Sound** (menu Engine e fino a 14 manopole) sostituisce il pannello Drum; nella matrice di modulazione le destinazioni sono le manopole del motore scelto; Roto-Control con due pagine **sound 1** e **sound 2**. Partenza: Bass VA, Lead Macro, Arp Pluck. Verificato in Max: compilazione senza errori, pannello che segue traccia e motore, menu della matrice che seguono il motore. Da verificare: il suono di ogni motore a orecchio e le pagine sound sul Roto-Control.
 - **07/12/2026**: README: screenshot del pannello Sound per i quattro motori synth e per kick, snare e hihat.
 - **07/12/2026**: la traccia 3 (Arp) diventa **Poly synth**: voce polifonica `gp.poly~` a 8 voci con MC (`mc.gen~ gp_synth`, stessi 4 motori, allocatore `code/gp_poly.js`); nuovo parametro **chord** (1–4 note per colpo, per terze della scala) nel gruppo Melody. Verificato in Max: console pulita, audio della traccia 3, accordi di 4 note distribuiti a rotazione sulle voci 1–8. Da verificare a orecchio: livello e suono degli accordi.
+- **07/12/2026**: Roto-Control: le pagine (rhythm, sound 1, sound 2, mod) si scelgono con le **frecce < >** del controller. Il setup `data/roto_setup.json` (da `other/genera_roto_setup.js`, importato con ROTO-SETUP) usa i 4 banchi di controlli, uno per pagina, sui canali 16–13 con nomi sul display che dicono la funzione (Steps, Hits, Snd 1, Amt 1…); `gp_roto.js` riconosce la pagina dal canale e manda il feedback a tutti i banchi. Verificato in Max e sul Roto-Control: console pulita, frecce che cambiano pagina, manopole e pulsanti nei 4 banchi.

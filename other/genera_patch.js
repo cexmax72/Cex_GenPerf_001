@@ -515,8 +515,8 @@ const HINTS = {
 	root: 'Root note of the scale',
 	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
 	engine: 'Engine of the selected track: each engine keeps its own settings',
-	rotopage: 'Roto-Control knobs: rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
-	rotoch: 'MIDI channel of the Roto-Control setup (1-16)',
+	rotopage: 'Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
+	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };

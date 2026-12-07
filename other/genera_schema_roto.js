@@ -37,7 +37,7 @@ s += `<rect x="20" y="58" width="${width - 40}" height="270" rx="16" fill="#2a27
 s += `<text x="40" y="90" class="t">ROTO-CONTROL</text>`;
 s += `<rect x="40" y="104" width="64" height="18" rx="3" fill="#e0a020"/><text x="72" y="117" class="b dk">MIDI</text>`;
 s += `<text x="40" y="142" class="s">ch 16</text><text x="40" y="160" class="s">knobs CC 70-77</text><text x="40" y="178" class="s">buttons CC 80-87</text>`;
-s += `<text x="40" y="214" class="s">page: chosen in the</text><text x="40" y="230" class="s">Roto-Control row</text><text x="40" y="246" class="s">of the patch</text>`;
+s += `<text x="40" y="214" class="s">page: arrows &lt; &gt;</text><text x="40" y="230" class="s">(banks 1-8 ... 25-32,</text><text x="40" y="246" class="s">channels 16-13)</text>`;
 for (let k = 0; k < 8; k++) {
 	const cx = X0 + k * COL + COL / 2;
 	// manopola

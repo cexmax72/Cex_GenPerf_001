@@ -803,7 +803,7 @@
 						180,
 						20
 					],
-					"hint": "Roto-Control knobs: rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume"
+					"hint": "Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume"
 				}
 			},
 			{
@@ -878,7 +878,7 @@
 						40,
 						20
 					],
-					"hint": "MIDI channel of the Roto-Control setup (1-16)"
+					"hint": "MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)"
 				}
 			},
 			{
