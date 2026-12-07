@@ -74,130 +74,6 @@ Il pannello è diviso in tre zone.
 - **Controlli**: `live.dial` raggruppati in **Rhythm** e **Melody**, più `live.tab` per root e scala e la tastiera **Notes**. Rhythm, Melody e Modulation agiscono sulla traccia selezionata.
 - Tutta l'interfaccia (etichette, menu, testi grafici) è in **inglese**; la documentazione resta in italiano.
 
-### Launchpad Mini MK3: `code/gp_launchpad.js`
-
-Il Launchpad Novation Mini MK3 è un controller del sequencer. La griglia mostra i pattern in tempo reale con i colori del pannello, e i pad selezionano e modificano le tracce.
-
-![Mappatura del Launchpad Mini MK3: vista Pattern e vista Edit](media/launchpad_mappatura.svg)
-
-#### Collegamento
-
-1. Collega il Launchpad via USB **prima** di aprire il progetto.
-2. Apri `Cex_GenPerf_001.maxproj`. La patch mette il Launchpad in modalità Programmer e accende la griglia.
-3. Se la griglia resta spenta, o se hai ricollegato il Launchpad a patch aperta, premi **init** in fondo al pannello.
-4. Chiudendo la patch, il Launchpad torna alla **configurazione di fabbrica**: tutti i LED si spengono e il controller passa dalla modalità Programmer alla modalità Live (quella che usano i DAW). Lo fa un `closebang` che manda il messaggio `release` a `gp_launchpad.js`.
-
-La patch usa la **seconda** interfaccia USB del Launchpad: `MIDIIN2 (LPMiniMK3 MIDI)` e `MIDIOUT2 (LPMiniMK3 MIDI)`. Devono essere attive in *Options → MIDI Setup*. La prima interfaccia (`LPMiniMK3 MIDI`) serve ai DAW e resta libera, per esempio per Ableton Live.
-
-#### Colonna destra: selezione, mute e solo
-
-La colonna destra di tasti tondi funziona allo stesso modo in entrambe le viste.
-
-| Azione | Come |
-|---|---|
-| **selezionare una traccia** | premi il suo tasto nella colonna destra (bianco = traccia selezionata) |
-| **aprire Edit su una traccia** | doppio tocco sul suo tasto nella colonna destra |
-| **mute** | **tieni premuto Mute** (8° tasto in alto) e premi i tasti delle tracce: rosso = muta |
-| **solo** | **tieni premuto Solo** (5° tasto in alto) e premi i tasti delle tracce: ambra = in solo. Puoi mettere in solo più tracce insieme. |
-| **togliere tutti i solo** | tieni premuto Solo e premi Reset |
-
-Mute e Solo funzionano come Shift: agiscono solo finché li tieni premuti, quindi non resta mai attiva una modalità per errore. Mentre li tieni, la colonna destra mostra chi è in mute o in solo. Quando li lasci, torna a mostrare la selezione e le tracce che non suonano restano attenuate. I tasti Mute e Solo restano un po' accesi finché c'è almeno una traccia in mute o in solo.
-
-#### Riga in alto (tasti tondi)
-
-| Tasto | Funzione |
-|---|---|
-| 1 **Play** | avvia / ferma il sequencer; resta allineato con Play nel pannello (verde = in riproduzione) |
-| 2 **Reset** | riporta tutte le tracce al passo 1 · con Solo tenuto: toglie tutti i solo |
-| 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) |
-| 4 **Edit** | passa alla vista Edit |
-| 5 **Solo** | da tenere premuto: la colonna destra mette in solo le tracce |
-| 6 **<** | Pattern: pagina precedente · Edit: traccia precedente |
-| 7 **>** | Pattern: pagina successiva · Edit: traccia successiva |
-| 8 **Mute** | da tenere premuto: la colonna destra mette in mute le tracce |
-| logo | si colora come la traccia selezionata |
-
-#### Vista Pattern
-
-Ogni riga della griglia è una traccia: la **1 in alto**, la **8 in basso**. I colori sono quelli del pannello: viola per i synth (1–3), corallo per le drum sintetizzate (4–6), verde acqua per i sampler (7–8).
-
-- Gli 8 pad di una riga mostrano 8 passi del pattern:
-  - colore pieno = colpo, più intenso quanto più alta è la probabilità;
-  - colore tenue = passo vuoto;
-  - spento = oltre la lunghezza della traccia;
-  - **bianco** = playhead, che si accende pieno quando il colpo suona.
-- **<** e **>** scorrono le pagine: passi 1–8, 9–16, 17–24, 25–32.
-- **Premere un pad** di una riga, come premere il tasto della traccia nella colonna destra, seleziona la traccia. La traccia compare nel pannello di dettaglio di Max ed è quella su cui lavora la vista Edit.
-- Le tracce che non suonano, perché in mute o escluse dal solo, appaiono attenuate.
-
-#### Vista Edit
-
-Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a barra: premi il pad del valore che vuoi. Il pad **bianco** indica il valore attuale, mentre i pad colorati a sinistra mostrano quanto è "piena" la barra.
-
-| Riga | Parametro | Valori degli 8 pad (da sinistra) |
-|---|---|---|
-| 1 | steps: passi (lunghezza del pattern) | 4 · 6 · 8 · 10 · 12 · 16 · 24 · 32 |
-| 2 | hits: colpi euclidei | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
-| 3 | rotate: rotazione | 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 |
-| 4 | prob %: probabilità | 12 · 25 · 37 · 50 · 62 · 75 · 87 · 100 |
-| 5 | div: divisore del clock | 1 · 2 · 3 · 4 · 6 · 8 · 12 · 16 |
-| 6 | octave: ottava | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
-| 7 | range: ampiezza melodica (gradi) | 0 · 2 · 4 · 7 · 10 · 12 · 16 · 24 |
-| 8 | lock %: 100 = melodia in loop | 0 · 15 · 30 · 45 · 60 · 75 · 90 · 100 |
-
-- **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**. Anche qui puoi tenere premuto Mute o Solo per mettere in mute o in solo le tracce.
-- Valori diversi da quelli degli 8 pad, per esempio 9 colpi o 20 passi, si impostano con le manopole del pannello. Il Launchpad mostra la barra fino al valore più vicino per difetto.
-- Gate, sorgente e velocità della modulazione, mute e solo non sono in questa vista: si regolano dal pannello, oppure dalla vista Pattern per mute e solo.
-
-#### Note tecniche
-
-| Cosa | Messaggio (Programmer's Reference Manual Novation) |
-|---|---|
-| modalità Programmer | `F0 00 20 29 02 0D 0E 01 F7` (all'avvio e con **init**) |
-| ritorno alla configurazione di fabbrica | LED 11–99 a `0 0 0`, poi modalità Live `F0 00 20 29 02 0D 0E 00 F7` (alla chiusura della patch) |
-| LED RGB | `F0 00 20 29 02 0D 03 (03 <indice> <r> <g> <b>)… F7`, valori 0–127 |
-| pad 8×8 | Note On 11–88 (riga 1 in basso, velocity 0 al rilascio) |
-| colonna destra | CC 19–89 |
-| riga in alto | CC 91–98 · logo = indice 99 |
-
-I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`.
-
-### Roto-Control: `code/gp_roto.js`
-
-Il **Melbourne Instruments Roto-Control** controlla la traccia selezionata con le sue 8 manopole motorizzate. Gli 8 pulsanti selezionano le tracce. Lavora in **MIDI mode** con CC a 7 bit, in entrambe le direzioni: quando cambi traccia o pagina, oppure muovi un controllo col mouse o col Launchpad, le manopole si spostano da sole sul valore nuovo.
-
-![Mappatura del Roto-Control: manopole per pagina e pulsanti = tracce](media/roto_mappatura.svg)
-
-#### Configurazione in ROTO-SETUP
-
-Il setup MIDI di fabbrica del Roto-Control non va bene: ha assegnata solo la manopola 1 (CC 0, canale 1). Il setup per la patch è pronto in `data/roto_setup.json` e si carica una volta sola con l'app **ROTO-SETUP** (Melbourne Instruments, provata con la versione 4.0.0), con il Roto-Control collegato via USB:
-
-1. Il Roto-Control deve essere in modalità **MIDI** (si cambia col tasto **MODE**). In ROTO-SETUP, in alto a sinistra, deve comparire **MIDI** con il setup in uso (es. **SETUP 01**).
-2. **File > Import**, scegli `data/roto_setup.json` e conferma la sovrascrittura del setup. ROTO-SETUP lo scrive direttamente sul Roto-Control.
-3. Chiudi ROTO-SETUP prima di aprire la patch.
-
-Il file lo crea `node other/genera_roto_setup.js`. Il setup usa i **4 banchi** di controlli del Roto-Control (1-8, 9-16, 17-24, 25-32) come le 4 pagine della patch; ogni banco ha gli stessi CC su un canale diverso:
-
-| Banco (frecce < >) | Pagina | Canale | Manopole (nomi sul display) | Pulsanti |
-|---|---|---|---|---|
-| 1-8 | rhythm | 16 | CC 70–77: Steps · Hits · Rotate · Prob · Div · Gate · Octave · Range | CC 80–87: Trk 1 … Trk 8 |
-| 9-16 | sound 1 | 15 | CC 70–77: Snd 1 … Snd 8 | CC 80–87 |
-| 17-24 | sound 2 | 14 | CC 70–77: Snd 9 … Snd 14 · Loop · Lock | CC 80–87 |
-| 25-32 | mod | 13 | CC 70–77: Amt 1 … Amt 5 · Source · Rate · Volume | CC 80–87 |
-
-Manopole: knob 0–127, coarse. Pulsanti: push 0/127. Se preferisci altri valori, cambiali nella riga **Roto-Control** in fondo alla patch: **ch** è il canale del banco 1 (i banchi 2–4 usano i tre canali sotto), **knobs CC** il CC della manopola 1, **buttons CC** il CC del pulsante 1. Poi metti gli stessi valori nelle costanti di `other/genera_roto_setup.js`, rigenera il setup e reimportalo. La patch usa le porte MIDI `Roto-Control`. Il setup a un solo banco usato prima è in `data/roto_setup_originale.json`.
-
-Le **pagine** si scelgono con le **frecce < >** del Roto-Control, che cambiano banco. La patch riconosce la pagina dal canale appena giri una manopola o premi un pulsante, e la mostra nella riga Roto-Control. Le pagine valgono per la traccia selezionata:
-
-| Pagina | Manopole 1–8 |
-|---|---|
-| **rhythm** | steps · hits · rotate · prob % · div · gate % · octave · range |
-| **sound 1** | manopole 1–8 del pannello Sound (motore della traccia); sampler = A, B, C, D, Tune |
-| **sound 2** | manopole 9–14 del pannello Sound · loop · lock |
-| **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
-
-La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così quando cambi banco le manopole vanno subito sul valore giusto. Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli delle 4 pagine e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
-
 ### Matrice di modulazione
 
 Ogni traccia ha una sorgente di modulazione (il terzo CV) e **5 slot**: in ognuno scegli una **destinazione** e un **amount** da -100 a +100 %. La sorgente va da 0 a 1; il valore effettivo del parametro è il valore della manopola più amount × mod, sulla scala del parametro. Più slot sulla stessa destinazione si sommano. Con gli slot su **none** la modulazione non tocca il suono ed esce solo come CV (menu **M**).
@@ -426,3 +302,132 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **07/12/2026**: README: screenshot del pannello Sound per i quattro motori synth e per kick, snare e hihat.
 - **07/12/2026**: la traccia 3 (Arp) diventa **Poly synth**: voce polifonica `gp.poly~` a 8 voci con MC (`mc.gen~ gp_synth`, stessi 4 motori, allocatore `code/gp_poly.js`); nuovo parametro **chord** (1–4 note per colpo, per terze della scala) nel gruppo Melody. Verificato in Max: console pulita, audio della traccia 3, accordi di 4 note distribuiti a rotazione sulle voci 1–8. Da verificare a orecchio: livello e suono degli accordi.
 - **07/12/2026**: Roto-Control: le pagine (rhythm, sound 1, sound 2, mod) si scelgono con le **frecce < >** del controller. Il setup `data/roto_setup.json` (da `other/genera_roto_setup.js`, importato con ROTO-SETUP) usa i 4 banchi di controlli, uno per pagina, sui canali 16–13 con nomi sul display che dicono la funzione (Steps, Hits, Snd 1, Amt 1…); `gp_roto.js` riconosce la pagina dal canale e manda il feedback a tutti i banchi. Verificato in Max e sul Roto-Control: console pulita, frecce che cambiano pagina, manopole e pulsanti nei 4 banchi.
+- **07/12/2026**: README: le sezioni del Launchpad e del Roto-Control sono raccolte in **Controller hardware**, in fondo al file.
+
+## Controller hardware
+
+La patch funziona anche solo col mouse. Questi due controller sono facoltativi: Launchpad Mini MK3 per pattern, mute e solo; Roto-Control per i parametri della traccia selezionata.
+
+### Launchpad Mini MK3: `code/gp_launchpad.js`
+
+Il Launchpad Novation Mini MK3 è un controller del sequencer. La griglia mostra i pattern in tempo reale con i colori del pannello, e i pad selezionano e modificano le tracce.
+
+![Mappatura del Launchpad Mini MK3: vista Pattern e vista Edit](media/launchpad_mappatura.svg)
+
+#### Collegamento
+
+1. Collega il Launchpad via USB **prima** di aprire il progetto.
+2. Apri `Cex_GenPerf_001.maxproj`. La patch mette il Launchpad in modalità Programmer e accende la griglia.
+3. Se la griglia resta spenta, o se hai ricollegato il Launchpad a patch aperta, premi **init** in fondo al pannello.
+4. Chiudendo la patch, il Launchpad torna alla **configurazione di fabbrica**: tutti i LED si spengono e il controller passa dalla modalità Programmer alla modalità Live (quella che usano i DAW). Lo fa un `closebang` che manda il messaggio `release` a `gp_launchpad.js`.
+
+La patch usa la **seconda** interfaccia USB del Launchpad: `MIDIIN2 (LPMiniMK3 MIDI)` e `MIDIOUT2 (LPMiniMK3 MIDI)`. Devono essere attive in *Options → MIDI Setup*. La prima interfaccia (`LPMiniMK3 MIDI`) serve ai DAW e resta libera, per esempio per Ableton Live.
+
+#### Colonna destra: selezione, mute e solo
+
+La colonna destra di tasti tondi funziona allo stesso modo in entrambe le viste.
+
+| Azione | Come |
+|---|---|
+| **selezionare una traccia** | premi il suo tasto nella colonna destra (bianco = traccia selezionata) |
+| **aprire Edit su una traccia** | doppio tocco sul suo tasto nella colonna destra |
+| **mute** | **tieni premuto Mute** (8° tasto in alto) e premi i tasti delle tracce: rosso = muta |
+| **solo** | **tieni premuto Solo** (5° tasto in alto) e premi i tasti delle tracce: ambra = in solo. Puoi mettere in solo più tracce insieme. |
+| **togliere tutti i solo** | tieni premuto Solo e premi Reset |
+
+Mute e Solo funzionano come Shift: agiscono solo finché li tieni premuti, quindi non resta mai attiva una modalità per errore. Mentre li tieni, la colonna destra mostra chi è in mute o in solo. Quando li lasci, torna a mostrare la selezione e le tracce che non suonano restano attenuate. I tasti Mute e Solo restano un po' accesi finché c'è almeno una traccia in mute o in solo.
+
+#### Riga in alto (tasti tondi)
+
+| Tasto | Funzione |
+|---|---|
+| 1 **Play** | avvia / ferma il sequencer; resta allineato con Play nel pannello (verde = in riproduzione) |
+| 2 **Reset** | riporta tutte le tracce al passo 1 · con Solo tenuto: toglie tutti i solo |
+| 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) |
+| 4 **Edit** | passa alla vista Edit |
+| 5 **Solo** | da tenere premuto: la colonna destra mette in solo le tracce |
+| 6 **<** | Pattern: pagina precedente · Edit: traccia precedente |
+| 7 **>** | Pattern: pagina successiva · Edit: traccia successiva |
+| 8 **Mute** | da tenere premuto: la colonna destra mette in mute le tracce |
+| logo | si colora come la traccia selezionata |
+
+#### Vista Pattern
+
+Ogni riga della griglia è una traccia: la **1 in alto**, la **8 in basso**. I colori sono quelli del pannello: viola per i synth (1–3), corallo per le drum sintetizzate (4–6), verde acqua per i sampler (7–8).
+
+- Gli 8 pad di una riga mostrano 8 passi del pattern:
+  - colore pieno = colpo, più intenso quanto più alta è la probabilità;
+  - colore tenue = passo vuoto;
+  - spento = oltre la lunghezza della traccia;
+  - **bianco** = playhead, che si accende pieno quando il colpo suona.
+- **<** e **>** scorrono le pagine: passi 1–8, 9–16, 17–24, 25–32.
+- **Premere un pad** di una riga, come premere il tasto della traccia nella colonna destra, seleziona la traccia. La traccia compare nel pannello di dettaglio di Max ed è quella su cui lavora la vista Edit.
+- Le tracce che non suonano, perché in mute o escluse dal solo, appaiono attenuate.
+
+#### Vista Edit
+
+Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a barra: premi il pad del valore che vuoi. Il pad **bianco** indica il valore attuale, mentre i pad colorati a sinistra mostrano quanto è "piena" la barra.
+
+| Riga | Parametro | Valori degli 8 pad (da sinistra) |
+|---|---|---|
+| 1 | steps: passi (lunghezza del pattern) | 4 · 6 · 8 · 10 · 12 · 16 · 24 · 32 |
+| 2 | hits: colpi euclidei | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
+| 3 | rotate: rotazione | 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 |
+| 4 | prob %: probabilità | 12 · 25 · 37 · 50 · 62 · 75 · 87 · 100 |
+| 5 | div: divisore del clock | 1 · 2 · 3 · 4 · 6 · 8 · 12 · 16 |
+| 6 | octave: ottava | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 |
+| 7 | range: ampiezza melodica (gradi) | 0 · 2 · 4 · 7 · 10 · 12 · 16 · 24 |
+| 8 | lock %: 100 = melodia in loop | 0 · 15 · 30 · 45 · 60 · 75 · 90 · 100 |
+
+- **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**. Anche qui puoi tenere premuto Mute o Solo per mettere in mute o in solo le tracce.
+- Valori diversi da quelli degli 8 pad, per esempio 9 colpi o 20 passi, si impostano con le manopole del pannello. Il Launchpad mostra la barra fino al valore più vicino per difetto.
+- Gate, sorgente e velocità della modulazione, mute e solo non sono in questa vista: si regolano dal pannello, oppure dalla vista Pattern per mute e solo.
+
+#### Note tecniche
+
+| Cosa | Messaggio (Programmer's Reference Manual Novation) |
+|---|---|
+| modalità Programmer | `F0 00 20 29 02 0D 0E 01 F7` (all'avvio e con **init**) |
+| ritorno alla configurazione di fabbrica | LED 11–99 a `0 0 0`, poi modalità Live `F0 00 20 29 02 0D 0E 00 F7` (alla chiusura della patch) |
+| LED RGB | `F0 00 20 29 02 0D 03 (03 <indice> <r> <g> <b>)… F7`, valori 0–127 |
+| pad 8×8 | Note On 11–88 (riga 1 in basso, velocity 0 al rilascio) |
+| colonna destra | CC 19–89 |
+| riga in alto | CC 91–98 · logo = indice 99 |
+
+I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`.
+
+### Roto-Control: `code/gp_roto.js`
+
+Il **Melbourne Instruments Roto-Control** controlla la traccia selezionata con le sue 8 manopole motorizzate. Gli 8 pulsanti selezionano le tracce. Lavora in **MIDI mode** con CC a 7 bit, in entrambe le direzioni: quando cambi traccia o pagina, oppure muovi un controllo col mouse o col Launchpad, le manopole si spostano da sole sul valore nuovo.
+
+![Mappatura del Roto-Control: manopole per pagina e pulsanti = tracce](media/roto_mappatura.svg)
+
+#### Configurazione in ROTO-SETUP
+
+Il setup MIDI di fabbrica del Roto-Control non va bene: ha assegnata solo la manopola 1 (CC 0, canale 1). Il setup per la patch è pronto in `data/roto_setup.json` e si carica una volta sola con l'app **ROTO-SETUP** (Melbourne Instruments, provata con la versione 4.0.0), con il Roto-Control collegato via USB:
+
+1. Il Roto-Control deve essere in modalità **MIDI** (si cambia col tasto **MODE**). In ROTO-SETUP, in alto a sinistra, deve comparire **MIDI** con il setup in uso (es. **SETUP 01**).
+2. **File > Import**, scegli `data/roto_setup.json` e conferma la sovrascrittura del setup. ROTO-SETUP lo scrive direttamente sul Roto-Control.
+3. Chiudi ROTO-SETUP prima di aprire la patch.
+
+Il file lo crea `node other/genera_roto_setup.js`. Il setup usa i **4 banchi** di controlli del Roto-Control (1-8, 9-16, 17-24, 25-32) come le 4 pagine della patch; ogni banco ha gli stessi CC su un canale diverso:
+
+| Banco (frecce < >) | Pagina | Canale | Manopole (nomi sul display) | Pulsanti |
+|---|---|---|---|---|
+| 1-8 | rhythm | 16 | CC 70–77: Steps · Hits · Rotate · Prob · Div · Gate · Octave · Range | CC 80–87: Trk 1 … Trk 8 |
+| 9-16 | sound 1 | 15 | CC 70–77: Snd 1 … Snd 8 | CC 80–87 |
+| 17-24 | sound 2 | 14 | CC 70–77: Snd 9 … Snd 14 · Loop · Lock | CC 80–87 |
+| 25-32 | mod | 13 | CC 70–77: Amt 1 … Amt 5 · Source · Rate · Volume | CC 80–87 |
+
+Manopole: knob 0–127, coarse. Pulsanti: push 0/127. Se preferisci altri valori, cambiali nella riga **Roto-Control** in fondo alla patch: **ch** è il canale del banco 1 (i banchi 2–4 usano i tre canali sotto), **knobs CC** il CC della manopola 1, **buttons CC** il CC del pulsante 1. Poi metti gli stessi valori nelle costanti di `other/genera_roto_setup.js`, rigenera il setup e reimportalo. La patch usa le porte MIDI `Roto-Control`. Il setup a un solo banco usato prima è in `data/roto_setup_originale.json`.
+
+Le **pagine** si scelgono con le **frecce < >** del Roto-Control, che cambiano banco. La patch riconosce la pagina dal canale appena giri una manopola o premi un pulsante, e la mostra nella riga Roto-Control. Le pagine valgono per la traccia selezionata:
+
+| Pagina | Manopole 1–8 |
+|---|---|
+| **rhythm** | steps · hits · rotate · prob % · div · gate % · octave · range |
+| **sound 1** | manopole 1–8 del pannello Sound (motore della traccia); sampler = A, B, C, D, Tune |
+| **sound 2** | manopole 9–14 del pannello Sound · loop · lock |
+| **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
+
+La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così quando cambi banco le manopole vanno subito sul valore giusto. Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli delle 4 pagine e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
