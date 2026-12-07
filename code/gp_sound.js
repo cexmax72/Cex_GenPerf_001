@@ -1,8 +1,10 @@
 // gp_sound.js - Cex_GenPerf_001
-// Pannello Sound (oggetto [v8]): mostra il menu Engine e le manopole del motore della traccia selezionata.
-// Tutti i controlli del pannello sono sovrapposti nella patch e si chiamano
+// Modulo Sound (oggetto [v8]): mostra il menu Engine e le manopole del motore della traccia selezionata,
+// oppure il pannello del sampler se è selezionata la traccia 7 o 8.
+// Tutti i controlli del modulo sono sovrapposti nella patch e si chiamano
 //   snd<t>_engine          menu del motore della traccia t (1-6)
 //   snd<t>_<e>_<k>         manopola k (1..14) del motore e della traccia t
+//   s<t>_<nome>            controlli del pannello del sampler t (7-8), nomi in SMP
 // Questo script li trova per nome e li mostra o nasconde (attributo hidden).
 //
 // Inlet 0: messaggi dell'outlet 1 di gp_engine.js (usa solo "sel <t>"),
@@ -17,6 +19,10 @@ outlets = 2;
 const NSND = 6;          // tracce con il pannello Sound
 const MAXK = 14;
 const PATCHER = this.patcher;
+// controlli del pannello del sampler (varname s<t>_<nome>, vedi samplerPanel() in genera_patch.js)
+const SMP = ["label", "mode", "view", "drop", "A", "B", "C", "D", "tune", "rev", "freeze", "rec", "source",
+	"slices", "cut", "bars", "replace", "kit", "norm"];
+const smpNames = t => SMP.map(n => "s" + t + "_" + n);
 let selT = 1;
 let shown = [];          // controlli visibili ora
 
@@ -31,7 +37,7 @@ function setHidden(o, h) { if (o) o.hidden = h ? 1 : 0; }
 
 // nomi dei controlli da mostrare per la traccia t
 function groupNames(t) {
-	if (t < 1 || t > NSND) return ["snd_smpnote"];
+	if (t < 1 || t > NSND) return smpNames(t);
 	const e = engineOf(t), names = ["snd" + t + "_engine"];
 	for (let k = 1; k <= MAXK; k++) {
 		const n = "snd" + t + "_" + e + "_" + k;
@@ -57,7 +63,7 @@ function init() {
 		outlet(1, t, "engine", e);
 		outlet(0, "eng", t, e);
 	}
-	setHidden(obj("snd_smpnote"), true);
+	for (const t of [7, 8]) for (const n of smpNames(t)) setHidden(obj(n), true);
 	shown = [];
 	show();
 }

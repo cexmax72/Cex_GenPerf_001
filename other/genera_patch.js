@@ -183,6 +183,16 @@ class Patcher {
 		if (b) b.box.hint = text;
 		return id;
 	}
+	// riquadro di sfondo (layer background) per raggruppare un modulo in presentazione
+	panel(rect, pres) {
+		return this.add({ maxclass: 'panel', numinlets: 1, numoutlets: 0, background: 1, border: 0, rounded: 8,
+			bgcolor: [0.19, 0.19, 0.2, 1], patching_rect: rect }, pres);
+	}
+	name(id, varname) {
+		const b = this.boxes.find(x => x.box.id === id);
+		if (b) b.box.varname = varname;
+		return id;
+	}
 	hide(id) {
 		const b = this.boxes.find(x => x.box.id === id);
 		if (b) b.box.hidden = 1;
@@ -479,7 +489,6 @@ const MOD_NAMES = ['S&H', 'random', 'LFO', 'ramp', 'env'];
 const RATE_NAMES = ['1/16', '1/8', '3/16', '1/4', '3/8', '1/2', '3/4', '1/1', '3/2', '2/1', '3/1', '4/1'];
 const GREY = [0.6, 0.6, 0.6, 1];
 
-const y0s = () => 448;
 const SMP_MODES = ['one-shot', 'slice', 'kit', 'grain', 'wave'];
 const TEAL = [0.114, 0.62, 0.459, 1];
 const CORAL = [0.847, 0.353, 0.188, 1];
@@ -522,13 +531,17 @@ const HINTS = {
 };
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
 
-// pannello Sound (presentazione: colonna destra sotto il cerchio). Segue la traccia selezionata (1-6):
-// per ogni traccia un menu Engine e, per ogni motore, le sue manopole (al massimo 14, 4 per riga).
-// Sono tutti sovrapposti: gp_sound.js mostra il menu e le manopole della traccia e del motore correnti.
+// Layout B: tre moduli sotto la panoramica, come le pagine del Roto-Control: Rhythm, Sound, Modulation.
+const MOD_Y = 362, MOD_H = 268, MOD_W = 450;
+const RX = 10, SX = 470, MX = 930;            // x dei tre moduli
+// modulo Sound. Segue la traccia selezionata (1-6):
+// per ogni traccia un menu Engine e, per ogni motore, le sue manopole (al massimo 14, 7 per riga).
+// Sono tutti sovrapposti: gp_sound.js mostra il menu e le manopole della traccia e del motore correnti,
+// oppure il pannello del sampler (tracce 7-8), che sta nello stesso modulo.
 // Nomi: snd<t>_engine, snd<t>_<motore>_<k> (k = 1..14): li usano anche gp_sound.js e gp_roto.js.
 const VIOLET = [0.498, 0.467, 0.867, 1];
 function soundPanel(P, voices, eng) {
-	const X = 904, Y = 372;
+	const X = SX + 8, Y = MOD_Y + 28;
 	const snd = P.obj('v8 gp_sound.js', 1700, 300);
 	P.link(eng, 1, snd, 0);
 	const sr = P.obj('route 1 2 3 4 5 6', 1700, 330);
@@ -544,7 +557,7 @@ function soundPanel(P, voices, eng) {
 		def.tracks.forEach((t, ti) => {
 			const v = voices[t - 1];
 			P.link(sr, t - 1, v, 0);
-			const tab = P.hint(P.tab('snd' + t + '_engine', def.engines.map(e => e.label), [px, py, 230, 20], [X, Y, 230, 20],
+			const tab = P.hint(P.tab('snd' + t + '_engine', def.engines.map(e => e.label), [px, py, 230, 20], [X, Y, 434, 20],
 				def.defaults[ti]), HINTS.engine);
 			if (t !== 1) P.hide(tab);
 			const pe = P.obj('prepend engine', px, py + 25);
@@ -554,7 +567,7 @@ function soundPanel(P, voices, eng) {
 			def.engines.forEach((e, ei) => {
 				e.params.forEach(([n, label, lo, hi, init, unit, sc, hint], j) => {
 					const k = j + 1;
-					const x = X + (j % 4) * 58, y = Y + 26 + Math.floor(j / 4) * 54;
+					const x = X + (j % 7) * 62, y = Y + 28 + Math.floor(j / 7) * 58;
 					const isEnum = Array.isArray(unit);
 					const opts = { float: !isEnum && unit !== 7 && unit !== 0, init, color: col,
 						hidden: !(t === 1 && ei === def.defaults[ti]) };
@@ -575,26 +588,22 @@ function soundPanel(P, voices, eng) {
 			py += 20;
 		});
 	});
-	const note = P.comment('Samplers: their sound is in the sampler panels', 1960, 300, 300, [X, Y + 26, 230, 20],
-		{ textcolor: GREY, varname: 'snd_smpnote' });
-	P.hide(note);
-	P.comment('Sound of the selected track (engine per track)', 1960, 330, 300, [X, Y + 244, 230, 20],
-		{ textcolor: GREY, fontsize: 10.0 });
 }
 
 function samplerPanel(P, i, label, v, st, lb, eng) {
-	const t = i + 1, k = i - 6, x0 = 10 + k * 445, y0 = y0s();
+	const t = i + 1, k = i - 6, x0 = SX + 8, y0 = MOD_Y + 28;
+	const first = P.boxes.length;
 	const px = 20 + k * 720, py = 820;      // posizione nella vista di patching
 	const n = 's' + t + '_';
 	P.link(st, 0, v, 0);                   // durata del passo (loop a tempo, registrazione)
-	P.comment(label, px, py, 90, [x0, y0 + 1, 80, 20]);
+	P.name(P.comment(label, px, py, 90, [x0, y0 + 1, 80, 20]), n + 'label');
 	const mode = P.tab(n + 'mode', SMP_MODES, [px, py + 25, 355, 20], [x0 + 80, y0, 355, 20], 0);
 	const pm = P.obj('prepend mode', px, py + 50);
 	P.link(mode, 0, pm, 0); P.link(pm, 0, v, 0);
 	// vista della forma d'onda con dropfile sopra (file = carica, cartella = kit)
-	const vw = P.v8ui('gp_smpview.js', 0, [px, py + 80, 435, 72], [x0, y0 + 24, 435, 72]);
+	const vw = P.name(P.v8ui('gp_smpview.js', 0, [px, py + 80, 435, 72], [x0, y0 + 24, 435, 72]), n + 'view');
 	const drop = P.add({ maxclass: 'dropfile', numinlets: 1, numoutlets: 2, outlettype: ['', ''],
-		patching_rect: [px + 440, py + 80, 100, 72] }, [x0, y0 + 24, 435, 72]);
+		patching_rect: [px + 440, py + 80, 100, 72], varname: n + 'drop' }, [x0, y0 + 24, 435, 72]);
 	const dp = P.obj('prepend drop', px + 440, py + 160);
 	const dt = P.obj('prepend droptype', px + 540, py + 160);
 	P.link(drop, 0, dp, 0); P.link(drop, 1, dt, 0); P.link(dp, 0, v, 0); P.link(dt, 0, v, 0);
@@ -627,9 +636,11 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 		const pp = P.obj('prepend ' + m, px + j * 130, py + 360);
 		P.link(o, 0, pp, 0); P.link(pp, 0, v, 0);
 	}
-	const rp = P.msg('replace', px + 380, py + 330, [x0 + 288, y0 + 150, 52, 22]);
-	const kt = P.msg('kit', px + 450, py + 330, [x0 + 344, y0 + 150, 28, 22]);
-	const nm = P.msg('normalize', px + 500, py + 330, [x0 + 375, y0 + 150, 60, 22]);
+	const rp = P.name(P.msg('replace', px + 380, py + 330, [x0 + 288, y0 + 150, 52, 22]), n + 'replace');
+	const kt = P.name(P.msg('kit', px + 450, py + 330, [x0 + 344, y0 + 150, 28, 22]), n + 'kit');
+	const nm = P.name(P.msg('normalize', px + 500, py + 330, [x0 + 375, y0 + 150, 60, 22]), n + 'norm');
+	// all'apertura è selezionata la traccia 1: il pannello parte nascosto (lo mostra gp_sound.js)
+	for (const b of P.boxes.slice(first)) if (b.box.presentation) b.box.hidden = 1;
 	P.link(rp, 0, v, 0); P.link(kt, 0, v, 0); P.link(nm, 0, v, 0);
 	// ritorno dal sampler: etichette e valori delle manopole, rec, modalità, vista
 	const rt = P.obj('route label knob recbtn setmode view dests', px, py + 400);
@@ -725,9 +736,21 @@ function main() {
 		});
 
 	// ---- panoramica tracce + cerchio di dettaglio (v8ui) ----
-	const ov = P.v8ui('gp_overview.js', 1, [760, 20, 640, 264], [10, 76, 640, 264]);
-	const ring = P.v8ui('gp_ring.js', 0, [1410, 20, 230, 264], [904, 76, 230, 264]);
+	const ov = P.v8ui('gp_overview.js', 1, [760, 20, 640, 264], [10, 76, 1130, 264]);
+	// riquadri e titoli dei tre moduli
+	[[RX, 'Rhythm · melody of the selected track'], [SX, 'Sound of the selected track'], [MX, 'Modulation (3rd CV) of the selected track']]
+		.forEach(([x, title], j) => {
+			P.panel([2300 + j * 160, 20, 150, 100], [x, MOD_Y, MOD_W, MOD_H]);
+			P.comment(title, 2300 + j * 160, 130, 150, [x + 8, MOD_Y + 4, MOD_W - 16, 20]);
+		});
+	const ring = P.v8ui('gp_ring.js', 0, [1410, 20, 230, 264], [RX + 8, MOD_Y + 28, 210, 232]);
 	P.link(eng, 1, ov, 0); P.link(eng, 1, ring, 0); P.link(ov, 0, eng, 0);
+	// anteprima della modulazione: stessa v8ui in vista "mod", sopra la matrice del pannello Modulation
+	const modv = P.v8ui('gp_ring.js', 0, [1410, 300, 230, 64], [MX + 8, MOD_Y + 54, 434, 64]);
+	P.link(eng, 1, modv, 0);
+	const mvb = P.obj('loadbang', 1650, 260);
+	const mvm = P.msg('view mod', 1650, 290);
+	P.link(mvb, 0, mvm, 0); P.link(mvm, 0, modv, 0);
 	P.comment('click a row = select  |  M = mute  |  S = solo (several allowed)  |  R = randomize', 760, 290, 400, [10, 342, 400, 20],
 		{ textcolor: GREY });
 
@@ -740,32 +763,29 @@ function main() {
 	P.link(drt, 0, prt, 0);
 
 	const ui = {};
-	let px = 10, gx = 760;
-	const py = 372;
-	for (const [title, params] of GROUPS) {
-		const w = params.length * 54;
-		P.comment(title, gx, 420, 200, [px, py, w, 20]);
-		params.forEach(([name, label, lo, hi], i) => {
-			ui[name] = P.hint(P.dial(name, label, lo, hi, gx + i * 60, 450, [px + i * 54, py + 20, 44, 48]), HINTS[name]);
-		});
-		px += w + 24;
-		gx += params.length * 60 + 20;
-	}
+	// modulo Rhythm: a destra del cerchio le manopole di ritmo e melodia, 4 per riga, sotto la tastiera
+	const DX = RX + 226, DY = MOD_Y + 28;
+	let gx = 760;
+	GROUPS.flatMap(([, params]) => params).forEach(([name, label, lo, hi], i) => {
+		ui[name] = P.hint(P.dial(name, label, lo, hi, gx + i * 60, 450,
+			[DX + (i % 4) * 54, DY + Math.floor(i / 4) * 54, 44, 48]), HINTS[name]);
+	});
+	gx += 11 * 60 + 20;
 	// tastiera: le note accese sono la scala della melodia (globale)
-	P.comment('Notes of the scale (click to add / remove)', gx, 420, 300, [px, py, 250, 20]);
-	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 250, 48], [px, py + 20, 250, 48]), HINTS.keys);
+	P.comment('Notes of the scale (click to add / remove)', gx, 420, 300, [DX, DY + 164, 216, 20], { textcolor: GREY, fontsize: 10.0 });
+	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 250, 48], [DX, DY + 184, 216, 48]), HINTS.keys);
 	P.link(grt, 2, keys, 0); P.link(keys, 0, eng, 0);
 
 	// pannello Modulation (nuova colonna a destra, accanto al cerchio): sorgente, rate e matrice a 5 slot
-	const MX = 1148, MY = 76;
-	P.comment('Modulation (3rd CV) of the selected track', 1960, 520, 300, [MX, MY, 230, 20]);
-	ui.mod = P.hint(P.tab('mod', MOD_NAMES, [1960, 550, 180, 20], [MX, MY + 22, 180, 20]), HINTS.mod);
-	ui.ratei = P.hint(P.menu('ratei', RATE_NAMES, 2150, 550, [MX + 184, MY + 23, 46, 18], 7), HINTS.ratei);
+	// modulo Modulation: sorgente e rate, anteprima (modv, sopra), matrice a 5 slot
+	const MMX = MX + 8, MMY = MOD_Y + 28;
+	ui.mod = P.hint(P.tab('mod', MOD_NAMES, [1960, 550, 180, 20], [MMX, MMY, 330, 20]), HINTS.mod);
+	ui.ratei = P.hint(P.menu('ratei', RATE_NAMES, 2150, 550, [MMX + 338, MMY + 1, 96, 18], 7), HINTS.ratei);
 	for (let k = 1; k <= 5; k++) {
-		const yy = MY + 24 + k * 22;
-		P.comment(String(k), 1960, 560 + k * 30, 20, [MX, yy, 14, 20], { textcolor: GREY });
-		ui['m' + k + 'd'] = P.hint(P.umenu(1980, 560 + k * 30, [MX + 14, yy, 150, 20]), HINTS.slotd);
-		ui['m' + k + 'a'] = P.hint(P.numbox('m' + k + 'a', 'Amt ' + k, -100, 100, 2120, 560 + k * 30, [MX + 170, yy + 1, 60, 18]), HINTS.slota);
+		const yy = MMY + 98 + (k - 1) * 26;   // sotto l'anteprima della modulazione (MMY + 26 .. MMY + 90)
+		P.comment(String(k), 1960, 560 + k * 30, 20, [MMX, yy, 14, 20], { textcolor: GREY });
+		ui['m' + k + 'd'] = P.hint(P.umenu(1980, 560 + k * 30, [MMX + 16, yy, 340, 20]), HINTS.slotd);
+		ui['m' + k + 'a'] = P.hint(P.numbox('m' + k + 'a', 'Amt ' + k, -100, 100, 2120, 560 + k * 30, [MMX + 364, yy + 1, 70, 18]), HINTS.slota);
 	}
 	DETAIL.forEach((name, c) => {
 		P.link(prt, c, ui[name], 0);
@@ -792,25 +812,25 @@ function main() {
 		const v = P.obj(voice, x, 400);
 		voices.push(v);
 		P.link(rev, i, v, 0);
-		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [656, ry + 1, 100, 31]), HINTS.vol);
+		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [1146, ry + 1, 100, 31]), HINTS.vol);
 		P.link(v, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);
 		P.link(g, 0, mixs, 0);
 		[['P', 'pout'], ['G', 'gout'], ['M', 'mout']].forEach(([n, msg], k) => {
-			const m = P.hint(P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [762 + k * 46, ry + 8, 42, 17]), HINTS[msg]);
+			const m = P.hint(P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [1252 + k * 46, ry + 8, 42, 17]), HINTS[msg]);
 			const pp = P.obj('prepend ' + msg, x + k * 46, 490);
 			P.link(m, 0, pp, 0); P.link(pp, 0, c, 0);
 		});
 		if (voice.startsWith('gp.smp~')) samplerPanel(P, i, label, v, st, lb, eng);
 	});
 	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16',
-		20, 580, 640, [656, 342, 480, 20], { textcolor: GREY });
+		20, 580, 640, [910, 342, 480, 20], { textcolor: GREY });
 	soundPanel(P, voices, eng);
 	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use replace / kit', 1100, 370, 600,
-		[10, y0s() + 178, 600, 20], { textcolor: GREY });
+		[10, 636, 600, 20], { textcolor: GREY });
 	P.comment('CV: pick the outputs with P / G / M next to each track (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,
-		[10, y0s() + 198, 600, 20], { textcolor: GREY });
+		[10, 652, 600, 20], { textcolor: GREY });
 	return P;
 }
 

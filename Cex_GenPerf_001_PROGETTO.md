@@ -55,6 +55,18 @@ Le manopole del dettaglio mandano `ps <param> <v>` (parametro della traccia sele
 - `p <t> solo <0/1>` per il solo;
 - `rnd <t>` per rimescolare.
 
+`gp_ring.js` è usato da due v8ui: il cerchio di dettaglio (vista `ring`, predefinita) e l'anteprima della modulazione sopra la matrice (vista `mod`, impostata da `loadbang` → `view mod`). Entrambe ricevono i messaggi del motore e disegnano solo la propria parte.
+
+**Layout a moduli (layout B)** in genera_patch.js: sotto la panoramica (v8ui a [10, 76, 1130, 264]) tre moduli affiancati a `MOD_Y = 362`, alti `MOD_H = 268` e larghi `MOD_W = 450`, che corrispondono alle pagine del Roto-Control:
+
+| Modulo | x | Contenuto |
+|---|---|---|
+| Rhythm · melody | `RX = 10` | cerchio (v8ui 210 × 232), manopole del ritmo e della melodia 4 per riga a passi di 54 px, tastiera della scala |
+| Sound | `SX = 470` | tab del motore e manopole 7 per riga (pannello Sound), oppure il pannello del sampler A / B |
+| Modulation | `MX = 930` | tab e rate della sorgente, anteprima della modulazione (v8ui 434 × 64), 5 slot della matrice a passi di 26 px |
+
+Lo sfondo dei moduli è un `panel` (`Patcher.panel(rect, pres)`, `background 1`); `Patcher.name(id, varname)` dà un varname a una box già creata. Volumi a x 1146, menu CV a 1252 + k·46.
+
 Le costanti dei colori e la funzione `isHit` sono duplicate nei due script v8ui e in `gp_engine.js`: vanno modificate insieme.
 
 ### Motore: `code/gp_engine.js`
@@ -148,7 +160,7 @@ MIDI mode, CC a 7 bit. Il setup (`data/roto_setup.json`, generato da `other/gene
 - **Drum**: kick 808 (sinusoide con caduta di pitch, click), 909 (+ rumore in passa-banda), FM (modulatore con indice che decade e feedback); snare 808 (due toni + rumore passa-alto), 909 (tono con caduta + rumore in passa-banda), Clap (N battiti di rumore + coda, passa-banda); hihat 808 (sei quadre + rumore, passa-alto risonante), Noise (rumore in passa-banda), FM (inarmonico con feedback). Tutti con tanh finale.
 - **Master**: `live.gain~` stereo (`master`, -12 dB) prima del `ezdac~`.
 - **Volume**: dopo ogni voce un `live.gain~` (`vol1`…`vol8`, -70..+6 dB, iniziale -12 dB) verso il Master e `send~ gp_mix`.
-- **Pannello Sound** (`soundPanel()` in genera_patch.js, `v8 gp_sound.js`): per ogni traccia 1–6 un `live.tab snd<t>_engine` e, per ogni motore, fino a 14 `live.dial snd<t>_<e>_<k>`, tutti sovrapposti nello stesso punto; ogni manopola → `prepend <id>_<param>` (enum con min ≠ 0 via `+ min`) → voce; il tab → `prepend engine` → voce e → `prepend engsel <t>` → gp_sound.js. Lo script mostra e nasconde i controlli con `obj.hidden`: al `loadbang` (`init`) nasconde tutto, allinea voci (`<t> engine <e>`) e motore (`eng <t> <e>`) ai menu, poi segue `sel <t>` dal motore. Per i sampler mostra solo il commento `snd_smpnote`.
+- **Pannello Sound** (`soundPanel()` in genera_patch.js, `v8 gp_sound.js`): per ogni traccia 1–6 un `live.tab snd<t>_engine` e, per ogni motore, fino a 14 `live.dial snd<t>_<e>_<k>`, tutti sovrapposti nello stesso punto; ogni manopola → `prepend <id>_<param>` (enum con min ≠ 0 via `+ min`) → voce; il tab → `prepend engine` → voce e → `prepend engsel <t>` → gp_sound.js. Lo script mostra e nasconde i controlli con `obj.hidden`: al `loadbang` (`init`) nasconde tutto, allinea voci (`<t> engine <e>`) e motore (`eng <t> <e>`) ai menu, poi segue `sel <t>` dal motore. Per i sampler (tracce 7–8) mostra il loro pannello, che sta nello stesso modulo: i controlli si chiamano `s<t>_<nome>` e la lista dei nomi è `SMP` in gp_sound.js (label, mode, view, drop, A–D, tune, rev, freeze, rec, source, slices, cut, bars, replace, kit, norm).
 - **Matrice e motori**: `eng <t> <e>` a gp_engine.js azzera gli amount `m_` del vecchio motore sulla voce, riporta a none gli slot con indice oltre le destinazioni del nuovo, rimanda le somme e i menu. Le destinazioni di 1–6 vengono da `SOUND_DESTS[kind][eng]`, scritta dal generatore fra `// <SOUNDS>` e `// </SOUNDS>` in gp_engine.js (con `ENG_DEFAULT`).
 - **gp.smp~**: motore `gen~ gp_smp` + controllo `v8 gp_smp.js`.
 
@@ -231,3 +243,5 @@ node other/genera_patch.js
 - 07/12/2026: motori a scelta per le tracce 1–6: `gp_sounds_def.js` (tabella dei motori), `gp_synth.genexpr` (VA, FM, Pluck, Macro, mono con glide e ADSR) e drum riscritte (kick 808/909/FM, snare 808/909/Clap, hihat 808/Noise/FM) con `@PARAMS`/`@EFF`/macro espansi dal generatore; abstraction `voice()` unica; pannello Sound (`gp_sound.js`, hidden) al posto del pannello Drum; matrice con destinazioni per motore (`SOUND_DESTS`, `eng t e`); Roto-Control a 4 pagine (rhythm, sound 1, sound 2, mod); pannello Modulation spostato in una colonna a destra (x 1148), finestra 1400 × 760.
 - 07/12/2026: traccia 3 polifonica con MC: abstraction `gp.poly~` (`mc.gen~ gp_synth @chans 8`, allocatore `gp_poly.js` con `setvalue`), `POLY` e parametro `chord` (LIMITS 1–4) in gp_engine.js, `noteFor(tr, v, range, add)` con i gradi dell'accordo; manopola chord nel gruppo Melody (DETAIL), tastiera Notes larga 250 px per lasciare posto; nomi Arp → Poly in overview, ring e schemi. Da sapere: la patch va aperta dal `.maxproj` (aperta da sola non trova gli script in `code/`).
 - 07/12/2026: Roto-Control a 4 banchi: le frecce < > scelgono la pagina; setup in `data/roto_setup.json` (canali 16–13, stessi CC), `gp_roto.js` con pagina dal canale e feedback su tutti i banchi; schema SVG aggiornato.
+- 07/12/2026: `gp_ring.js` con due viste (`view ring|mod`): cerchio più grande (raggio da tutta l'altezza meno la riga del nome, punti in proporzione) e anteprima della modulazione in una seconda v8ui a [1148, 122, 230, 64]; slot della matrice spostati a `MY + 96 + k·22`.
+- 07/12/2026: layout B a tre moduli (Rhythm · melody, Sound, Modulation) sotto la panoramica, con sfondi `panel`; anteprima della modulazione sopra la matrice; i pannelli dei sampler 7–8 stanno nel modulo Sound e sono mostrati da gp_sound.js (`SMP`, varname `s<t>_<nome>`), tolto il commento `snd_smpnote`; nuovi screenshot (`patch_ui.png`, `sound_synth.png`, `sound_drum.png`).

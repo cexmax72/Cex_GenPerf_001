@@ -1,9 +1,10 @@
 // gp_ring.js - Cex_GenPerf_001
-// Pannello di dettaglio per l'oggetto [v8ui]: cerchio euclideo grande della traccia
-// selezionata, con playhead, e anteprima della sorgente di modulazione (terzo CV).
+// Pannello di dettaglio per l'oggetto [v8ui], in due viste (messaggio "view ring|mod" dalla patch):
+//   ring  cerchio euclideo grande della traccia selezionata, con playhead, e nome della traccia
+//   mod   anteprima della sorgente di modulazione (terzo CV), sopra la matrice del pannello Modulation
 //
 // Ingresso: i messaggi dell'outlet 1 di gp_engine.js
-//   d <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>
+//   d <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>   più   view ring|mod
 
 autowatch = 1;
 inlets = 1;
@@ -37,19 +38,26 @@ function rateName(v) {
 let selected = 1;
 const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0, solo: 0 };
 let pos = 0, flash = 0;
+let view = "ring";
 
 function paint() {
 	const g = mgraphics;
 	const [w, h] = mgraphics.size;
-	const t = selected;
 	g.set_source_rgba(0.13, 0.13, 0.14, 1);
 	g.rectangle(0, 0, w, h);
 	g.fill();
 	g.select_font_face("Arial");
+	if (view === "mod") paintMod(w, h); else paintRing(w, h);
+}
 
-	// cerchio euclideo
-	const cx = w / 2, cy = Math.min(w, h * 0.62) / 2 + 4;
-	const R = Math.min(w, h * 0.62) / 2 - 14;
+function paintRing(w, h) {
+	const g = mgraphics;
+	const t = selected;
+	// cerchio euclideo: tutta l'altezza meno la riga del nome
+	const ch = h - 30;
+	const cx = w / 2, cy = Math.min(w, ch) / 2 + 2;
+	const R = Math.min(w, ch) / 2 - 16;
+	const dh = Math.max(6, R * 0.085), dn = Math.max(3, R * 0.04);   // punti: colpo, passo vuoto
 	g.set_source_rgba(1, 1, 1, 0.12);
 	g.set_line_width(1);
 	g.arc(cx, cy, R, 0, 2 * Math.PI);
@@ -61,24 +69,24 @@ function paint() {
 		if (s === pos && flash) g.set_source_rgba(1, 1, 1, 1);
 		else if (hit) g.set_source_rgba(...rgba(t, (0.35 + 0.65 * P.prob / 100) * (P.mute ? 0.4 : 1)));
 		else g.set_source_rgba(0.45, 0.45, 0.45, 1);
-		g.arc(x, y, hit ? 6 : 3, 0, 2 * Math.PI);
+		g.arc(x, y, hit ? dh : dn, 0, 2 * Math.PI);
 		g.fill();
 		if (s === pos) {   // playhead
 			g.set_source_rgba(1, 1, 1, 0.8);
-			g.set_line_width(1.5);
-			g.arc(x, y, 9, 0, 2 * Math.PI);
+			g.set_line_width(2);
+			g.arc(x, y, dh + 4, 0, 2 * Math.PI);
 			g.stroke();
 		}
 	}
 	g.set_source_rgba(0.95, 0.95, 0.95, 1);
-	g.set_font_size(20);
-	centered(P.hits + "/" + P.len, cx, cy + 2);
+	g.set_font_size(30);
+	centered(P.hits + "/" + P.len, cx, cy);
 	g.set_source_rgba(0.6, 0.6, 0.6, 1);
-	g.set_font_size(11);
-	centered("rot " + P.rot + "  ·  " + P.prob + "%", cx, cy + 20);
+	g.set_font_size(12);
+	centered("rot " + P.rot + "  ·  " + P.prob + "%", cx, cy + 26);
 
-	// nome della traccia
-	const ny = cy + R + 24;
+	// nome della traccia, in fondo
+	const ny = h - 12;
 	g.set_source_rgba(...rgba(t, 1));
 	g.rectangle_rounded(10, ny - 12, 6, 16, 2, 2);
 	g.fill();
@@ -86,25 +94,29 @@ function paint() {
 	g.set_font_size(13);
 	g.move_to(22, ny + 1);
 	g.show_text(t + " " + NAMES[t - 1] + (P.mute ? "  (mute)" : "") + (P.solo ? "  (solo)" : ""));
+}
 
-	// anteprima modulazione: 64 passi
-	const my0 = ny + 18, mh = h - my0 - 22;
+// anteprima della modulazione: 64 passi, con sorgente e rate sotto
+function paintMod(w, h) {
+	const g = mgraphics;
+	const t = selected;
+	const my0 = 4, mh = h - my0 - 18;
 	if (mh > 10) {
 		g.set_source_rgba(1, 1, 1, 0.05);
-		g.rectangle_rounded(10, my0, w - 20, mh, 4, 4);
+		g.rectangle_rounded(2, my0, w - 4, mh, 4, 4);
 		g.fill();
 		g.set_source_rgba(...rgba(t, 1));
 		g.set_line_width(1.5);
 		const N = 64;
 		for (let i = 0; i <= N; i++) {
-			const x = 14 + (w - 28) * i / N;
+			const x = 6 + (w - 12) * i / N;
 			const y = my0 + mh - 3 - (mh - 6) * modShape(i);
 			if (i === 0) g.move_to(x, y); else g.line_to(x, y);
 		}
 		g.stroke();
 		g.set_source_rgba(0.6, 0.6, 0.6, 1);
 		g.set_font_size(10);
-		g.move_to(10, h - 7);
+		g.move_to(4, h - 5);
 		g.show_text("mod: " + MOD_NAMES[P.mod] + "  ·  rate " + rateName(P.rate));
 	}
 }
@@ -150,6 +162,7 @@ function d(name, s, v) {
 }
 
 function sel(t) { selected = t; mgraphics.redraw(); }
+function view_(v) { view = v === "mod" ? "mod" : "ring"; mgraphics.redraw(); }
 
 function play(...a) {
 	const i = selected - 1;
@@ -160,4 +173,6 @@ function onresize() { mgraphics.redraw(); }
 
 // messaggi destinati ad altri: ignorati
 function list() {}
-function anything() {}
+function anything() {
+	if (messagename === "view") view_(arrayfromargs(arguments)[0]);
+}

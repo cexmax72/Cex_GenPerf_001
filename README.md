@@ -46,15 +46,14 @@ Dall'alto in basso:
 | Zona | Contenuto |
 |---|---|
 | barra in alto | **Play**, **BPM**, **reset**; **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -12 dB, circa 0.25) e audio on/off |
-| panoramica (sinistra) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
-| volumi e uscite CV (accanto alle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
-| dettaglio (destra) | cerchio grande della traccia selezionata, colpi/passi, forma della modulazione con sorgente e rate |
-| controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock, chord: solo traccia 3) |
-| Notes (accanto a Melody) | tastiera di un'ottava: le note accese (gialle) sono la scala della melodia per tutte le tracce; il pallino segna la tonica |
-| sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
-| Sound (destra, sotto il cerchio) | suono della traccia selezionata (1–6): menu **Engine** e fino a 14 manopole del motore scelto. Per i sampler rimanda ai pannelli del sampler. Vedi [Pannello Sound e motori](#pannello-sound-e-motori) |
-| Modulation (colonna a destra) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
+| panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
+| volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
+| modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo traccia 3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
+| modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, bar di registrazione, replace, kit, normalize). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
+| modulo **Modulation** | sorgente e rate del terzo CV della traccia selezionata, anteprima della forma d'onda, matrice a 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
+
+I tre moduli corrispondono alle pagine del Roto-Control: rhythm, sound 1 / sound 2, mod.
 
 Passando il mouse su manopole, fader, menu e tastiera compare un **tooltip** (in inglese) che spiega il controllo.
 
@@ -67,11 +66,11 @@ Il pannello è diviso in tre zone.
   - pulsanti **M** (mute), **S** (solo, anche su più tracce) e **R** (rimescola). Le tracce escluse appaiono attenuate.
 
   Un clic sulla riga seleziona la traccia.
-- **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead e anteprima della modulazione.
-- **Sampler** (tracce 7 e 8): un pannello per sampler con modalità, forma d'onda, manopole, freeze e registrazione. Vedi [Sampler](#sampler-gpsmp).
+- **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead, nel modulo Rhythm. Lo stesso script, in vista `mod`, disegna l'anteprima della modulazione nel modulo Modulation.
+- **Sampler** (tracce 7 e 8): il pannello del sampler compare nel modulo Sound quando selezioni la traccia. Vedi [Sampler](#sampler-gpsmp).
 - **Volumi**: un `live.gain~` per traccia (da -70 a +6 dB, iniziale -12 dB) accanto alla sua riga, con il meter del livello. Va al Master e al mix che il sampler può registrare.
 - **Master**: `live.gain~` stereo (da -70 a +6 dB, iniziale -12 dB), come i volumi delle tracce.
-- **Controlli**: `live.dial` raggruppati in **Rhythm** e **Melody**, più `live.tab` per root e scala e la tastiera **Notes**. Rhythm, Melody e Modulation agiscono sulla traccia selezionata.
+- **Controlli**: `live.dial` di ritmo e melodia nel modulo Rhythm, più `live.tab` per root e scala e la tastiera **Notes**. I tre moduli agiscono sulla traccia selezionata.
 - Tutta l'interfaccia (etichette, menu, testi grafici) è in **inglese**; la documentazione resta in italiano.
 
 ### Matrice di modulazione
@@ -150,12 +149,12 @@ La traccia 3 usa **MC** (multicanale di Max): un `mc.gen~ gp_synth @chans 8` con
 
 ### Pannello Sound e motori
 
-Il pannello **Sound** (a destra, sotto il cerchio) mostra il suono della traccia selezionata, dalla panoramica, dal Launchpad o dal Roto-Control:
+Il modulo **Sound** (al centro, sotto la panoramica) mostra il suono della traccia selezionata, dalla panoramica, dal Launchpad o dal Roto-Control:
 
 - il menu **Engine** sceglie il motore della traccia;
-- sotto compaiono le manopole del motore, fino a 14, quattro per riga.
+- sotto compaiono le manopole del motore, fino a 14, sette per riga.
 
-Ogni traccia ha il proprio motore e ogni motore tiene i propri valori, anche quando passi a un altro e poi torni. Le tre tracce synth sono indipendenti: puoi avere per esempio due VA e un Pluck. Si parte con **Bass = VA**, **Lead = Macro**, **Poly = Pluck**, e con il primo motore per kick, snare e hihat. Selezionando un sampler (7–8) il pannello rimanda ai pannelli del sampler.
+Ogni traccia ha il proprio motore e ogni motore tiene i propri valori, anche quando passi a un altro e poi torni. Le tre tracce synth sono indipendenti: puoi avere per esempio due VA e un Pluck. Si parte con **Bass = VA**, **Lead = Macro**, **Poly = Pluck**, e con il primo motore per kick, snare e hihat. Selezionando un sampler (7–8) il modulo mostra il pannello di quel sampler.
 
 Passando il mouse su una manopola compare un tooltip con la spiegazione del parametro.
 
@@ -432,3 +431,5 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **07/12/2026**: Roto-Control: le pagine (rhythm, sound 1, sound 2, mod) si scelgono con le **frecce < >** del controller. Il setup `data/roto_setup.json` (da `other/genera_roto_setup.js`, importato con ROTO-SETUP) usa i 4 banchi di controlli, uno per pagina, sui canali 16–13 con nomi sul display che dicono la funzione (Steps, Hits, Snd 1, Amt 1…); `gp_roto.js` riconosce la pagina dal canale e manda il feedback a tutti i banchi. Verificato in Max e sul Roto-Control: console pulita, frecce che cambiano pagina, manopole e pulsanti nei 4 banchi.
 - **07/12/2026**: README: le sezioni del Launchpad e del Roto-Control sono raccolte in **Controller hardware**, dopo la Roadmap.
 - **07/12/2026**: README: la cronologia è spostata in fondo al file, dopo i controller hardware.
+- **07/12/2026**: cerchio del dettaglio più grande (occupa tutto il riquadro, punti e numeri più grandi); l'anteprima della modulazione passa nel pannello Modulation, sopra la matrice. Verificato in Max: console pulita, cerchio e forma dell'LFO. Lo screenshot dell'interfaccia non è ancora aggiornato.
+- **07/12/2026**: nuovo layout a **tre moduli** (Rhythm, Sound, Modulation), come le pagine del Roto-Control: la panoramica occupa tutta la larghezza con volumi e uscite CV a destra; il modulo Rhythm riunisce cerchio, manopole di ritmo e melodia e tastiera; il modulo Sound mostra il motore (7 manopole per riga) o il pannello del sampler della traccia selezionata; il modulo Modulation ha anteprima e matrice più larghe. Nuovi screenshot dell'interfaccia e del pannello Sound. Verificato in Max: console pulita, modulo Sound che passa da motore a sampler A / B con la selezione.
