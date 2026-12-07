@@ -24,6 +24,10 @@
 				"kind": "patcher",
 				"local": 1
 			},
+			"gp.poly~.maxpat": {
+				"kind": "patcher",
+				"local": 1
+			},
 			"gp.kick~.maxpat": {
 				"kind": "patcher",
 				"local": 1
@@ -99,6 +103,10 @@
 				"local": 1
 			},
 			"gp_keys.js": {
+				"kind": "javascript",
+				"local": 1
+			},
+			"gp_poly.js": {
 				"kind": "javascript",
 				"local": 1
 			}

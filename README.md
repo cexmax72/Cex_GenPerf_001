@@ -32,8 +32,9 @@ Le tracce pilotano synth e drum sintetizzate, con motori a scelta, e drum sample
 - Ritmi **euclidei** per traccia (`len`, `hits`, `rot`). Lunghezze diverse fra le tracce danno polimetria.
 - **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
 - Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata sulle **note accese della tastiera** (globale): le 9 scale preset (Scale) accendono i tasti partendo da Root, poi puoi aggiungere o togliere note e la scala diventa **custom**.
+- **Accordi** sulla traccia polifonica (3, Poly synth): `chord` = note per colpo (1–4), impilate per terze della scala a partire dalla nota della melodia (1 = nota singola, 3 = triade, 4 = settima). Con la scala chrom le "terze" sono toni interi: per accordi veri scegli una scala.
 - Terzo CV di **modulazione** con 5 sorgenti (S&H, random lento, LFO, rampa, inviluppo) e una **matrice** a 5 slot per traccia che la manda sui parametri del suono o del sequencer.
-- Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
+- Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, chord 1, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
 - Per ogni traccia: `mute`, `solo` e `rnd` per rimescolare ritmo e melodia. Il solo si può attivare su più tracce: suonano solo quelle in solo, e il mute ha comunque la precedenza. `reset` globale.
 
 ### Interfaccia
@@ -48,7 +49,7 @@ Dall'alto in basso:
 | panoramica (sinistra) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (accanto alle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | dettaglio (destra) | cerchio grande della traccia selezionata, colpi/passi, forma della modulazione con sorgente e rate |
-| controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock) |
+| controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock, chord: solo traccia 3) |
 | Notes (accanto a Melody) | tastiera di un'ottava: le note accese (gialle) sono la scala della melodia per tutte le tracce; il pallino segna la tonica |
 | sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
 | Sound (destra, sotto il cerchio) | suono della traccia selezionata (1–6): menu **Engine** e fino a 14 manopole del motore scelto. Per i sampler rimanda ai pannelli del sampler. Vedi [Pannello Sound e motori](#pannello-sound-e-motori) |
@@ -257,13 +258,23 @@ Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di 
 
 | Traccia | Abstraction | Suono |
 |---|---|---|
-| 1–3 | `gp.synth~` | `gen~ gp_synth`: synth mono con glide, 4 motori (VA, FM, Pluck, Macro) |
+| 1–2 | `gp.synth~` | `gen~ gp_synth`: synth mono con glide, 4 motori (VA, FM, Pluck, Macro) |
+| 3 | `gp.poly~` | synth **polifonico** a 8 voci (MC): `mc.gen~ gp_synth`, stessi 4 motori; accordi con `chord` |
 | 4 | `gp.kick~` | `gen~ gp_kick`: 3 motori (808, 909, FM) |
 | 5 | `gp.snare~` | `gen~ gp_snare`: 3 motori (808, 909, Clap) |
 | 6 | `gp.hat~` | `gen~ gp_hat`: 3 motori (808, Noise, FM) |
 | 7–8 | `gp.smp~ <traccia> <file>` | sampler a 5 modalità (vedi sopra), buffer~ `<traccia>_gpsmp` |
 
 Cosa fa la modulazione di ogni voce lo decidi nella [matrice](#matrice-di-modulazione).
+
+#### Traccia polifonica (MC): `gp.poly~`
+
+La traccia 3 usa **MC** (multicanale di Max): un `mc.gen~ gp_synth @chans 8` contiene 8 copie del synth mono, una per voce.
+
+- `code/gp_poly.js` (v8) assegna ogni nota a una voce con `setvalue <voce> note / vel / glen / trig`: sceglie la voce libera da più tempo, così le code di release delle note precedenti continuano a suonare; se sono tutte occupate ruba quella che finisce prima.
+- Engine, manopole del pannello Sound, amount della matrice e mod vanno a tutte e 8 le voci: il pannello e il Roto-Control funzionano come per le altre tracce synth.
+- Le voci sono sommate in mono (`mc.mixdown~ 1`) e scalate a 0.5 per lasciare margine agli accordi.
+- Il CV pitch della traccia segue la nota più bassa dell'accordo.
 
 ### Pannello Sound e motori
 
@@ -272,7 +283,7 @@ Il pannello **Sound** (a destra, sotto il cerchio) mostra il suono della traccia
 - il menu **Engine** sceglie il motore della traccia;
 - sotto compaiono le manopole del motore, fino a 14, quattro per riga.
 
-Ogni traccia ha il proprio motore e ogni motore tiene i propri valori, anche quando passi a un altro e poi torni. Le tre tracce synth sono indipendenti: puoi avere per esempio due VA e un Pluck. Si parte con **Bass = VA**, **Lead = Macro**, **Arp = Pluck**, e con il primo motore per kick, snare e hihat. Selezionando un sampler (7–8) il pannello rimanda ai pannelli del sampler.
+Ogni traccia ha il proprio motore e ogni motore tiene i propri valori, anche quando passi a un altro e poi torni. Le tre tracce synth sono indipendenti: puoi avere per esempio due VA e un Pluck. Si parte con **Bass = VA**, **Lead = Macro**, **Poly = Pluck**, e con il primo motore per kick, snare e hihat. Selezionando un sampler (7–8) il pannello rimanda ai pannelli del sampler.
 
 Passando il mouse su una manopola compare un tooltip con la spiegazione del parametro.
 
@@ -282,7 +293,7 @@ I motori sono scritti in GenExpr (`code/gp_synth.genexpr`, `gp_kick.genexpr`, `g
 
 ![Pannello Sound dei synth: motori VA, FM, Pluck e Macro](media/sound_synth.png)
 
-Mono, con **glide** (portamento). Le ultime cinque manopole sono uguali per tutti i motori:
+Mono (tracce 1–2) o polifonico (traccia 3), con **glide** (portamento; sulla traccia 3 ogni voce scivola dalla sua nota precedente). Le ultime cinque manopole sono uguali per tutti i motori:
 
 - **Glide** (0–1000 ms, 0 = spento);
 - **Attack** (0.5–2000 ms), **Decay** (5–5000 ms), **Sustain** (0–1), **Release** (5–5000 ms): inviluppo d'ampiezza, aperto per la durata del gate.
@@ -366,6 +377,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_roto.js` | controller Roto-Control (MIDI mode, CC) |
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
 | `code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori di synth e drum sintetiche, 3–4 per voce (inseriti in `patchers/gp_synth.gendsp`, …) |
+| `code/gp_poly.js` | allocatore di voci della traccia polifonica `gp.poly~` (v8, MC) |
 | `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
@@ -414,3 +426,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **06/12/2026**: controller **Roto-Control** (`gp_roto.js`): 8 manopole motorizzate sulla traccia selezionata, in tre pagine (rhythm, sound, mod), e 8 pulsanti per selezionare le tracce, in MIDI mode con CC (canale 16, CC 70–77 e 80–87, cambiabili dalla patch). Verificato in Max: valori mandati alle manopole per le pagine rhythm e sound (intervalli e curve letti dai controlli), LED del pulsante della traccia selezionata. Verificato con il Roto-Control (setup creato in ROTO-SETUP 4.0.0): pulsanti che selezionano le tracce, manopole che cambiano i controlli, motori che seguono traccia e pagina. Schema della mappatura in `media/roto_mappatura.svg`.
 - **07/12/2026**: tracce synth e drum con **motori a scelta** per traccia: synth VA, FM (4 operatori, 8 algoritmi), Pluck (Karplus-Strong) e Macro (5 modelli), mono con glide e inviluppo ADSR; kick 808 / 909 / FM, snare 808 / 909 / Clap, hihat 808 / Noise / FM. Un unico pannello **Sound** (menu Engine e fino a 14 manopole) sostituisce il pannello Drum; nella matrice di modulazione le destinazioni sono le manopole del motore scelto; Roto-Control con due pagine **sound 1** e **sound 2**. Partenza: Bass VA, Lead Macro, Arp Pluck. Verificato in Max: compilazione senza errori, pannello che segue traccia e motore, menu della matrice che seguono il motore. Da verificare: il suono di ogni motore a orecchio e le pagine sound sul Roto-Control.
 - **07/12/2026**: README: screenshot del pannello Sound per i quattro motori synth e per kick, snare e hihat.
+- **07/12/2026**: la traccia 3 (Arp) diventa **Poly synth**: voce polifonica `gp.poly~` a 8 voci con MC (`mc.gen~ gp_synth`, stessi 4 motori, allocatore `code/gp_poly.js`); nuovo parametro **chord** (1–4 note per colpo, per terze della scala) nel gruppo Melody. Verificato in Max: console pulita, audio della traccia 3, accordi di 4 note distribuiti a rotazione sulle voci 1–8. Da verificare a orecchio: livello e suono degli accordi.

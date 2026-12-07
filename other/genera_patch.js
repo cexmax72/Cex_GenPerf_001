@@ -27,10 +27,11 @@ function io(text) {
 		'sig~': [1, 1, [S]], 'line~': [2, 2, [S, 'bang']], 'saw~': [2, 1, [S]], 'rect~': [3, 1, [S]],
 		'cycle~': [2, 1, [S]], 'lores~': [3, 1, [S]], '*~': [2, 1, [S]], 'noise~': [1, 1, [S]],
 		'svf~': [3, 4, [S, S, S, S]], 'tanh~': [1, 1, [S]], 'groove~': [3, 2, [S, S]], 'send~': [1, 0],
-		'gp.synth~': [1, 1, [S]], 'gp.kick~': [1, 1, [S]], 'gp.snare~': [1, 1, [S]], 'gp.hat~': [1, 1, [S]],
+		'gp.synth~': [1, 1, [S]], 'gp.poly~': [1, 1, [S]], 'gp.kick~': [1, 1, [S]], 'gp.snare~': [1, 1, [S]], 'gp.hat~': [1, 1, [S]],
 		'gp.smp~': [1, 2, [S, '']], 'gp.cv~': [1, 0],
 		'gen~': [1, 3, [S, S, S]], 'snapshot~': [2, 1], 'selector~': [3, 1, [S]], 'adc~': [1, 1, [S]],
 		'receive~': [1, 1, [S]], 'opendialog': [1, 2],
+		'mc.gen~': [1, 1, ['multichannelsignal']], 'mc.mixdown~': [2, 1, ['multichannelsignal']],
 		'counter': [5, 4], 'pak': [Math.max(1, nargs), 1], 'sel': [1, nargs + 1], 'thispatcher': [1, 2], 'dac~': [1, 0], '>': [2, 1], 'maximum': [2, 1]
 	};
 	if (c === 'gen~') return text.includes('gp_smp') ? [1, 3, [S, S, S]] : [1, 1, [S]];
@@ -42,6 +43,7 @@ function io(text) {
 	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_roto')) return [2, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_sound')) return [1, 2, ['', '']];
+	if (c === 'v8' && text.includes('gp_poly')) return [1, 1, ['']];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
@@ -266,6 +268,28 @@ function voice(name, title, desc) {
 	return P;
 }
 
+// Voce polifonica (MC): 8 copie del synth mono gp_synth in un mc.gen~. gp_poly.js assegna ogni nota
+// (note / notes / gate) a una voce con "setvalue <voce> ..."; il resto (engine, parametri, m_*, mod)
+// va a tutte le voci. Le voci sono sommate in mono (mc.mixdown~ 1) e scalate per lasciare margine agli accordi.
+const NPOLY = 8;
+function polyVoice() {
+	const P = new Patcher([140, 140, 700, 420]);
+	header(P, 'gp.poly~', 'Polyphonic synth (MC): ' + NPOLY + ' voices of gen~ gp_synth (engines VA, FM, Pluck, Macro) in mc.gen~, voice allocation in gp_poly.js.');
+	const inl = P.inlet(20, 60, 'note / notes / gate / mod / engine / sound parameters / m_*');
+	const al = P.obj('v8 gp_poly.js', 20, 120);
+	P.link(inl, 0, al, 0);
+	const gen = P.obj('mc.gen~ gp_synth @chans ' + NPOLY, 20, 180);
+	P.link(al, 0, gen, 0);
+	const mix = P.obj('mc.mixdown~ 1', 20, 230);
+	P.link(gen, 0, mix, 0);
+	const g = P.obj('*~ 0.5', 20, 280);
+	P.link(mix, 0, g, 0);
+	P.comment('setvalue <voice> note / vel / glen / trig = one note per voice; other messages go to every voice', 200, 120, 420);
+	const out = P.outlet(20, 340, 'audio');
+	P.link(g, 0, out, 0);
+	return P;
+}
+
 // Espande i marcatori del codice gen~ delle voci con motori (tabella other/gp_sounds_def.js):
 //   //@macro NOME ... //@endmacro  definisce un blocco, @NOME lo inserisce
 //   @PARAMS   Param di tutti i motori e i loro amount m_<id>_<nome>
@@ -431,7 +455,7 @@ function cv() {
 const TRACKS = [
 	['1 bass synth', 'gp.synth~'],
 	['2 lead synth', 'gp.synth~'],
-	['3 arp synth', 'gp.synth~'],
+	['3 poly synth', 'gp.poly~'],
 	['4 kick', 'gp.kick~'],
 	['5 snare', 'gp.snare~'],
 	['6 hihat', 'gp.hat~'],
@@ -443,10 +467,10 @@ const TRACKS = [
 const GROUPS = [
 	['Rhythm', [['len', 'steps', 1, 32], ['hits', 'hits', 0, 32], ['rot', 'rotate', 0, 31],
 		['prob', 'prob %', 0, 100], ['div', 'div', 1, 16], ['gate', 'gate %', 1, 100]]],
-	['Melody', [['oct', 'octave', 0, 9], ['range', 'range', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100]]]
+	['Melody', [['oct', 'octave', 0, 9], ['range', 'range', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100], ['chord', 'chord', 1, 4]]]
 ];
 // valori della traccia selezionata che il motore manda al pannello (d <nome> ...); m1d..m5a = matrice di modulazione
-const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'mod', 'ratei',
+const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'chord', 'mod', 'ratei',
 	'm1d', 'm2d', 'm3d', 'm4d', 'm5d', 'm1a', 'm2a', 'm3a', 'm4a', 'm5a'];
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const SCALE_NAMES = ['chrom', 'major', 'minor', 'dorian', 'phryg', 'pent M', 'pent m', 'harm', 'whole', 'custom'];
@@ -472,6 +496,7 @@ const HINTS = {
 	range: 'Melodic range in scale degrees (0 = fixed note)',
 	loop: 'Length of the melodic phrase in notes (bits of the Turing register)',
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
+	chord: 'Chord: notes per hit, stacked in thirds of the scale (1 = single note). Poly synth (track 3) only',
 	A: 'Start (one-shot) · Shift, first slice (slice, kit) · Position (grain, wave)',
 	B: 'Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)',
 	C: 'Attack · Density 1-100 grains/s (grain)',
@@ -727,8 +752,8 @@ function main() {
 		gx += params.length * 60 + 20;
 	}
 	// tastiera: le note accese sono la scala della melodia (globale)
-	P.comment('Notes (scale of the melody: click to add / remove)', gx, 420, 300, [px, py, 290, 20]);
-	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 280, 48], [px, py + 20, 290, 48]), HINTS.keys);
+	P.comment('Notes of the scale (click to add / remove)', gx, 420, 300, [px, py, 250, 20]);
+	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 250, 48], [px, py + 20, 250, 48]), HINTS.keys);
 	P.link(grt, 2, keys, 0); P.link(keys, 0, eng, 0);
 
 	// pannello Modulation (nuova colonna a destra, accanto al cerchio): sorgente, rate e matrice a 5 slot
@@ -789,6 +814,7 @@ function main() {
 	return P;
 }
 
+polyVoice().save('gp.poly~.maxpat');
 voice('gp_synth', 'gp.synth~', 'Mono synth (gen~ gp_synth): engines VA, FM, Pluck, Macro, with glide and ADSR. Mod matrix: m_<engine>_<param>.').save('gp.synth~.maxpat');
 voice('gp_kick', 'gp.kick~', 'Kick (gen~ gp_kick): engines 808, 909, FM. Mod matrix: m_<engine>_<param>.').save('gp.kick~.maxpat');
 voice('gp_snare', 'gp.snare~', 'Snare (gen~ gp_snare): engines 808, 909, Clap. Mod matrix: m_<engine>_<param>.').save('gp.snare~.maxpat');

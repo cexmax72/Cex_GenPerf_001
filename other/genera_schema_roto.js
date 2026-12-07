@@ -9,7 +9,7 @@ const path = require('path');
 const OUT = path.resolve(__dirname, '..', 'media', 'roto_mappatura.svg');
 
 const KCOL = ['#7F77DD', '#7F77DD', '#7F77DD', '#D85A30', '#D85A30', '#D85A30', '#1D9E75', '#1D9E75'];
-const TRACKS = ['Bass', 'Lead', 'Arp', 'Kick', 'Snare', 'Hihat', 'Smp A', 'Smp B'];
+const TRACKS = ['Bass', 'Lead', 'Poly', 'Kick', 'Snare', 'Hihat', 'Smp A', 'Smp B'];
 const { SOUNDS } = require('./gp_sounds_def.js');
 const PAGES = [
 	['rhythm', '#e0a020', ['steps', 'hits', 'rotate', 'prob %', 'div', 'gate %', 'octave', 'range']],

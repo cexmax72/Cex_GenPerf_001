@@ -14,7 +14,7 @@ mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
 // ---- condiviso con gp_overview.js ----
-const NAMES = ["Bass synth", "Lead synth", "Arp synth", "Kick", "Snare", "Hihat", "Sampler A", "Sampler B"];
+const NAMES = ["Bass synth", "Lead synth", "Poly synth", "Kick", "Snare", "Hihat", "Sampler A", "Sampler B"];
 const KIND = [0, 0, 0, 1, 1, 1, 2, 2];   // 0 synth, 1 drum sintetizzate, 2 drum sampler
 const COLORS = [[0.498, 0.467, 0.867], [0.847, 0.353, 0.188], [0.114, 0.620, 0.459]];
 function isHit(p, s) {   // identica a isHit() in gp_engine.js

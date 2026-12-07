@@ -9,7 +9,7 @@ const path = require('path');
 const OUT = path.resolve(__dirname, '..', 'media', 'launchpad_mappatura.svg');
 
 const KCOL = ['#7F77DD', '#7F77DD', '#7F77DD', '#D85A30', '#D85A30', '#D85A30', '#1D9E75', '#1D9E75'];
-const NAMES = ['1 Bass synth', '2 Lead synth', '3 Arp synth', '4 Kick', '5 Snare', '6 Hihat', '7 Sampler A', '8 Sampler B'];
+const NAMES = ['1 Bass synth', '2 Lead synth', '3 Poly synth', '4 Kick', '5 Snare', '6 Hihat', '7 Sampler A', '8 Sampler B'];
 // pattern di default (len, hits, rot) come in gp_engine.js
 const TR = [[16, 5, 0], [13, 5, 2], [12, 7, 0], [16, 4, 0], [16, 2, 4], [16, 11, 0], [12, 5, 1], [7, 3, 0]];
 const EDIT = [

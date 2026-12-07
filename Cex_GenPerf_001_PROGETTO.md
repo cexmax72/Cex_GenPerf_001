@@ -73,6 +73,7 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 | lock | 0–100 | 100 = la melodia si ripete in loop; valori più bassi la fanno mutare; 0 = casuale |
 | oct | 0–9 | ottava base |
 | range | 0–24 | ampiezza melodica in gradi di scala (0 = nota fissa, adatto ai drum) |
+| chord | 1–4 | note per colpo, impilate per terze della scala (gradi +2, +4, +6) sopra la nota della melodia; solo le tracce `POLY` (la 3), che ricevono `N notes n1 … n4` dopo `N note n1`. Con range 0 l'accordo sale per gli intervalli della scala dalla nota fissa |
 | mod | 0–4 | sorgente del terzo CV: 0 S&H sui colpi, 1 random lento, 2 LFO triangolare, 3 rampa sul pattern, 4 inviluppo |
 | rate | 1–64 | velocità della sorgente mod, in passi. Dal pannello si sceglie fra valori a tempo (messaggio `ratei` 0–11): 1/16, 1/8, 3/16, 1/4, 3/8, 1/2, 3/4, 1/1, 3/2, 2/1, 3/1, 4/1 = 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64 passi |
 | m1d … m5d | 0–n | destinazione degli slot della matrice di modulazione (indice in `dests(t)`: none, parametri della voce, Seq prob / gate / range) |
@@ -83,7 +84,7 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 Parametri globali e comandi:
 
 - **Root** (0–11) e **Scale**: 0 cromatica, 1 maggiore, 2 minore, 3 dorica, 4 frigia, 5 penta maggiore, 6 penta minore, 7 minore armonica, 8 esatonale, 9 custom. La scala vera è `glob.mask`, 12 note accese o spente (C = 0): un preset la riempie partendo da Root, `g key <pc>` dalla tastiera accende o spegne una nota (la scala diventa custom se non corrisponde più a un preset), cambiando Root una scala custom viene trasportata.
-- **Valori di partenza**: `DEFAULT` unico per tutte le tracce (len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, oct 4, range 0, mod 0 S&H, rate 16 = 1/1, slot vuoti); Root C, scala cromatica.
+- **Valori di partenza**: `DEFAULT` unico per tutte le tracce (len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, oct 4, range 0, chord 1, mod 0 S&H, rate 16 = 1/1, slot vuoti); Root C, scala cromatica.
 - **rnd N** rimescola ritmo e melodia della traccia N.
 - **reset** riporta tutte le tracce al passo 0.
 - **dlabels N A B C D**: nomi delle manopole del sampler N nella modalità corrente (mandati da `gp_smp.js` con `dests`, via `prepend dlabels N`); il motore li usa al posto di Knob A–D nei menu della matrice e li rimanda se la traccia è selezionata.
@@ -127,13 +128,15 @@ MIDI mode, CC a 7 bit su un canale (16): manopole 1–8 = CC 70–77, pulsanti 1
 
 | Traccia | Voce | note | gate | matrice (m_*) |
 |---|---|---|---|---|
-| 1–3 | `gp.synth~` | pitch con glide | ADSR (aperto per la durata del gate) | `m_<motore>_<param>` per ogni manopola del motore |
+| 1–2 | `gp.synth~` | pitch con glide | ADSR (aperto per la durata del gate) | `m_<motore>_<param>` per ogni manopola del motore |
+| 3 | `gp.poly~` | `note` + `notes` (accordo): una voce MC per nota | come sopra, per voce | come sopra, a tutte le voci |
 | 4 | `gp.kick~` | pitch (48 = 50 Hz) | colpo | come sopra |
 | 5 | `gp.snare~` | pitch del tono (48 = 180 Hz) | colpo | come sopra |
 | 6 | `gp.hat~` | sposta le frequenze (48 = Tone) | colpo | come sopra |
 | 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza (48 = originale), fetta, campione del kit | colpo + inviluppo AR | A, B, C, D, tune, freeze |
 
 - **gp.synth~**, **gp.kick~**, **gp.snare~**, **gp.hat~**: la stessa abstraction generica (`voice()` in genera_patch.js) attorno a `gen~ gp_synth|gp_kick|gp_snare|gp_hat` (codice in `code/*.genexpr`). `route note gate mod`: `gate <vel> <ms>` diventa `vel`, `glen` (durata del gate in ms) e `trig` (contatore: ogni cambio è un colpo); `note`, `mod`, `engine <e>` e `<id>_<param> <v>` (manopole) vanno dritti al gen~.
+- **gp.poly~** (`polyVoice()` in genera_patch.js): `v8 gp_poly.js` → `mc.gen~ gp_synth @chans 8` → `mc.mixdown~ 1` → `*~ 0.5`. L'allocatore tiene `endAt[v]` (fine del gate per voce) e `cnt[v]` (contatore trig); a ogni `gate <vel> <ms>` assegna ogni nota in attesa (`note` o `notes`) alla voce con `endAt` più piccolo e manda `setvalue <v> note|vel|glen|trig`. Tutti gli altri messaggi passano invariati al `mc.gen~`, che li dà a tutte le voci. `gp.poly~.maxpat` e `gp_poly.js` sono nel `.maxproj`.
 - **Motori**: tabella unica in `other/gp_sounds_def.js` (`SOUNDS[kind].engines[e] = {id, label, params}`, parametro = [nome, etichetta, min, max, iniziale, unità o enum, scala lin|oct|st|int, hint]). Il generatore espande nei `.genexpr`:
   - `@PARAMS` → per ogni motore e parametro `Param <id>_<nome>(init, min, max); Param m_<id>_<nome>(0);`
   - `@EFF <id>` → `x_<nome> = clamp(<id>_<nome> + modulazione, min, max)` con scala lin (+ m·mod·(max−min)), oct (× 2^(m·mod·3)), st (± 24 st), int (lin arrotondato)
@@ -191,7 +194,7 @@ node other/genera_patch.js
 | Cartella | Contenuto |
 |---|---|
 | `patchers/` | patch principale e abstraction delle voci (`.maxpat`) |
-| `code/` | motore del sequencer (`gp_engine.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
+| `code/` | motore del sequencer (`gp_engine.js`), allocatore della voce polifonica (`gp_poly.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
 | `media/` | file audio, immagini, video |
 | `data/` | preset, tabelle, file di testo e dati (`.json`, `.txt`, `.coll`) |
 | `externals/` | external di terze parti usati solo da questo progetto |
@@ -225,3 +228,4 @@ node other/genera_patch.js
 - 06/12/2026: matrice a 5 slot (`NSLOT = 5` in gp_engine.js, `ps m1d … m5a`, DETAIL e pannello Modulation con 5 righe).
 - 06/12/2026: controller Roto-Control (`gp_roto.js`, v8): pagine rhythm / sound / mod sui controlli della patch trovati per varname, pulsanti = selezione traccia; riga Roto-Control nella patch (live.tab `rotopage`, numeri per canale e CC).
 - 07/12/2026: motori a scelta per le tracce 1–6: `gp_sounds_def.js` (tabella dei motori), `gp_synth.genexpr` (VA, FM, Pluck, Macro, mono con glide e ADSR) e drum riscritte (kick 808/909/FM, snare 808/909/Clap, hihat 808/Noise/FM) con `@PARAMS`/`@EFF`/macro espansi dal generatore; abstraction `voice()` unica; pannello Sound (`gp_sound.js`, hidden) al posto del pannello Drum; matrice con destinazioni per motore (`SOUND_DESTS`, `eng t e`); Roto-Control a 4 pagine (rhythm, sound 1, sound 2, mod); pannello Modulation spostato in una colonna a destra (x 1148), finestra 1400 × 760.
+- 07/12/2026: traccia 3 polifonica con MC: abstraction `gp.poly~` (`mc.gen~ gp_synth @chans 8`, allocatore `gp_poly.js` con `setvalue`), `POLY` e parametro `chord` (LIMITS 1–4) in gp_engine.js, `noteFor(tr, v, range, add)` con i gradi dell'accordo; manopola chord nel gruppo Melody (DETAIL), tastiera Notes larga 250 px per lasciare posto; nomi Arp → Poly in overview, ring e schemi. Da sapere: la patch va aperta dal `.maxproj` (aperta da sola non trova gli script in `code/`).
