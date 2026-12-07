@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Synth snare (gen~ gp_snare): tone + high-pass noise with snap. Mod matrix: m_<param>.",
+					"text": "Snare (gen~ gp_snare): engines 808, 909, Clap. Mod matrix: m_<engine>_<param>.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -60,7 +60,7 @@
 					"outlettype": [
 						""
 					],
-					"comment": "note / gate / mod / sound parameters",
+					"comment": "note / gate / mod / engine / sound parameters / m_*",
 					"patching_rect": [
 						20,
 						60,
@@ -186,6 +186,24 @@
 			{
 				"box": {
 					"maxclass": "newobj",
+					"text": "prepend glen",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						300,
+						200,
+						96,
+						22
+					],
+					"id": "obj-10"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
 					"text": "counter 1000000",
 					"numinlets": 5,
 					"numoutlets": 4,
@@ -201,7 +219,7 @@
 						117,
 						22
 					],
-					"id": "obj-10"
+					"id": "obj-11"
 				}
 			},
 			{
@@ -219,7 +237,7 @@
 						96,
 						22
 					],
-					"id": "obj-11"
+					"id": "obj-12"
 				}
 			},
 			{
@@ -232,27 +250,27 @@
 						""
 					],
 					"patching_rect": [
-						340,
+						380,
 						140,
 						89,
 						22
 					],
-					"id": "obj-12"
+					"id": "obj-13"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "sound parameters: see the Params in code/gp_snare.genexpr",
+					"text": "engines and parameters: other/gp_sounds_def.js, DSP in code/gp_snare.genexpr",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						340,
+						380,
 						240,
 						320,
 						20
 					],
-					"id": "obj-13"
+					"id": "obj-14"
 				}
 			},
 			{
@@ -267,7 +285,7 @@
 						30,
 						30
 					],
-					"id": "obj-14"
+					"id": "obj-15"
 				}
 			}
 		],
@@ -359,11 +377,35 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-8",
+						1
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-10",
+						0
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-7",
 						0
 					],
 					"destination": [
-						"obj-10",
+						"obj-11",
 						0
 					]
 				}
@@ -371,11 +413,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-10",
+						"obj-11",
 						0
 					],
 					"destination": [
-						"obj-11",
+						"obj-12",
 						0
 					]
 				}
@@ -383,7 +425,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-11",
+						"obj-12",
 						0
 					],
 					"destination": [
@@ -399,7 +441,7 @@
 						2
 					],
 					"destination": [
-						"obj-12",
+						"obj-13",
 						0
 					]
 				}
@@ -407,7 +449,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-12",
+						"obj-13",
 						0
 					],
 					"destination": [
@@ -435,7 +477,7 @@
 						0
 					],
 					"destination": [
-						"obj-14",
+						"obj-15",
 						0
 					]
 				}

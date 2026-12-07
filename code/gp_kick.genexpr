@@ -1,55 +1,82 @@
 // gp_kick.genexpr - Cex_GenPerf_001
-// Kick sintetica (codebox di gen~): sinusoide con inviluppo di pitch, click d'attacco, saturazione tanh.
-// Il generatore other/genera_patch.js la inserisce in patchers/gp_kick.gendsp: modifica questo file e rigenera.
-//
-// Parametri del suono: dal pannello Drum della patch principale (messaggi "<nome> <valore>").
-// Matrice di modulazione: m_<nome> = amount (-3..3, somma dei 3 slot) dal motore; il valore
-// effettivo è il parametro più amount × mod (0..1) sulla sua scala.
+// Kick (codebox di gen~) con 3 motori scelti da "engine": 0 808, 1 909, 2 FM.
+// Il generatore other/genera_patch.js la inserisce in patchers/gp_kick.gendsp e sostituisce @PARAMS e @EFF <id>
+// (Param dalla tabella other/gp_sounds_def.js; x_<nome> = parametro + amount della matrice × mod).
+// La nota della traccia dà l'altezza: 48 (C3) = 50 Hz, più Tune.
 // out1 audio
 
+Param engine(0);
 Param trig(0);      // contatore: ogni cambio è un colpo
-Param vel(1);       // 0..1
-Param note(48);     // nota della traccia: 48 (C3) = 50 Hz
-Param mod(0);       // modulazione della traccia 0..1
-Param tune(0);      // semitoni, -24..24
-Param punch(4);     // pitch all'attacco, multiplo della frequenza base (1..8)
-Param ptime(40);    // durata dell'inviluppo di pitch, ms
-Param decay(300);   // decadimento dell'ampiezza, ms
-Param drive(1.5);   // saturazione 1..10
-Param click(0.2);   // livello del click d'attacco 0..1
-Param m_tune(0);
-Param m_punch(0);
-Param m_ptime(0);
-Param m_decay(0);
-Param m_drive(0);
-Param m_click(0);
+Param vel(1);
+Param note(48);
+Param mod(0);
+Param glen(100);
+@PARAMS
 
-History ltrig(0), aenv(0), penv(0), cenv(0), ph(0), amp(0);
+History ltrig(0), aenv(0), penv(0), nenv(0), ienv(0), ph(0), ph2(0), amp(0), lpo(0), lo(0), lo2(0);
+History b1(0), b2(0);
 
 t = trig != ltrig;
 ltrig = trig;
 if (t) {
 	aenv = 1;
 	penv = 1;
-	cenv = 1;
+	nenv = 1;
+	ienv = 1;
 	ph = 0;
+	ph2 = 0;
 	amp = clamp(vel, 0, 1);
 }
+s = 0;
+tone = 12000;
+dr = 1;
 
-// valori effettivi con la modulazione: semitoni ±24, tempi ×/÷ 8, gli altri sulla loro scala
-tu = tune + m_tune * mod * 24;
-pu = clamp(punch + m_punch * mod * 7, 1, 8);
-pt = clamp(ptime * pow(2, m_ptime * mod * 3), 1, 1000);
-dc = clamp(decay * pow(2, m_decay * mod * 3), 10, 8000);
-dr = clamp(drive + m_drive * mod * 9, 1, 10);
-ck = clamp(click + m_click * mod, 0, 1);
+if (engine < 0.5) {
+	// ---- 808: sinusoide con caduta di pitch, click, coda lunga ----
+	@EFF k8
+	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+	penv = penv * exp(-4.6 / mstosamps(x_ptime));
+	nenv = nenv * exp(-6.9 / mstosamps(4));
+	f = 50 * pow(2, (note - 48 + x_tune) / 12) * (1 + (x_punch - 1) * penv);
+	ph = wrap(ph + f / samplerate, 0, 1);
+	s = sin(ph * twopi) * aenv + x_click * nenv * noise();
+	tone = x_tone;
+	dr = x_drive;
+} else if (engine < 1.5) {
+	// ---- 909: sinusoide più secca, attacco di rumore in passa-banda ----
+	@EFF k9
+	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+	penv = penv * exp(-4.6 / mstosamps(x_ptime));
+	nenv = nenv * exp(-6.9 / mstosamps(x_ndec));
+	f = 50 * pow(2, (note - 48 + x_tune) / 12) * (1 + (x_punch - 1) * penv * penv);
+	ph = wrap(ph + f / samplerate, 0, 1);
+	// passa-banda del rumore (SVF, Q circa 1)
+	g = tan(pi * min(x_ntone, samplerate * 0.45) / samplerate);
+	a1 = 1 / (1 + g * (g + 1));
+	v3 = noise() - b2;
+	v1 = a1 * b1 + g * a1 * v3;
+	v2 = b2 + g * a1 * b1 + g * g * a1 * v3;
+	b1 = 2 * v1 - b1;
+	b2 = 2 * v2 - b2;
+	s = sin(ph * twopi) * aenv + x_noise * nenv * v1 * 2;
+	tone = x_tone;
+	dr = x_drive;
+} else {
+	// ---- FM: portante con caduta di pitch, modulatore con indice che decade e feedback ----
+	@EFF kf
+	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+	penv = penv * exp(-4.6 / mstosamps(x_ptime));
+	ienv = ienv * exp(-6.9 / mstosamps(x_idec));
+	f = 50 * pow(2, (note - 48 + x_tune) / 12) * (1 + (x_punch - 1) * penv);
+	ph = wrap(ph + f / samplerate, 0, 1);
+	ph2 = wrap(ph2 + f * x_ratio / samplerate, 0, 1);
+	m = sin(twopi * ph2 + x_fb * 1.5 * (lo + lo2));
+	lo2 = lo;
+	lo = m;
+	s = sin(twopi * ph + x_index * ienv * m) * aenv;
+	dr = x_drive;
+}
 
-// decadimenti esponenziali: -60 dB in "decay" ms, -40 dB in "ptime" ms, click di 4 ms
-aenv = aenv * exp(-6.9 / mstosamps(dc));
-penv = penv * exp(-4.6 / mstosamps(pt));
-cenv = cenv * exp(-6.9 / mstosamps(4));
-
-f = 50 * pow(2, (note - 48 + tu) / 12) * (1 + (pu - 1) * penv);
-ph = wrap(ph + f / samplerate, 0, 1);
-s = sin(ph * twopi) * aenv + ck * cenv * noise();
-out1 = tanh(s * dr) / tanh(dr) * amp * 0.8;
+// tono (passa-basso a un polo) e saturazione
+lpo = lpo + (s - lpo) * (1 - exp(-twopi * min(tone, samplerate * 0.45) / samplerate));
+out1 = tanh(lpo * dr) / tanh(dr) * amp * 0.8;

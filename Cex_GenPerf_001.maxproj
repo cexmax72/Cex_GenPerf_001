@@ -44,6 +44,10 @@
 				"kind": "gendsp",
 				"local": 1
 			},
+			"gp_synth.gendsp": {
+				"kind": "gendsp",
+				"local": 1
+			},
 			"gp_kick.gendsp": {
 				"kind": "gendsp",
 				"local": 1
@@ -75,6 +79,10 @@
 				"local": 1
 			},
 			"gp_launchpad.js": {
+				"kind": "javascript",
+				"local": 1
+			},
+			"gp_sound.js": {
 				"kind": "javascript",
 				"local": 1
 			},

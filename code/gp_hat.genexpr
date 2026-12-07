@@ -1,67 +1,95 @@
 // gp_hat.genexpr - Cex_GenPerf_001
-// Hihat sintetico (codebox di gen~): rumore e/o sei onde quadre stile 808 ("metal"),
-// filtro passa-alto risonante a variabile di stato (TPT), inviluppo esponenziale.
-// Il generatore other/genera_patch.js lo inserisce in patchers/gp_hat.gendsp: modifica questo file e rigenera.
-//
-// Parametri del suono: dal pannello Drum della patch principale (messaggi "<nome> <valore>").
-// Matrice di modulazione: m_<nome> = amount (-3..3) dal motore, applicato con mod (0..1).
+// Hihat (codebox di gen~) con 3 motori scelti da "engine": 0 808, 1 Noise, 2 FM.
+// Il generatore other/genera_patch.js la inserisce in patchers/gp_hat.gendsp e sostituisce @PARAMS e @EFF <id>
+// (Param dalla tabella other/gp_sounds_def.js; x_<nome> = parametro + amount della matrice × mod).
+// La nota della traccia sposta le frequenze: 48 (C3) = valore della manopola, 2..10 kHz al massimo.
 // out1 audio
 
-Param trig(0);      // contatore: ogni cambio è un colpo
-Param vel(1);       // 0..1
-Param note(48);     // nota della traccia: il taglio segue la nota (48 = C3 = Tone, +12 = un'ottava sopra)
-Param mod(0);       // modulazione della traccia 0..1
-Param tone(6000);   // taglio del passa-alto, Hz (2000..10000; anche l'altezza delle onde quadre)
-Param decay(60);    // decadimento, ms (corto = chiuso, lungo = aperto)
-Param reso(0.3);    // risonanza del filtro 0..0.95
-Param metal(0.3);   // 0 solo rumore, 1 solo onde quadre
-Param m_tone(0);
-Param m_decay(0);
-Param m_reso(0);
-Param m_metal(0);
+Param engine(0);
+Param trig(0);
+Param vel(1);
+Param note(48);
+Param mod(0);
+Param glen(100);
+@PARAMS
 
-History ltrig(0), env(0), amp(0), ic1(0), ic2(0);
-History p1(0), p2(0), p3(0), p4(0), p5(0), p6(0);
+History ltrig(0), aenv(0), atk(1), amp(0);
+History p1(0), p2(0), p3(0), p4(0), p5(0), p6(0), ph(0), ph2(0), lo(0), lo2(0);
+History h1(0), h2(0), hp1(0);
 
 t = trig != ltrig;
 ltrig = trig;
 if (t) {
-	env = 1;
+	aenv = 1;
+	atk = 0;
 	amp = clamp(vel, 0, 1);
 }
+nt = pow(2, (note - 48) / 12);
+s = 0;
+dr = 1;
+at = 0;
+hpf = 2000;
 
-sr = samplerate;
-to = clamp(tone * pow(2, m_tone * mod * 2), 1000, 12000);
-dc = clamp(decay * pow(2, m_decay * mod * 3), 5, 6000);
-rs = clamp(reso + m_reso * mod, 0, 0.95);
-mt = clamp(metal + m_metal * mod, 0, 1);
+if (engine < 0.5) {
+	// ---- 808: sei quadre metalliche + rumore, passa-alto risonante ----
+	@EFF h8
+	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+	fb = clamp(x_tone * nt, 2000, 10000) / 7000 * x_spread;
+	p1 = wrap(p1 + 205.3 * fb * 1.4 / samplerate, 0, 1);
+	p2 = wrap(p2 + 304.4 * fb * 1.4 / samplerate, 0, 1);
+	p3 = wrap(p3 + 369.6 * fb * 1.4 / samplerate, 0, 1);
+	p4 = wrap(p4 + 522.7 * fb * 1.4 / samplerate, 0, 1);
+	p5 = wrap(p5 + 540.0 * fb * 1.4 / samplerate, 0, 1);
+	p6 = wrap(p6 + 800.0 * fb * 1.4 / samplerate, 0, 1);
+	sq = ((p1 < 0.5) + (p2 < 0.5) + (p3 < 0.5) + (p4 < 0.5) + (p5 < 0.5) + (p6 < 0.5)) / 3 - 1;
+	src = mix(noise(), sq, x_metal);
+	// passa-alto risonante (SVF)
+	fc = clamp(x_tone * nt, 2000, 10000);
+	g = tan(pi * min(fc, samplerate * 0.45) / samplerate);
+	kq = 2 - 2 * x_reso;
+	a1 = 1 / (1 + g * (g + kq));
+	v3 = src - h2;
+	v1 = a1 * h1 + g * a1 * v3;
+	v2 = h2 + g * a1 * h1 + g * g * a1 * v3;
+	h1 = 2 * v1 - h1;
+	h2 = 2 * v2 - h2;
+	s = (src - kq * v1 - v2) * aenv;
+	at = x_att;
+	dr = x_drive;
+	hpf = 2000;
+} else if (engine < 1.5) {
+	// ---- Noise: rumore in passa-banda + passa-alto, curva di decadimento regolabile ----
+	@EFF hn
+	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+	fc = clamp(x_freq * nt, 2000, 10000);
+	g = tan(pi * min(fc, samplerate * 0.45) / samplerate);
+	kq = 1 / x_q;
+	a1 = 1 / (1 + g * (g + kq));
+	v3 = noise() - h2;
+	v1 = a1 * h1 + g * a1 * v3;
+	v2 = h2 + g * a1 * h1 + g * g * a1 * v3;
+	h1 = 2 * v1 - h1;
+	h2 = 2 * v2 - h2;
+	s = v1 * kq * 2 * pow(aenv, x_shape);
+	at = x_att;
+	dr = x_drive;
+	hpf = x_hp;
+} else {
+	// ---- FM: portante e modulatore inarmonici con feedback (verso il piatto) ----
+	@EFF hf
+	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+	fc = clamp(x_tone * nt, 2000, 10000);
+	ph = wrap(ph + fc / samplerate, 0, 1);
+	ph2 = wrap(ph2 + fc * x_ratio / samplerate, 0, 1);
+	m = sin(twopi * ph2 + x_fb * 2 * (lo + lo2));
+	lo2 = lo;
+	lo = m;
+	s = sin(twopi * ph + x_index * m) * aenv;
+	at = x_att;
+	hpf = x_hp;
+}
 
-env = env * exp(-6.9 / mstosamps(dc));
-
-// sei onde quadre alle frequenze della 808, scalate con Tone
-r = to / 8000 / sr;
-p1 = wrap(p1 + 205.3 * r, 0, 1);
-p2 = wrap(p2 + 304.4 * r, 0, 1);
-p3 = wrap(p3 + 369.6 * r, 0, 1);
-p4 = wrap(p4 + 522.7 * r, 0, 1);
-p5 = wrap(p5 + 540.0 * r, 0, 1);
-p6 = wrap(p6 + 800.0 * r, 0, 1);
-sq = (p1 < 0.5 ? 1 : -1) + (p2 < 0.5 ? 1 : -1) + (p3 < 0.5 ? 1 : -1)
-	+ (p4 < 0.5 ? 1 : -1) + (p5 < 0.5 ? 1 : -1) + (p6 < 0.5 ? 1 : -1);
-x = noise() * (1 - mt) + sq / 6 * mt;
-
-// passa-alto risonante
-fc = clamp(to * pow(2, (note - 48) / 12), 500, sr * 0.45);
-g = tan(pi * fc / sr);
-k = 2 - 2 * rs;
-a1 = 1 / (1 + g * (g + k));
-a2 = g * a1;
-a3 = g * a2;
-v3 = x - ic2;
-v1 = a1 * ic1 + a2 * v3;
-v2 = ic2 + a2 * ic1 + a3 * v3;
-ic1 = 2 * v1 - ic1;
-ic2 = 2 * v2 - ic2;
-hp = x - k * v1 - v2;
-
-out1 = hp * env * amp * 0.7;
+// attacco lineare e passa-alto finale a un polo
+atk = min(atk + 1 / max(mstosamps(at), 1), 1);
+hp1 = hp1 + (s - hp1) * (1 - exp(-twopi * min(hpf, samplerate * 0.45) / samplerate));
+out1 = tanh((s - hp1) * dr) / tanh(dr) * atk * amp * 0.6;

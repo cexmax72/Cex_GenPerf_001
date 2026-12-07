@@ -1,0 +1,245 @@
+// gp_synth.genexpr - Cex_GenPerf_001
+// Voce synth mono (codebox di gen~) con 4 motori scelti da "engine": 0 VA, 1 FM, 2 Pluck, 3 Macro.
+// Il generatore other/genera_patch.js la inserisce in patchers/gp_synth.gendsp e sostituisce:
+//   @PARAMS     i Param di tutti i motori (tabella other/gp_sounds_def.js) e i loro amount m_<id>_<nome>
+//   @EFF <id>   i valori effettivi x_<nome> = parametro + amount × mod sulla scala del parametro
+//   @<MACRO>    i blocchi definiti qui sotto tra //@macro e //@endmacro
+// Messaggi dalla voce gp.synth~: note, vel, glen (durata del gate in ms), trig (contatore: ogni cambio
+// è una nota), mod (0..1), engine, i parametri del pannello Sound e gli amount della matrice.
+// out1 audio
+
+// saw a banda limitata: correzione polyBLEP
+blep(p, dt) {
+	r = 0;
+	if (p < dt) {
+		x = p / dt;
+		r = x + x - x * x - 1;
+	} else if (p > 1 - dt) {
+		x = (p - 1) / dt;
+		r = x * x + x + x + 1;
+	}
+	return r;
+}
+
+Param engine(0);
+Param trig(0);
+Param vel(1);
+Param note(48);
+Param mod(0);
+Param glen(100);
+@PARAMS
+
+History ltrig(0), gtime(0), nsm(48), aenv(0), stage(0), amp(1);
+History ph1(0), ph2(0), ph3(0), ph4(0), ph5(0), ph6(0);
+History ic1(0), ic2(0), fa1(0), fa2(0), fb1(0), fb2(0);
+History ienv(0), lo4(0), lo2(0), ecnt(0), elp(0), lpz(0), lpz2(0);
+Delay str(9600);
+Delay str2(9600);
+Delay pdl(9600);
+
+//@macro COMMON
+// glide sull'altezza (in semitoni) e inviluppo ADSR; il gate resta aperto per glen ms
+gc = exp(-1 / mstosamps(max(x_glide, 0.3)));
+nsm = note + (nsm - note) * gc;
+f = mtof(nsm);
+if (t) stage = 1;
+if (stage == 1) {
+	aenv = aenv + 1 / mstosamps(x_att);
+	if (aenv >= 1) {
+		aenv = 1;
+		stage = 2;
+	}
+} else if (stage == 2) {
+	aenv = x_sus + (aenv - x_sus) * exp(-6.9 / mstosamps(x_dec));
+}
+if (gate == 0 && stage > 0 && stage < 3) stage = 3;
+if (stage == 3) {
+	aenv = aenv * exp(-6.9 / mstosamps(x_rel));
+	if (aenv < 0.00001) {
+		aenv = 0;
+		stage = 0;
+	}
+}
+//@endmacro
+
+//@macro SVF
+// filtro a variabili di stato (Cytomic, ZDF) su "fin": fc, kq -> lp, bp, hp
+g = tan(pi * min(fc, samplerate * 0.45) / samplerate);
+a1 = 1 / (1 + g * (g + kq));
+a2 = g * a1;
+a3 = g * a2;
+v3 = fin - ic2;
+v1 = a1 * ic1 + a2 * v3;
+v2 = ic2 + a2 * ic1 + a3 * v3;
+ic1 = 2 * v1 - ic1;
+ic2 = 2 * v2 - ic2;
+lp = v2;
+bp = v1;
+hp = fin - kq * v1 - v2;
+//@endmacro
+
+t = trig != ltrig;
+ltrig = trig;
+if (t) {
+	gtime = mstosamps(glen);
+	amp = clamp(vel, 0, 1);
+	ienv = 1;
+	ecnt = 0;
+}
+gate = gtime > 0;
+gtime = max(gtime - 1, 0);
+s = 0;
+
+if (engine < 0.5) {
+	// ---- VA: 2 oscillatori (saw / quadra / triangolo), sub, rumore, filtro LP/BP/HP, drive ----
+	@EFF va
+	@COMMON
+	dt = f / samplerate;
+	ph1 = wrap(ph1 + dt, 0, 1);
+	sw1 = 2 * ph1 - 1 - blep(ph1, dt);
+	sq1 = (ph1 < 0.5 ? 1 : -1) + blep(ph1, dt) - blep(wrap(ph1 + 0.5, 0, 1), dt);
+	tr1 = 1 - 4 * abs(ph1 - 0.5);
+	o1 = x_shape < 0.5 ? mix(sw1, sq1, x_shape * 2) : mix(sq1, tr1, x_shape * 2 - 1);
+	dt2 = dt * pow(2, x_detune / 1200);
+	ph2 = wrap(ph2 + dt2, 0, 1);
+	sw2 = 2 * ph2 - 1 - blep(ph2, dt2);
+	sq2 = (ph2 < 0.5 ? 1 : -1) + blep(ph2, dt2) - blep(wrap(ph2 + 0.5, 0, 1), dt2);
+	tr2 = 1 - 4 * abs(ph2 - 0.5);
+	o2 = x_shape < 0.5 ? mix(sw2, sq2, x_shape * 2) : mix(sq2, tr2, x_shape * 2 - 1);
+	ph3 = wrap(ph3 + dt * 0.5, 0, 1);
+	sb = ph3 < 0.5 ? 1 : -1;
+	fin = 0.5 * (o1 + o2) + x_sub * sb * 0.7 + x_noise * noise() * 0.6;
+	fc = clamp(x_cut * pow(2, x_fenv * aenv * 5), 20, 18000);
+	kq = 2 - 1.96 * x_reso;
+	@SVF
+	y = x_mode < 0.5 ? lp : (x_mode < 1.5 ? bp : hp);
+	s = tanh(y * x_drive) / tanh(x_drive) * aenv * 0.5;
+} else if (engine < 1.5) {
+	// ---- FM: 4 operatori sinusoidali, 8 algoritmi, feedback sull'operatore 4 ----
+	@EFF fm
+	@COMMON
+	ienv = ienv * exp(-6.9 / mstosamps(x_idec));
+	ix = x_index * ((1 - x_ienv) + x_ienv * ienv);
+	ph1 = wrap(ph1 + f * x_r1 / samplerate, 0, 1);
+	ph2 = wrap(ph2 + f * x_r2 / samplerate, 0, 1);
+	ph3 = wrap(ph3 + f * x_r3 / samplerate, 0, 1);
+	ph4 = wrap(ph4 + f * x_r4 / samplerate, 0, 1);
+	// collegamenti modulatore > portante e portanti udibili per algoritmo
+	al = x_algo;
+	m43 = al == 1 || al == 3 || al == 4 || al == 5 || al == 6;
+	m42 = al == 2 || al == 5;
+	m41 = al == 5;
+	m32 = al == 1 || al == 2;
+	m31 = al == 3;
+	m21 = al == 1 || al == 2 || al == 3 || al == 4 || al == 7;
+	c2 = al == 5 || al == 6 || al == 8;
+	c3 = al == 4 || al == 5 || al == 6 || al == 7 || al == 8;
+	c4 = al == 7 || al == 8;
+	o4 = sin(twopi * ph4 + x_fb * 3 * 0.5 * (lo4 + lo2));
+	lo2 = lo4;
+	lo4 = o4;
+	o3 = sin(twopi * ph3 + ix * m43 * o4);
+	o2 = sin(twopi * ph2 + ix * (m42 * o4 + m32 * o3));
+	o1 = sin(twopi * ph1 + ix * (m41 * o4 + m31 * o3 + m21 * o2));
+	s = (o1 + c2 * o2 + c3 * o3 + c4 * o4) / (1 + c2 + c3 + c4) * aenv * 0.6;
+} else if (engine < 2.5) {
+	// ---- Pluck: Karplus-Strong con eccitazione filtrata, posizione, smorzamento, seconda corda ----
+	@EFF pl
+	@COMMON
+	per = clamp(samplerate / f, 2, 9000);
+	per2 = clamp(per / pow(2, x_detune / 1200), 2, 9000);
+	// eccitazione: un periodo di rumore (Excite 0) o un colpo secco (Excite 1), poi filtrata da Color
+	ex = 0;
+	if (ecnt < per) {
+		ex = noise() * (1 - x_excite) + (ecnt < 2 ? 3 : 0) * x_excite;
+		ecnt = ecnt + 1;
+	}
+	elp = elp + (ex - elp) * (1 - exp(-twopi * x_color / samplerate));
+	pdl.write(elp);
+	exc = elp - pdl.read(max(x_pos * per, 1), interp="linear");
+	gl = exp(-6.9 * per / mstosamps(x_ring));
+	dc = 1 - x_damp * 0.95;
+	y1 = str.read(per, interp="linear");
+	lpz = lpz + (y1 - lpz) * dc;
+	str.write(exc + lpz * gl);
+	gl2 = exp(-6.9 * per2 / mstosamps(x_ring));
+	y2 = str2.read(per2, interp="linear");
+	lpz2 = lpz2 + (y2 - lpz2) * dc;
+	str2.write(exc + lpz2 * gl2);
+	s = tanh((y1 + y2) * 0.6) * aenv * 0.7;
+} else {
+	// ---- Macro: 5 modelli con Timbre / Harmonics / Morph, poi passa-basso ----
+	@EFF mc
+	@COMMON
+	dt = f / samplerate;
+	md = x_model;
+	o = 0;
+	if (md < 0.5) {
+		// supersaw: 5 saw, Harmonics = apertura, Timbre = livello delle laterali, Morph = sub
+		sp = x_harm * 0.04;
+		ph1 = wrap(ph1 + dt, 0, 1);
+		ph2 = wrap(ph2 + dt * (1 + sp), 0, 1);
+		ph3 = wrap(ph3 + dt * (1 - sp), 0, 1);
+		ph4 = wrap(ph4 + dt * (1 + sp * 2.3), 0, 1);
+		ph5 = wrap(ph5 + dt * (1 - sp * 2.1), 0, 1);
+		ph6 = wrap(ph6 + dt * 0.5, 0, 1);
+		c = 2 * ph1 - 1 - blep(ph1, dt);
+		sd = (2 * ph2 - 1) + (2 * ph3 - 1) + (2 * ph4 - 1) + (2 * ph5 - 1);
+		o = (c + x_timbre * sd * 0.6) / (1 + x_timbre * 1.5) + x_morph * (ph6 < 0.5 ? 0.6 : -0.6);
+	} else if (md < 1.5) {
+		// wavefolder: Morph = sinusoide / triangolo, Timbre = guadagno del fold, Harmonics = asimmetria
+		ph1 = wrap(ph1 + dt, 0, 1);
+		b = mix(sin(twopi * ph1), 1 - 4 * abs(ph1 - 0.5), x_morph);
+		o = sin(pi * 0.5 * (b * (1 + x_timbre * 8) + x_harm * 2));
+	} else if (md < 2.5) {
+		// formanti: saw in due passa-banda (F1, F2) che seguono le vocali a-e-i-o-u
+		ph1 = wrap(ph1 + dt, 0, 1);
+		src = 2 * ph1 - 1 - blep(ph1, dt);
+		vi = x_timbre * 3.999;
+		i0 = floor(vi);
+		fr = vi - i0;
+		f1 = mix(selector(i0 + 1, 730, 530, 270, 570, 300), selector(i0 + 2, 730, 530, 270, 570, 300), fr);
+		f2 = mix(selector(i0 + 1, 1090, 1840, 2290, 840, 870), selector(i0 + 2, 1090, 1840, 2290, 840, 870), fr);
+		sh = pow(2, (x_harm - 0.5) * 2);
+		kf = 1 / (2 + x_morph * 18);
+		gf1 = tan(pi * min(f1 * sh, samplerate * 0.45) / samplerate);
+		af1 = 1 / (1 + gf1 * (gf1 + kf));
+		w3 = src - fa2;
+		w1 = af1 * fa1 + gf1 * af1 * w3;
+		w2 = fa2 + gf1 * af1 * fa1 + gf1 * gf1 * af1 * w3;
+		fa1 = 2 * w1 - fa1;
+		fa2 = 2 * w2 - fa2;
+		gf2 = tan(pi * min(f2 * sh, samplerate * 0.45) / samplerate);
+		af2 = 1 / (1 + gf2 * (gf2 + kf));
+		u3 = src - fb2;
+		u1 = af2 * fb1 + gf2 * af2 * u3;
+		u2 = fb2 + gf2 * af2 * fb1 + gf2 * gf2 * af2 * u3;
+		fb1 = 2 * u1 - fb1;
+		fb2 = 2 * u2 - fb2;
+		o = (w1 + u1 * 0.7) * (1 + x_morph * 2);
+	} else if (md < 3.5) {
+		// FM a 2 operatori: Harmonics = rapporto (0.5 .. 7), Timbre = indice, Morph = feedback
+		ri = floor(x_harm * 6.999) + 1;
+		rt = selector(ri, 0.5, 1, 2, 3, 4, 5, 7);
+		ph1 = wrap(ph1 + dt, 0, 1);
+		ph2 = wrap(ph2 + dt * rt, 0, 1);
+		m = sin(twopi * ph2 + x_morph * 3 * lo4);
+		lo4 = m;
+		o = sin(twopi * ph1 + x_timbre * 8 * m);
+	} else {
+		// hard sync: master a f, slave a f × (1 .. 8); Morph = saw / quadra, Harmonics = livello del master
+		ph1 = ph1 + dt;
+		rs = ph1 >= 1;
+		ph1 = wrap(ph1, 0, 1);
+		ph2 = rs ? 0 : wrap(ph2 + dt * (1 + x_timbre * 7), 0, 1);
+		sl = mix(2 * ph2 - 1, ph2 < 0.5 ? 1 : -1, x_morph);
+		o = sl + x_harm * (2 * ph1 - 1 - blep(ph1, dt));
+	}
+	fin = o;
+	fc = x_cut;
+	kq = 2 - 1.96 * x_reso;
+	@SVF
+	s = tanh(lp) * aenv * 0.5;
+}
+
+out1 = s * amp;

@@ -1,30 +1,20 @@
 // gp_snare.genexpr - Cex_GenPerf_001
-// Snare sintetica (codebox di gen~): tono sinusoidale con leggera caduta di pitch + rumore passa-alto
-// (filtro a variabile di stato TPT) con un colpo corto all'attacco (snap).
-// Il generatore other/genera_patch.js la inserisce in patchers/gp_snare.gendsp: modifica questo file e rigenera.
-//
-// Parametri del suono: dal pannello Drum della patch principale (messaggi "<nome> <valore>").
-// Matrice di modulazione: m_<nome> = amount (-3..3) dal motore, applicato con mod (0..1).
+// Snare (codebox di gen~) con 3 motori scelti da "engine": 0 808, 1 909, 2 Clap.
+// Il generatore other/genera_patch.js la inserisce in patchers/gp_snare.gendsp e sostituisce @PARAMS e @EFF <id>
+// (Param dalla tabella other/gp_sounds_def.js; x_<nome> = parametro + amount della matrice × mod).
+// La nota della traccia dà l'altezza dei toni: 48 (C3) = 180 Hz, più Tune.
 // out1 audio
 
-Param trig(0);      // contatore: ogni cambio è un colpo
-Param vel(1);       // 0..1
-Param note(48);     // nota della traccia: 48 (C3) = tono a 180 Hz
-Param mod(0);       // modulazione della traccia 0..1
-Param tune(0);      // semitoni, -24..24
-Param tdec(80);     // decadimento del tono, ms
-Param ndec(180);    // decadimento del rumore, ms
-Param color(1800);  // taglio del passa-alto sul rumore, Hz
-Param mix(0.5);     // 0 solo tono, 1 solo rumore
-Param snap(0.3);    // colpo di rumore molto corto all'attacco 0..1
-Param m_tune(0);
-Param m_tdec(0);
-Param m_ndec(0);
-Param m_color(0);
-Param m_mix(0);
-Param m_snap(0);
+Param engine(0);
+Param trig(0);
+Param vel(1);
+Param note(48);
+Param mod(0);
+Param glen(100);
+@PARAMS
 
-History ltrig(0), tenv(0), nenv(0), senv(0), ph(0), amp(0), ic1(0), ic2(0);
+History ltrig(0), tenv(0), nenv(0), senv(0), penv(0), ph(0), ph2(0), amp(0), nlp(0);
+History b1(0), b2(0), cnt(0), benv(0);
 
 t = trig != ltrig;
 ltrig = trig;
@@ -32,40 +22,76 @@ if (t) {
 	tenv = 1;
 	nenv = 1;
 	senv = 1;
+	penv = 1;
+	benv = 1;
 	ph = 0;
+	ph2 = 0;
+	cnt = 0;
 	amp = clamp(vel, 0, 1);
 }
+s = 0;
+dr = 1;
 
-sr = samplerate;
-tu = tune + m_tune * mod * 24;
-td = clamp(tdec * pow(2, m_tdec * mod * 3), 5, 4000);
-nd = clamp(ndec * pow(2, m_ndec * mod * 3), 5, 8000);
-co = clamp(color * pow(2, m_color * mod * 3), 50, sr * 0.45);
-mx = clamp(mix + m_mix * mod, 0, 1);
-sn = clamp(snap + m_snap * mod, 0, 1);
+if (engine < 0.5) {
+	// ---- 808: due toni + rumore passa-alto + snap ----
+	@EFF s8
+	tenv = tenv * exp(-6.9 / mstosamps(x_tdec));
+	nenv = nenv * exp(-6.9 / mstosamps(x_ndec));
+	senv = senv * exp(-6.9 / mstosamps(3));
+	f = 180 * pow(2, (note - 48 + x_tune) / 12);
+	ph = wrap(ph + f / samplerate, 0, 1);
+	ph2 = wrap(ph2 + f * x_ratio / samplerate, 0, 1);
+	tn = (sin(twopi * ph) + 0.6 * sin(twopi * ph2)) * 0.6 * tenv;
+	nz = noise();
+	nlp = nlp + (nz - nlp) * (1 - exp(-twopi * min(x_color, samplerate * 0.45) / samplerate));
+	nh = nz - nlp;
+	s = mix(tn, nh * nenv, x_mix) + x_snap * senv * nz;
+	dr = x_drive;
+} else if (engine < 1.5) {
+	// ---- 909: tono con caduta di pitch + rumore in passa-banda ----
+	@EFF s9
+	tenv = tenv * exp(-6.9 / mstosamps(x_tdec));
+	nenv = nenv * exp(-6.9 / mstosamps(x_ndec));
+	senv = senv * exp(-6.9 / mstosamps(3));
+	penv = penv * exp(-4.6 / mstosamps(x_ptime));
+	f = 180 * pow(2, (note - 48 + x_tune) / 12) * (1 + (x_punch - 1) * penv);
+	ph = wrap(ph + f / samplerate, 0, 1);
+	tn = sin(twopi * ph) * tenv;
+	nz = noise();
+	g = tan(pi * min(x_ntone, samplerate * 0.45) / samplerate);
+	kq = 1 / x_nq;
+	a1 = 1 / (1 + g * (g + kq));
+	v3 = nz - b2;
+	v1 = a1 * b1 + g * a1 * v3;
+	v2 = b2 + g * a1 * b1 + g * g * a1 * v3;
+	b1 = 2 * v1 - b1;
+	b2 = 2 * v2 - b2;
+	s = mix(tn, v1 * kq * 2 * nenv, x_mix) + x_snap * senv * nz;
+	dr = 1.3;
+} else {
+	// ---- Clap: N battiti di rumore distanziati di Spread ms + coda, in passa-banda ----
+	@EFF sc
+	sp = mstosamps(x_spread);
+	cnt = cnt + 1;
+	// a ogni battito (fino a Bursts) l'inviluppo del battito riparte
+	k = floor(cnt / sp);
+	if (cnt - k * sp < 1 && k > 0 && k < x_bursts) benv = 1;
+	benv = benv * exp(-6.9 / mstosamps(x_bdec));
+	// la coda parte dopo l'ultimo battito
+	if (k < x_bursts - 1) nenv = 1;
+	else nenv = nenv * exp(-6.9 / mstosamps(x_decay));
+	nz = noise();
+	g = tan(pi * min(x_tone, samplerate * 0.45) / samplerate);
+	kq = 1 / x_q;
+	a1 = 1 / (1 + g * (g + kq));
+	v3 = nz - b2;
+	v1 = a1 * b1 + g * a1 * v3;
+	v2 = b2 + g * a1 * b1 + g * g * a1 * v3;
+	b1 = 2 * v1 - b1;
+	b2 = 2 * v2 - b2;
+	bp = v1 * kq * 2.5;
+	s = bp * ((1 - x_mix) * benv + x_mix * nenv * 0.7);
+	dr = x_drive;
+}
 
-tenv = tenv * exp(-6.9 / mstosamps(td));
-nenv = nenv * exp(-6.9 / mstosamps(nd));
-senv = senv * exp(-6.9 / mstosamps(12));
-
-// tono
-f = 180 * pow(2, (note - 48 + tu) / 12) * (1 + 0.5 * tenv * tenv);
-ph = wrap(ph + f / sr, 0, 1);
-tone = sin(ph * twopi) * tenv;
-
-// rumore passa-alto
-g = tan(pi * co / sr);
-k = 1.2;
-a1 = 1 / (1 + g * (g + k));
-a2 = g * a1;
-a3 = g * a2;
-x = noise();
-v3 = x - ic2;
-v1 = a1 * ic1 + a2 * v3;
-v2 = ic2 + a2 * ic1 + a3 * v3;
-ic1 = 2 * v1 - ic1;
-ic2 = 2 * v2 - ic2;
-hp = x - k * v1 - v2;
-nz = hp * (nenv + sn * senv * 1.5);
-
-out1 = (tone * (1 - mx) + nz * mx) * amp * 0.9;
+out1 = tanh(s * dr) / tanh(dr) * amp * 0.7;

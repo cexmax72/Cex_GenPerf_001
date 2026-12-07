@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUTDIR = path.resolve(__dirname, '..', 'patchers');
+const { SOUNDS, KIND } = require('./gp_sounds_def.js');
 
 // ---------- inlet/outlet degli oggetti usati ----------
 function io(text) {
@@ -21,7 +22,7 @@ function io(text) {
 		'metro': [2, 1], 'loadbang': [1, 1], 'closebang': [1, 1], 'prepend': [1, 1], 'mtof': [1, 1],
 		't': [1, nargs], 'trigger': [1, nargs],
 		'pack': [Math.max(1, nargs), 1], 'unpack': [1, Math.max(1, nargs)],
-		'delay': [2, 1], 'f': [2, 1], '*': [2, 1], 'scale': [6, 1],
+		'delay': [2, 1], 'f': [2, 1], '*': [2, 1], '+': [2, 1], 'scale': [6, 1],
 		'buffer~': [1, 2], 'midiin': [1, 1], 'midiout': [1, 0], 'info~': [1, 10], 'zl.slice': [2, 2], 'clip': [3, 1], 'patcherargs': [1, 2],
 		'sig~': [1, 1, [S]], 'line~': [2, 2, [S, 'bang']], 'saw~': [2, 1, [S]], 'rect~': [3, 1, [S]],
 		'cycle~': [2, 1, [S]], 'lores~': [3, 1, [S]], '*~': [2, 1, [S]], 'noise~': [1, 1, [S]],
@@ -40,6 +41,7 @@ function io(text) {
 	}
 	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_roto')) return [2, 2, ['', '']];
+	if (c === 'v8' && text.includes('gp_sound')) return [1, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
@@ -179,6 +181,11 @@ class Patcher {
 		if (b) b.box.hint = text;
 		return id;
 	}
+	hide(id) {
+		const b = this.boxes.find(x => x.box.id === id);
+		if (b) b.box.hidden = 1;
+		return id;
+	}
 	link(a, ao, b, bi) {
 		this.lines.push({ patchline: { source: [a, ao], destination: [b, bi] } });
 	}
@@ -203,6 +210,22 @@ class Patcher {
 	}
 }
 
+// scrive in code/gp_engine.js, tra // <SOUNDS> e // </SOUNDS>, le destinazioni della matrice per motore
+function writeEngineTable() {
+	const f = path.resolve(__dirname, '..', 'code', 'gp_engine.js');
+	let src = fs.readFileSync(f, 'utf8');
+	const dests = {};
+	for (const k of Object.keys(SOUNDS)) dests[k] = SOUNDS[k].engines.map(e => e.params.map(p => [e.id + '_' + p[0], p[1]]));
+	const engDefault = KIND.map((k, i) => (SOUNDS[k] ? SOUNDS[k].defaults[SOUNDS[k].tracks.indexOf(i + 1)] : 0));
+	const block = '// <SOUNDS> generato da other/genera_patch.js (tabella other/gp_sounds_def.js): non modificare a mano\n' +
+		'const SOUND_DESTS = ' + JSON.stringify(dests) + ';\n' +
+		'const ENG_DEFAULT = ' + JSON.stringify(engDefault) + ';\n// </SOUNDS>';
+	if (!/\/\/ <SOUNDS>[\s\S]*?\/\/ <\/SOUNDS>/.test(src)) throw new Error('marcatori <SOUNDS> mancanti in gp_engine.js');
+	src = src.replace(/\/\/ <SOUNDS>[\s\S]*?\/\/ <\/SOUNDS>/, block);
+	fs.writeFileSync(f, src);
+	console.log('scritto', f, '(tabella dei motori)');
+}
+
 // ---------- voci (abstraction) ----------
 // Tutte le voci ricevono i messaggi del motore senza il numero di traccia:
 //   note <n>   |   gate <vel> <ms>   |   mod <0..1>
@@ -212,73 +235,79 @@ function header(P, title, desc) {
 	P.comment(desc, 20, 32, 600);
 }
 
-function synth() {
-	const P = new Patcher([120, 120, 760, 520]);
-	header(P, 'gp.synth~', 'Synth voice: saw + square sub, lores~ filter, envelope from gate. Mod matrix: m_cutoff.');
-	const inl = P.inlet(20, 60, 'note / gate / mod / m_cutoff');
-	const rt = P.obj('route note gate mod m_cutoff', 20, 100);
-	P.link(inl, 0, rt, 0);
-	// pitch con glide
-	const mt = P.obj('mtof', 20, 140);
-	const gl = P.msg('$1 30', 20, 170);
-	const ln = P.obj('line~', 20, 200);
-	const saw = P.obj('saw~', 20, 240);
-	const half = P.obj('*~ 0.5', 100, 240);
-	const sub = P.obj('rect~', 100, 270);
-	P.link(rt, 0, mt, 0); P.link(mt, 0, gl, 0); P.link(gl, 0, ln, 0);
-	P.link(ln, 0, saw, 0); P.link(ln, 0, half, 0); P.link(half, 0, sub, 0);
-	// filtro
-	const lp = P.obj('lores~ 1200 0.6', 20, 310);
-	P.link(saw, 0, lp, 0); P.link(sub, 0, lp, 0);
-	// cutoff = 1200 Hz × 2^(amount × mod × 3): la matrice lo sposta fino a ±3 ottave per slot
-	const pk = P.obj('pak 0. 0.', 300, 140);
-	const sc = P.obj('expr min(max(1200.*pow(2.\, $f1*$f2*3.)\, 60.)\, 12000.)', 300, 170);
-	const cm = P.msg('$1 20', 300, 200);
-	const cl = P.obj('line~', 300, 230);
-	P.link(rt, 2, pk, 0); P.link(rt, 3, pk, 1); P.link(pk, 0, sc, 0); P.link(sc, 0, cm, 0); P.link(cm, 0, cl, 0); P.link(cl, 0, lp, 1);
-	// inviluppo: attacco 5 ms, tiene per la durata del gate, rilascio 200 ms
-	const env = P.msg('$1 5 $1 $2 0 200', 160, 140);
-	const el = P.obj('line~', 160, 200);
-	P.link(rt, 1, env, 0); P.link(env, 0, el, 0);
-	const vca = P.obj('*~', 20, 350);
-	const lvl = P.obj('*~ 0.4', 20, 380);
-	const out = P.outlet(20, 420, 'audio');
-	P.link(lp, 0, vca, 0); P.link(el, 0, vca, 1); P.link(vca, 0, lvl, 0); P.link(lvl, 0, out, 0);
-	P.comment('cutoff 1200 Hz, moved by the mod matrix (m_cutoff)', 300, 260, 300);
-	return P;
-}
-
-// Drum sintetiche: il suono sta in un gen~ (code/gp_<nome>.genexpr). Il messaggio "gate <vel> <ms>"
-// diventa vel + trig (contatore), note e mod passano come parametri, e tutto il resto
-// (tune, decay, ... dal pannello Drum) va dritto al gen~.
-function drum(name, title, desc) {
+// Voci synth e drum: il suono sta in un gen~ (code/gp_<voce>.genexpr) con più motori ("engine").
+// "gate <vel> <ms>" diventa vel + glen (durata del gate) + trig (contatore: ogni cambio è una nota);
+// note e mod passano come parametri, e tutto il resto (engine, parametri del pannello Sound,
+// amount m_* della matrice) va dritto al gen~.
+function voice(name, title, desc) {
 	const P = new Patcher([140, 140, 700, 420]);
 	header(P, title, desc);
-	const inl = P.inlet(20, 60, 'note / gate / mod / sound parameters');
+	const inl = P.inlet(20, 60, 'note / gate / mod / engine / sound parameters / m_*');
 	const rt = P.obj('route note gate mod', 20, 100);
 	P.link(inl, 0, rt, 0);
-	const gen = P.obj('gen~ gp_' + name, 20, 300);
+	const gen = P.obj('gen~ ' + name, 20, 300);
 	const pn = P.obj('prepend note', 20, 140);
 	P.link(rt, 0, pn, 0); P.link(pn, 0, gen, 0);
 	const tb = P.obj('t b l', 160, 140);
 	const up = P.obj('unpack f f', 220, 170);
 	const pv = P.obj('prepend vel', 220, 200);
+	const pg = P.obj('prepend glen', 300, 200);
 	const cnt = P.obj('counter 1000000', 160, 200);
 	const pt = P.obj('prepend trig', 160, 240);
 	P.link(rt, 1, tb, 0); P.link(tb, 1, up, 0); P.link(up, 0, pv, 0); P.link(pv, 0, gen, 0);
+	P.link(up, 1, pg, 0); P.link(pg, 0, gen, 0);
 	P.link(tb, 0, cnt, 0); P.link(cnt, 0, pt, 0); P.link(pt, 0, gen, 0);
-	const pm = P.obj('prepend mod', 340, 140);
+	const pm = P.obj('prepend mod', 380, 140);
 	P.link(rt, 2, pm, 0); P.link(pm, 0, gen, 0);
 	P.link(rt, 3, gen, 0);
-	P.comment('sound parameters: see the Params in code/gp_' + name + '.genexpr', 340, 240, 320);
+	P.comment('engines and parameters: other/gp_sounds_def.js, DSP in code/' + name + '.genexpr', 380, 240, 320);
 	const out = P.outlet(20, 360, 'audio');
 	P.link(gen, 0, out, 0);
 	return P;
 }
 
+// Espande i marcatori del codice gen~ delle voci con motori (tabella other/gp_sounds_def.js):
+//   //@macro NOME ... //@endmacro  definisce un blocco, @NOME lo inserisce
+//   @PARAMS   Param di tutti i motori e i loro amount m_<id>_<nome>
+//   @EFF id   x_<nome> = valore effettivo con la matrice (lin: + escursione, oct: x 2^3, st: +-24, int: arrotondato)
+function expandGen(name, code) {
+	const kind = Object.keys(SOUNDS).find(k => SOUNDS[k].voice === name);
+	if (!kind) return code;
+	const macros = {};
+	code = code.replace(/\/\/@macro (\w+)\n([\s\S]*?)\/\/@endmacro\n/g, (m, n, body) => { macros[n] = body; return ''; });
+	const num = v => (Number.isInteger(v) ? v.toFixed(1) : String(v));
+	const lines = [];
+	for (const e of SOUNDS[kind].engines) {
+		lines.push('// ' + e.label);
+		for (const [n, , lo, hi, init] of e.params) {
+			lines.push(`Param ${e.id}_${n}(${num(init)}, min=${num(lo)}, max=${num(hi)});`);
+			lines.push(`Param m_${e.id}_${n}(0);`);
+		}
+	}
+	code = code.replace(/^@PARAMS$/m, lines.join('\n'));
+	code = code.replace(/^(\t*)@EFF (\w+)$/mg, (m, ind, id) => {
+		const e = SOUNDS[kind].engines.find(x => x.id === id);
+		if (!e) throw new Error('motore sconosciuto in ' + name + ': ' + id);
+		return e.params.map(([n, , lo, hi, , , sc]) => {
+			const P = e.id + '_' + n, M = 'm_' + P;
+			let x;
+			if (sc === 'oct') x = `${P} * pow(2, ${M} * mod * 3)`;
+			else if (sc === 'st') x = `${P} + ${M} * mod * 24`;
+			else if (sc === 'int') x = `floor(${P} + ${M} * mod * ${num(hi - lo)} + 0.5)`;
+			else x = `${P} + ${M} * mod * ${num(hi - lo)}`;
+			return `${ind}x_${n} = clamp(${x}, ${num(lo)}, ${num(hi)});`;
+		}).join('\n');
+	});
+	code = code.replace(/^(\t*)@(\w+)$/mg, (m, ind, n) => {
+		if (!macros[n]) throw new Error('macro sconosciuta in ' + name + ': ' + n);
+		return macros[n].replace(/\n$/, '').split('\n').map(l => l ? ind + l : l).join('\n');
+	});
+	return code;
+}
+
 // motori gen~: il codice sta in code/<nome>.genexpr, il file in patchers/<nome>.gendsp
 function gendsp(name, nout) {
-	const code = fs.readFileSync(path.resolve(__dirname, '..', 'code', name + '.genexpr'), 'utf8');
+	const code = expandGen(name, fs.readFileSync(path.resolve(__dirname, '..', 'code', name + '.genexpr'), 'utf8'));
 	const boxes = [
 		{ box: { id: 'obj-1', maxclass: 'codebox', code, fontface: 0, fontname: '<Monospaced>', fontsize: 12.0,
 			numinlets: 1, numoutlets: nout, outlettype: new Array(nout).fill(''), patching_rect: [20, 60, 760, 640] } },
@@ -431,16 +460,6 @@ const SMP_MODES = ['one-shot', 'slice', 'kit', 'grain', 'wave'];
 const TEAL = [0.114, 0.62, 0.459, 1];
 const CORAL = [0.847, 0.353, 0.188, 1];
 
-// pannello Drum: [traccia, nome della voce, parametri [nome, etichetta, min, max, iniziale, unità, esponente]]
-// unità: 1 float, 2 ms, 3 Hz, 7 semitoni. Il nome del parametro è quello del Param nel genexpr.
-const DRUMS = [
-	[4, 'kick', [['tune', 'Tune', -24, 24, 0, 7], ['punch', 'Punch', 1, 8, 4, 1], ['ptime', 'P.Time', 5, 200, 40, 2, 2],
-		['decay', 'Decay', 50, 2000, 300, 2, 2], ['drive', 'Drive', 1, 10, 1.5, 1, 2], ['click', 'Click', 0, 1, 0.2, 1]]],
-	[5, 'snare', [['tune', 'Tune', -24, 24, 0, 7], ['tdec', 'T.Decay', 10, 500, 80, 2, 2], ['ndec', 'N.Decay', 30, 1000, 180, 2, 2],
-		['color', 'Color', 300, 10000, 1800, 3, 2], ['mix', 'Mix', 0, 1, 0.5, 1], ['snap', 'Snap', 0, 1, 0.3, 1]]],
-	[6, 'hat', [['tone', 'Tone', 2000, 10000, 6000, 3, 2], ['decay', 'Decay', 10, 1500, 60, 2, 2], ['reso', 'Reso', 0, 0.95, 0.3, 1],
-		['metal', 'Metal', 0, 1, 0.3, 1]]]
-];
 // tooltip dei controlli (inglese, come tutta la UI)
 const HINTS = {
 	len: 'Steps: pattern length, 1-32 steps of 1/16',
@@ -453,22 +472,6 @@ const HINTS = {
 	range: 'Melodic range in scale degrees (0 = fixed note)',
 	loop: 'Length of the melodic phrase in notes (bits of the Turing register)',
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
-	drum_kick_tune: 'Kick pitch in semitones (C3 = 50 Hz)',
-	drum_kick_punch: 'Punch: pitch at the attack, as a multiple of the base pitch',
-	drum_kick_ptime: 'Pitch time: how fast the pitch drops to the base (ms)',
-	drum_kick_decay: 'Decay of the kick (ms)',
-	drum_kick_drive: 'Drive: tanh saturation',
-	drum_kick_click: 'Click: short noise burst at the attack',
-	drum_snare_tune: 'Pitch of the snare tone in semitones (C3 = 180 Hz)',
-	drum_snare_tdec: 'Tone decay (ms)',
-	drum_snare_ndec: 'Noise decay (ms)',
-	drum_snare_color: 'Color: high-pass cutoff of the noise (Hz)',
-	drum_snare_mix: 'Mix: 0 = tone only, 1 = noise only',
-	drum_snare_snap: 'Snap: very short noise burst at the attack',
-	drum_hat_tone: 'Tone: high-pass cutoff and pitch of the metal squares (2-10 kHz)',
-	drum_hat_decay: 'Decay (ms): short = closed, long = open',
-	drum_hat_reso: 'Resonance of the high-pass filter',
-	drum_hat_metal: 'Metal: 0 = noise, 1 = six 808-style square waves',
 	A: 'Start (one-shot) · Shift, first slice (slice, kit) · Position (grain, wave)',
 	B: 'Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)',
 	C: 'Attack · Density 1-100 grains/s (grain)',
@@ -486,54 +489,74 @@ const HINTS = {
 	keys: 'Notes of the scale: click a key to add or remove it (dot = root)',
 	root: 'Root note of the scale',
 	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
-	drum: 'Drum whose sound is shown (follows the selected kick / snare / hihat track)',
-	rotopage: 'Roto-Control knobs: rhythm = steps..range, sound = loop, lock and the track sound, mod = matrix amounts, source, rate, volume',
+	engine: 'Engine of the selected track: each engine keeps its own settings',
+	rotopage: 'Roto-Control knobs: rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
 	rotoch: 'MIDI channel of the Roto-Control setup (1-16)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
 
-// pannello Drum (presentazione: colonna destra sotto il cerchio). Segue la traccia selezionata:
-// tre gruppi di manopole sovrapposti, quello della drum scelta è visibile (thispatcher script show/hide).
-function drumPanel(P, voices, eng) {
+// pannello Sound (presentazione: colonna destra sotto il cerchio). Segue la traccia selezionata (1-6):
+// per ogni traccia un menu Engine e, per ogni motore, le sue manopole (al massimo 14, 4 per riga).
+// Sono tutti sovrapposti: gp_sound.js mostra il menu e le manopole della traccia e del motore correnti.
+// Nomi: snd<t>_engine, snd<t>_<motore>_<k> (k = 1..14): li usano anche gp_sound.js e gp_roto.js.
+const VIOLET = [0.498, 0.467, 0.867, 1];
+function soundPanel(P, voices, eng) {
 	const X = 904, Y = 372;
-	const tab = P.hint(P.tab('drum', ['kick', 'snare', 'hihat'], [1700, 380, 230, 20], [X, Y, 230, 20], 0), HINTS.drum);
-	const names = [];
-	DRUMS.forEach(([t, nm, params], d) => {
-		names.push(params.map(p => 'drum_' + nm + '_' + p[0]));
-		params.forEach(([pn, label, lo, hi, init, unit, ex], j) => {
-			const px = X + (j % 4) * 58, py = Y + 26 + Math.floor(j / 4) * 54;
-			const dl = P.dial('drum_' + nm + '_' + pn, label, lo, hi, 1700 + j * 60, 420 + d * 120, [px, py, 44, 48],
-				{ float: unit !== 7, unit, exp: ex, init, color: CORAL, hidden: d > 0 });
-			P.hint(dl, HINTS['drum_' + nm + '_' + pn]);
-			const pp = P.obj('prepend ' + pn, 1700 + j * 60, 475 + d * 120);
-			P.link(dl, 0, pp, 0); P.link(pp, 0, voices[t - 1], 0);
+	const snd = P.obj('v8 gp_sound.js', 1700, 300);
+	P.link(eng, 1, snd, 0);
+	const sr = P.obj('route 1 2 3 4 5 6', 1700, 330);
+	P.link(snd, 1, sr, 0);
+	P.link(snd, 0, eng, 0);
+	const lbs = P.obj('loadbang', 1860, 240);
+	const ini = P.msg('init', 1860, 270);
+	P.link(lbs, 0, ini, 0); P.link(ini, 0, snd, 0);
+	let px = 1700, py = 380;
+	Object.keys(SOUNDS).forEach(kind => {
+		const def = SOUNDS[kind];
+		const col = kind === 'synth' ? VIOLET : CORAL;
+		def.tracks.forEach((t, ti) => {
+			const v = voices[t - 1];
+			P.link(sr, t - 1, v, 0);
+			const tab = P.hint(P.tab('snd' + t + '_engine', def.engines.map(e => e.label), [px, py, 230, 20], [X, Y, 230, 20],
+				def.defaults[ti]), HINTS.engine);
+			if (t !== 1) P.hide(tab);
+			const pe = P.obj('prepend engine', px, py + 25);
+			const ps = P.obj('prepend engsel ' + t, px + 120, py + 25);
+			P.link(tab, 0, pe, 0); P.link(pe, 0, v, 0); P.link(tab, 0, ps, 0); P.link(ps, 0, snd, 0);
+			py += 55;
+			def.engines.forEach((e, ei) => {
+				e.params.forEach(([n, label, lo, hi, init, unit, sc, hint], j) => {
+					const k = j + 1;
+					const x = X + (j % 4) * 58, y = Y + 26 + Math.floor(j / 4) * 54;
+					const isEnum = Array.isArray(unit);
+					const opts = { float: !isEnum && unit !== 7 && unit !== 0, init, color: col,
+						hidden: !(t === 1 && ei === def.defaults[ti]) };
+					if (isEnum) { opts.enum = unit; opts.init = init - lo; }
+					else { opts.unit = unit; if (sc === 'oct' && lo > 0) opts.exp = 2; if (sc === 'oct' && lo === 0) opts.exp = 3; }
+					const dl = P.hint(P.dial('snd' + t + '_' + ei + '_' + k, label, isEnum ? 0 : lo, isEnum ? unit.length - 1 : hi,
+						px + (j % 7) * 60, py + Math.floor(j / 7) * 60, [x, y, 44, 48], opts), hint);
+					// enum: la manopola dà l'indice, il gen~ vuole il valore (min + indice)
+					const pp = P.obj('prepend ' + e.id + '_' + n, px + (j % 7) * 60, py + Math.floor(j / 7) * 60 + 52);
+					if (isEnum && lo !== 0) {
+						const add = P.obj('+ ' + lo, px + (j % 7) * 60 + 30, py + Math.floor(j / 7) * 60 + 30);
+						P.link(dl, 0, add, 0); P.link(add, 0, pp, 0);
+					} else P.link(dl, 0, pp, 0);
+					P.link(pp, 0, v, 0);
+				});
+				py += Math.ceil(e.params.length / 7) * 60 + 30;
+			});
+			py += 20;
 		});
 	});
-	// mostra il gruppo scelto, nasconde gli altri
-	const tp = P.obj('thispatcher', 1700, 860);
-	const ts = P.obj('sel 0 1 2', 1700, 770);
-	P.link(tab, 0, ts, 0);
-	DRUMS.forEach((_, d) => {
-		const cmds = [];
-		names.forEach((list, k) => list.forEach(n => cmds.push('script ' + (k === d ? 'show ' : 'hide ') + n)));
-		const m = P.msg(cmds.join(', '), 1700 + d * 20, 800 + d * 20);
-		P.link(ts, d, m, 0); P.link(m, 0, tp, 0);
-	});
-	// selezionando kick, snare o hihat il pannello passa a quella drum
-	const rs = P.obj('route sel', 1960, 380);
-	const sd = P.obj('sel 4 5 6', 1960, 410);
-	P.link(eng, 1, rs, 0); P.link(rs, 0, sd, 0);
-	[0, 1, 2].forEach(d => {
-		const m = P.msg(String(d), 1960 + d * 40, 440);
-		P.link(sd, d, m, 0); P.link(m, 0, tab, 0);
-	});
-	P.comment('Drum sound: follows the selected kick / snare / hihat track', 1700, 350, 400, [X, Y + 136, 230, 20],
+	const note = P.comment('Samplers: their sound is in the sampler panels', 1960, 300, 300, [X, Y + 26, 230, 20],
+		{ textcolor: GREY, varname: 'snd_smpnote' });
+	P.hide(note);
+	P.comment('Sound of the selected track (engine per track)', 1960, 330, 300, [X, Y + 244, 230, 20],
 		{ textcolor: GREY, fontsize: 10.0 });
 }
 
-// pannello di un sampler (presentazione: 435 x 172 a partire da y0s())
 function samplerPanel(P, i, label, v, st, lb, eng) {
 	const t = i + 1, k = i - 6, x0 = 10 + k * 445, y0 = y0s();
 	const px = 20 + k * 720, py = 820;      // posizione nella vista di patching
@@ -604,7 +627,7 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 }
 
 function main() {
-	const P = new Patcher([40, 60, 1320, 820], { presentation: true });
+	const P = new Patcher([40, 60, 1440, 820], { presentation: true });
 
 	// ---- barra di trasporto ----
 	P.comment('Cex_GenPerf_001', 20, 10, 300, [10, 6, 220, 29], { fontsize: 20.0 });
@@ -663,7 +686,7 @@ function main() {
 	P.link(eng, 1, ro, 0); P.link(roin, 0, ro, 1); P.link(ro, 0, roout, 0); P.link(ro, 1, eng, 0);
 	P.link(lprel, 0, ro, 0);   // chiusura: spegne i LED dei pulsanti
 	P.comment('Roto-Control', 680, 650, 90, [10, 698, 90, 20]);
-	const rpage = P.hint(P.tab('rotopage', ['rhythm', 'sound', 'mod'], [680, 680, 180, 20], [100, 698, 180, 20], 0), HINTS.rotopage);
+	const rpage = P.hint(P.tab('rotopage', ['rhythm', 'sound 1', 'sound 2', 'mod'], [680, 680, 180, 20], [100, 698, 180, 20], 0), HINTS.rotopage);
 	const rpp = P.obj('prepend page', 680, 710);
 	P.link(rpage, 0, rpp, 0); P.link(rpp, 0, ro, 0);
 	[['ch', 'channel', 16, 1, 16, 'rotoch'], ['knobs CC', 'knobcc', 70, 0, 120, 'rotokcc'], ['buttons CC', 'btncc', 80, 0, 120, 'rotobcc']]
@@ -708,8 +731,8 @@ function main() {
 	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 280, 48], [px, py + 20, 290, 48]), HINTS.keys);
 	P.link(grt, 2, keys, 0); P.link(keys, 0, eng, 0);
 
-	// pannello Modulation (colonna destra, sotto Drum): sorgente, rate e matrice a 5 slot
-	const MX = 904, MY = 532;
+	// pannello Modulation (nuova colonna a destra, accanto al cerchio): sorgente, rate e matrice a 5 slot
+	const MX = 1148, MY = 76;
 	P.comment('Modulation (3rd CV) of the selected track', 1960, 520, 300, [MX, MY, 230, 20]);
 	ui.mod = P.hint(P.tab('mod', MOD_NAMES, [1960, 550, 180, 20], [MX, MY + 22, 180, 20]), HINTS.mod);
 	ui.ratei = P.hint(P.menu('ratei', RATE_NAMES, 2150, 550, [MX + 184, MY + 23, 46, 18], 7), HINTS.ratei);
@@ -758,7 +781,7 @@ function main() {
 	});
 	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16',
 		20, 580, 640, [656, 342, 480, 20], { textcolor: GREY });
-	drumPanel(P, voices, eng);
+	soundPanel(P, voices, eng);
 	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use replace / kit', 1100, 370, 600,
 		[10, y0s() + 178, 600, 20], { textcolor: GREY });
 	P.comment('CV: pick the outputs with P / G / M next to each track (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,
@@ -766,14 +789,16 @@ function main() {
 	return P;
 }
 
-synth().save('gp.synth~.maxpat');
-drum('kick', 'gp.kick~', 'Synth kick (gen~ gp_kick): sine with pitch envelope, click, tanh drive. Mod matrix: m_<param>.').save('gp.kick~.maxpat');
-drum('snare', 'gp.snare~', 'Synth snare (gen~ gp_snare): tone + high-pass noise with snap. Mod matrix: m_<param>.').save('gp.snare~.maxpat');
-drum('hat', 'gp.hat~', 'Synth hihat (gen~ gp_hat): noise / 808 metal squares, resonant high-pass. Mod matrix: m_<param>.').save('gp.hat~.maxpat');
+voice('gp_synth', 'gp.synth~', 'Mono synth (gen~ gp_synth): engines VA, FM, Pluck, Macro, with glide and ADSR. Mod matrix: m_<engine>_<param>.').save('gp.synth~.maxpat');
+voice('gp_kick', 'gp.kick~', 'Kick (gen~ gp_kick): engines 808, 909, FM. Mod matrix: m_<engine>_<param>.').save('gp.kick~.maxpat');
+voice('gp_snare', 'gp.snare~', 'Snare (gen~ gp_snare): engines 808, 909, Clap. Mod matrix: m_<engine>_<param>.').save('gp.snare~.maxpat');
+voice('gp_hat', 'gp.hat~', 'Hihat (gen~ gp_hat): engines 808, Noise, FM. Mod matrix: m_<engine>_<param>.').save('gp.hat~.maxpat');
 gendsp('gp_smp', 3);
+gendsp('gp_synth', 1);
 gendsp('gp_kick', 1);
 gendsp('gp_snare', 1);
 gendsp('gp_hat', 1);
+writeEngineTable();
 smp().save('gp.smp~.maxpat');
 cv().save('gp.cv~.maxpat');
 main().save('Cex_GenPerf_001.maxpat');

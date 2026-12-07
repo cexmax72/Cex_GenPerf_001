@@ -12,7 +12,7 @@
 		"rect": [
 			40,
 			60,
-			1320,
+			1440,
 			820
 		],
 		"default_fontsize": 12,
@@ -779,13 +779,14 @@
 						"valueof": {
 							"parameter_enum": [
 								"rhythm",
-								"sound",
+								"sound 1",
+								"sound 2",
 								"mod"
 							],
 							"parameter_longname": "rotopage",
 							"parameter_shortname": "rotopage",
 							"parameter_type": 2,
-							"parameter_mmax": 2,
+							"parameter_mmax": 3,
 							"parameter_unitstyle": 9,
 							"parameter_modmode": 0,
 							"parameter_initial_enable": 1,
@@ -802,7 +803,7 @@
 						180,
 						20
 					],
-					"hint": "Roto-Control knobs: rhythm = steps..range, sound = loop, lock and the track sound, mod = matrix amounts, source, rate, volume"
+					"hint": "Roto-Control knobs: rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume"
 				}
 			},
 			{
@@ -1777,8 +1778,8 @@
 					"id": "obj-68",
 					"presentation": 1,
 					"presentation_rect": [
-						904,
-						532,
+						1148,
+						76,
 						230,
 						20
 					]
@@ -1824,8 +1825,8 @@
 					"id": "obj-69",
 					"presentation": 1,
 					"presentation_rect": [
-						904,
-						554,
+						1148,
+						98,
 						180,
 						20
 					],
@@ -1881,8 +1882,8 @@
 					"id": "obj-70",
 					"presentation": 1,
 					"presentation_rect": [
-						1088,
-						555,
+						1332,
+						99,
 						46,
 						18
 					],
@@ -1910,8 +1911,8 @@
 					"id": "obj-71",
 					"presentation": 1,
 					"presentation_rect": [
-						904,
-						578,
+						1148,
+						122,
 						14,
 						20
 					]
@@ -1938,8 +1939,8 @@
 					"id": "obj-72",
 					"presentation": 1,
 					"presentation_rect": [
-						918,
-						578,
+						1162,
+						122,
 						150,
 						20
 					],
@@ -1981,8 +1982,8 @@
 					"id": "obj-73",
 					"presentation": 1,
 					"presentation_rect": [
-						1074,
-						579,
+						1318,
+						123,
 						60,
 						18
 					],
@@ -2010,8 +2011,8 @@
 					"id": "obj-74",
 					"presentation": 1,
 					"presentation_rect": [
-						904,
-						600,
+						1148,
+						144,
 						14,
 						20
 					]
@@ -2038,8 +2039,8 @@
 					"id": "obj-75",
 					"presentation": 1,
 					"presentation_rect": [
-						918,
-						600,
+						1162,
+						144,
 						150,
 						20
 					],
@@ -2081,8 +2082,8 @@
 					"id": "obj-76",
 					"presentation": 1,
 					"presentation_rect": [
-						1074,
-						601,
+						1318,
+						145,
 						60,
 						18
 					],
@@ -2110,8 +2111,8 @@
 					"id": "obj-77",
 					"presentation": 1,
 					"presentation_rect": [
-						904,
-						622,
+						1148,
+						166,
 						14,
 						20
 					]
@@ -2138,8 +2139,8 @@
 					"id": "obj-78",
 					"presentation": 1,
 					"presentation_rect": [
-						918,
-						622,
+						1162,
+						166,
 						150,
 						20
 					],
@@ -2181,8 +2182,8 @@
 					"id": "obj-79",
 					"presentation": 1,
 					"presentation_rect": [
-						1074,
-						623,
+						1318,
+						167,
 						60,
 						18
 					],
@@ -2210,8 +2211,8 @@
 					"id": "obj-80",
 					"presentation": 1,
 					"presentation_rect": [
-						904,
-						644,
+						1148,
+						188,
 						14,
 						20
 					]
@@ -2238,8 +2239,8 @@
 					"id": "obj-81",
 					"presentation": 1,
 					"presentation_rect": [
-						918,
-						644,
+						1162,
+						188,
 						150,
 						20
 					],
@@ -2281,8 +2282,8 @@
 					"id": "obj-82",
 					"presentation": 1,
 					"presentation_rect": [
-						1074,
-						645,
+						1318,
+						189,
 						60,
 						18
 					],
@@ -2310,8 +2311,8 @@
 					"id": "obj-83",
 					"presentation": 1,
 					"presentation_rect": [
-						904,
-						666,
+						1148,
+						210,
 						14,
 						20
 					]
@@ -2338,8 +2339,8 @@
 					"id": "obj-84",
 					"presentation": 1,
 					"presentation_rect": [
-						918,
-						666,
+						1162,
+						210,
 						150,
 						20
 					],
@@ -2381,8 +2382,8 @@
 					"id": "obj-85",
 					"presentation": 1,
 					"presentation_rect": [
-						1074,
-						667,
+						1318,
+						211,
 						60,
 						18
 					],
@@ -8187,6 +8188,85 @@
 			},
 			{
 				"box": {
+					"maxclass": "newobj",
+					"text": "v8 gp_sound.js",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						1700,
+						300,
+						110,
+						22
+					],
+					"id": "obj-283"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "route 1 2 3 4 5 6",
+					"numinlets": 2,
+					"numoutlets": 7,
+					"outlettype": [
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						1700,
+						330,
+						131,
+						22
+					],
+					"id": "obj-284"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "loadbang",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1860,
+						240,
+						68,
+						22
+					],
+					"id": "obj-285"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "message",
+					"text": "init",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1860,
+						270,
+						42,
+						22
+					],
+					"id": "obj-286"
+				}
+			},
+			{
+				"box": {
 					"maxclass": "live.tab",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -8204,18 +8284,19 @@
 						230,
 						20
 					],
-					"varname": "drum",
+					"varname": "snd1_engine",
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_enum": [
-								"kick",
-								"snare",
-								"hihat"
+								"VA",
+								"FM",
+								"Pluck",
+								"Macro"
 							],
-							"parameter_longname": "drum",
-							"parameter_shortname": "drum",
+							"parameter_longname": "snd1_engine",
+							"parameter_shortname": "snd1_engine",
 							"parameter_type": 2,
-							"parameter_mmax": 2,
+							"parameter_mmax": 3,
 							"parameter_unitstyle": 9,
 							"parameter_modmode": 0,
 							"parameter_initial_enable": 1,
@@ -8224,7 +8305,7 @@
 							]
 						}
 					},
-					"id": "obj-283",
+					"id": "obj-287",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
@@ -8232,7 +8313,43 @@
 						230,
 						20
 					],
-					"hint": "Drum whose sound is shown (follows the selected kick / snare / hihat track)"
+					"hint": "Engine of the selected track: each engine keeps its own settings"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engine",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						405,
+						110,
+						22
+					],
+					"id": "obj-288"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engsel 1",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						405,
+						124,
+						22
+					],
+					"id": "obj-289"
 				}
 			},
 			{
@@ -8247,14 +8364,11558 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1700,
-						420,
+						435,
 						44,
 						48
 					],
-					"varname": "drum_kick_tune",
+					"varname": "snd1_0_1",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_kick_tune",
+							"parameter_longname": "snd1_0_1",
+							"parameter_shortname": "Shape",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-290",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Oscillator shape: 0 saw, 0.5 square, 1 triangle"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_shape",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						487,
+						124,
+						22
+					],
+					"id": "obj-291"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						435,
+						44,
+						48
+					],
+					"varname": "snd1_0_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_2",
+							"parameter_shortname": "Detune",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 50,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								8
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-292",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Detune of the second oscillator (cents)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_detune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						487,
+						131,
+						22
+					],
+					"id": "obj-293"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						435,
+						44,
+						48
+					],
+					"varname": "snd1_0_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_3",
+							"parameter_shortname": "Sub",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-294",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Square sub oscillator one octave below"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_sub",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						487,
+						110,
+						22
+					],
+					"id": "obj-295"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						435,
+						44,
+						48
+					],
+					"varname": "snd1_0_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_4",
+							"parameter_shortname": "Noise",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-296",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "White noise level"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_noise",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						487,
+						124,
+						22
+					],
+					"id": "obj-297"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						435,
+						44,
+						48
+					],
+					"varname": "snd1_0_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_5",
+							"parameter_shortname": "Cutoff",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-298",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						487,
+						110,
+						22
+					],
+					"id": "obj-299"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						435,
+						44,
+						48
+					],
+					"varname": "snd1_0_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_6",
+							"parameter_shortname": "Reso",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-300",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter resonance"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_reso",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						487,
+						117,
+						22
+					],
+					"id": "obj-301"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						435,
+						44,
+						48
+					],
+					"varname": "snd1_0_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_7",
+							"parameter_shortname": "Mode",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"LP",
+								"BP",
+								"HP"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-302",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter mode: low-pass, band-pass, high-pass"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						487,
+						117,
+						22
+					],
+					"id": "obj-303"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						495,
+						44,
+						48
+					],
+					"varname": "snd1_0_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_8",
+							"parameter_shortname": "F.Env",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-304",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Envelope to cutoff: -1..1 = -5..+5 octaves"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_fenv",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						547,
+						117,
+						22
+					],
+					"id": "obj-305"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						495,
+						44,
+						48
+					],
+					"varname": "snd1_0_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_9",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-306",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation after the filter"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						547,
+						124,
+						22
+					],
+					"id": "obj-307"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						495,
+						44,
+						48
+					],
+					"varname": "snd1_0_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_10",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-308",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						547,
+						124,
+						22
+					],
+					"id": "obj-309"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						495,
+						44,
+						48
+					],
+					"varname": "snd1_0_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_11",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-310",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						547,
+						110,
+						22
+					],
+					"id": "obj-311"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						495,
+						44,
+						48
+					],
+					"varname": "snd1_0_12",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_12",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-312",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						547,
+						110,
+						22
+					],
+					"id": "obj-313"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						495,
+						44,
+						48
+					],
+					"varname": "snd1_0_13",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_13",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-314",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						547,
+						110,
+						22
+					],
+					"id": "obj-315"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						495,
+						44,
+						48
+					],
+					"varname": "snd1_0_14",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_0_14",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"id": "obj-316",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						547,
+						110,
+						22
+					],
+					"id": "obj-317"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						585,
+						44,
+						48
+					],
+					"varname": "snd1_1_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_1",
+							"parameter_shortname": "Algo",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 7,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"1",
+								"2",
+								"3",
+								"4",
+								"5",
+								"6",
+								"7",
+								"8"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-318",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Algorithm: 1 stack 4>3>2>1 · 2 (4+3)>2>1 · 3 4>3>1 + 2>1 · 4 two pairs · 5 4 > 1,2,3 · 6 4>3 + 1,2 · 7 2>1 + 3,4 · 8 additive"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_algo",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						637,
+						117,
+						22
+					],
+					"id": "obj-319"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "+ 1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1730,
+						615,
+						40,
+						22
+					],
+					"id": "obj-320"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						585,
+						44,
+						48
+					],
+					"varname": "snd1_1_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_2",
+							"parameter_shortname": "Ratio 1",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-321",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 1"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r1",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						637,
+						103,
+						22
+					],
+					"id": "obj-322"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						585,
+						44,
+						48
+					],
+					"varname": "snd1_1_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_3",
+							"parameter_shortname": "Ratio 2",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-323",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 2"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r2",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						637,
+						103,
+						22
+					],
+					"id": "obj-324"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						585,
+						44,
+						48
+					],
+					"varname": "snd1_1_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_4",
+							"parameter_shortname": "Ratio 3",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-325",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 3"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r3",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						637,
+						103,
+						22
+					],
+					"id": "obj-326"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						585,
+						44,
+						48
+					],
+					"varname": "snd1_1_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_5",
+							"parameter_shortname": "Ratio 4",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-327",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 4 (with feedback)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r4",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						637,
+						103,
+						22
+					],
+					"id": "obj-328"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						585,
+						44,
+						48
+					],
+					"varname": "snd1_1_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_6",
+							"parameter_shortname": "Index",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-329",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Modulation index (brightness)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_index",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						637,
+						124,
+						22
+					],
+					"id": "obj-330"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						585,
+						44,
+						48
+					],
+					"varname": "snd1_1_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_7",
+							"parameter_shortname": "I.Env",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-331",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "How much the index follows its envelope (0 = static)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_ienv",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						637,
+						117,
+						22
+					],
+					"id": "obj-332"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						645,
+						44,
+						48
+					],
+					"varname": "snd1_1_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_8",
+							"parameter_shortname": "I.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								250
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-333",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Decay of the index envelope (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_idec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						697,
+						117,
+						22
+					],
+					"id": "obj-334"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						645,
+						44,
+						48
+					],
+					"varname": "snd1_1_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_9",
+							"parameter_shortname": "Feedback",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-335",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Feedback of operator 4"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_fb",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						697,
+						103,
+						22
+					],
+					"id": "obj-336"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						645,
+						44,
+						48
+					],
+					"varname": "snd1_1_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_10",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-337",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						697,
+						124,
+						22
+					],
+					"id": "obj-338"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						645,
+						44,
+						48
+					],
+					"varname": "snd1_1_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_11",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-339",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						697,
+						110,
+						22
+					],
+					"id": "obj-340"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						645,
+						44,
+						48
+					],
+					"varname": "snd1_1_12",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_12",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-341",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						697,
+						110,
+						22
+					],
+					"id": "obj-342"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						645,
+						44,
+						48
+					],
+					"varname": "snd1_1_13",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_13",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-343",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						697,
+						110,
+						22
+					],
+					"id": "obj-344"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						645,
+						44,
+						48
+					],
+					"varname": "snd1_1_14",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_1_14",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-345",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						697,
+						110,
+						22
+					],
+					"id": "obj-346"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						735,
+						44,
+						48
+					],
+					"varname": "snd1_2_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_1",
+							"parameter_shortname": "Excite",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-347",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Excitation: 0 noise burst, 1 sharp pick"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_excite",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						787,
+						131,
+						22
+					],
+					"id": "obj-348"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						735,
+						44,
+						48
+					],
+					"varname": "snd1_2_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_2",
+							"parameter_shortname": "Color",
+							"parameter_type": 0,
+							"parameter_mmin": 200,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								6000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-349",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Low-pass of the excitation (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_color",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						787,
+						124,
+						22
+					],
+					"id": "obj-350"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						735,
+						44,
+						48
+					],
+					"varname": "snd1_2_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_3",
+							"parameter_shortname": "Damping",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.4
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-351",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "High-frequency damping in the string"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_damp",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						787,
+						117,
+						22
+					],
+					"id": "obj-352"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						735,
+						44,
+						48
+					],
+					"varname": "snd1_2_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_4",
+							"parameter_shortname": "Ring",
+							"parameter_type": 0,
+							"parameter_mmin": 50,
+							"parameter_mmax": 10000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1500
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-353",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "String decay time (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_ring",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						787,
+						117,
+						22
+					],
+					"id": "obj-354"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						735,
+						44,
+						48
+					],
+					"varname": "snd1_2_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_5",
+							"parameter_shortname": "Position",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 0.5,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.12
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-355",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Pluck position along the string"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_pos",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						787,
+						110,
+						22
+					],
+					"id": "obj-356"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						735,
+						44,
+						48
+					],
+					"varname": "snd1_2_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_6",
+							"parameter_shortname": "Detune",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 30,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-357",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Second string detune (cents): chorus, 0 = unison"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_detune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						787,
+						131,
+						22
+					],
+					"id": "obj-358"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						735,
+						44,
+						48
+					],
+					"varname": "snd1_2_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_7",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-359",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						787,
+						124,
+						22
+					],
+					"id": "obj-360"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						795,
+						44,
+						48
+					],
+					"varname": "snd1_2_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_8",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-361",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						847,
+						110,
+						22
+					],
+					"id": "obj-362"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						795,
+						44,
+						48
+					],
+					"varname": "snd1_2_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_9",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-363",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						847,
+						110,
+						22
+					],
+					"id": "obj-364"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						795,
+						44,
+						48
+					],
+					"varname": "snd1_2_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_10",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-365",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						847,
+						110,
+						22
+					],
+					"id": "obj-366"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						795,
+						44,
+						48
+					],
+					"varname": "snd1_2_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_2_11",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-367",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						847,
+						110,
+						22
+					],
+					"id": "obj-368"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						885,
+						44,
+						48
+					],
+					"varname": "snd1_3_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_1",
+							"parameter_shortname": "Model",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 4,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"saw",
+								"fold",
+								"vowel",
+								"fm2",
+								"sync"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-369",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Model: supersaw, wavefolder, vowel formants, 2-op FM, hard sync"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_model",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						937,
+						124,
+						22
+					],
+					"id": "obj-370"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						885,
+						44,
+						48
+					],
+					"varname": "snd1_3_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_2",
+							"parameter_shortname": "Timbre",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-371",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Timbre: saw = side voices, fold = fold amount, vowel = a-e-i-o-u, fm2 = index, sync = slave pitch"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_timbre",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						937,
+						131,
+						22
+					],
+					"id": "obj-372"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						885,
+						44,
+						48
+					],
+					"varname": "snd1_3_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_3",
+							"parameter_shortname": "Harmonics",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-373",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Harmonics: saw = spread, fold = asymmetry, vowel = formant shift, fm2 = ratio, sync = master level"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_harm",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						937,
+						117,
+						22
+					],
+					"id": "obj-374"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						885,
+						44,
+						48
+					],
+					"varname": "snd1_3_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_4",
+							"parameter_shortname": "Morph",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-375",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Morph: saw = sub, fold = sine/triangle, vowel = resonance, fm2 = feedback, sync = saw/square"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_morph",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						937,
+						124,
+						22
+					],
+					"id": "obj-376"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						885,
+						44,
+						48
+					],
+					"varname": "snd1_3_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_5",
+							"parameter_shortname": "Cutoff",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								8000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-377",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						937,
+						110,
+						22
+					],
+					"id": "obj-378"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						885,
+						44,
+						48
+					],
+					"varname": "snd1_3_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_6",
+							"parameter_shortname": "Reso",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-379",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass resonance"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_reso",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						937,
+						117,
+						22
+					],
+					"id": "obj-380"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						885,
+						44,
+						48
+					],
+					"varname": "snd1_3_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_7",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-381",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						937,
+						124,
+						22
+					],
+					"id": "obj-382"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						945,
+						44,
+						48
+					],
+					"varname": "snd1_3_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_8",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-383",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						997,
+						110,
+						22
+					],
+					"id": "obj-384"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						945,
+						44,
+						48
+					],
+					"varname": "snd1_3_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_9",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-385",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						997,
+						110,
+						22
+					],
+					"id": "obj-386"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						945,
+						44,
+						48
+					],
+					"varname": "snd1_3_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_10",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-387",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						997,
+						110,
+						22
+					],
+					"id": "obj-388"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						945,
+						44,
+						48
+					],
+					"varname": "snd1_3_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd1_3_11",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-389",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						997,
+						110,
+						22
+					],
+					"id": "obj-390"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.tab",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"num_lines_patching": 1,
+					"num_lines_presentation": 1,
+					"patching_rect": [
+						1700,
+						1055,
+						230,
+						20
+					],
+					"varname": "snd2_engine",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"VA",
+								"FM",
+								"Pluck",
+								"Macro"
+							],
+							"parameter_longname": "snd2_engine",
+							"parameter_shortname": "snd2_engine",
+							"parameter_type": 2,
+							"parameter_mmax": 3,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								3
+							]
+						}
+					},
+					"id": "obj-391",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						372,
+						230,
+						20
+					],
+					"hint": "Engine of the selected track: each engine keeps its own settings",
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engine",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1080,
+						110,
+						22
+					],
+					"id": "obj-392"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engsel 2",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1080,
+						124,
+						22
+					],
+					"id": "obj-393"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1110,
+						44,
+						48
+					],
+					"varname": "snd2_0_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_1",
+							"parameter_shortname": "Shape",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-394",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Oscillator shape: 0 saw, 0.5 square, 1 triangle"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_shape",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1162,
+						124,
+						22
+					],
+					"id": "obj-395"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1110,
+						44,
+						48
+					],
+					"varname": "snd2_0_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_2",
+							"parameter_shortname": "Detune",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 50,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								8
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-396",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Detune of the second oscillator (cents)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_detune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1162,
+						131,
+						22
+					],
+					"id": "obj-397"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1110,
+						44,
+						48
+					],
+					"varname": "snd2_0_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_3",
+							"parameter_shortname": "Sub",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-398",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Square sub oscillator one octave below"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_sub",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1162,
+						110,
+						22
+					],
+					"id": "obj-399"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1110,
+						44,
+						48
+					],
+					"varname": "snd2_0_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_4",
+							"parameter_shortname": "Noise",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-400",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "White noise level"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_noise",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1162,
+						124,
+						22
+					],
+					"id": "obj-401"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1110,
+						44,
+						48
+					],
+					"varname": "snd2_0_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_5",
+							"parameter_shortname": "Cutoff",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-402",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1162,
+						110,
+						22
+					],
+					"id": "obj-403"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1110,
+						44,
+						48
+					],
+					"varname": "snd2_0_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_6",
+							"parameter_shortname": "Reso",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-404",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter resonance"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_reso",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1162,
+						117,
+						22
+					],
+					"id": "obj-405"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1110,
+						44,
+						48
+					],
+					"varname": "snd2_0_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_7",
+							"parameter_shortname": "Mode",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"LP",
+								"BP",
+								"HP"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-406",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter mode: low-pass, band-pass, high-pass"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1162,
+						117,
+						22
+					],
+					"id": "obj-407"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1170,
+						44,
+						48
+					],
+					"varname": "snd2_0_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_8",
+							"parameter_shortname": "F.Env",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-408",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Envelope to cutoff: -1..1 = -5..+5 octaves"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_fenv",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1222,
+						117,
+						22
+					],
+					"id": "obj-409"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1170,
+						44,
+						48
+					],
+					"varname": "snd2_0_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_9",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-410",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation after the filter"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1222,
+						124,
+						22
+					],
+					"id": "obj-411"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1170,
+						44,
+						48
+					],
+					"varname": "snd2_0_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_10",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-412",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1222,
+						124,
+						22
+					],
+					"id": "obj-413"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1170,
+						44,
+						48
+					],
+					"varname": "snd2_0_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_11",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-414",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1222,
+						110,
+						22
+					],
+					"id": "obj-415"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1170,
+						44,
+						48
+					],
+					"varname": "snd2_0_12",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_12",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-416",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1222,
+						110,
+						22
+					],
+					"id": "obj-417"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1170,
+						44,
+						48
+					],
+					"varname": "snd2_0_13",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_13",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-418",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1222,
+						110,
+						22
+					],
+					"id": "obj-419"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1170,
+						44,
+						48
+					],
+					"varname": "snd2_0_14",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_0_14",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-420",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1222,
+						110,
+						22
+					],
+					"id": "obj-421"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1260,
+						44,
+						48
+					],
+					"varname": "snd2_1_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_1",
+							"parameter_shortname": "Algo",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 7,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"1",
+								"2",
+								"3",
+								"4",
+								"5",
+								"6",
+								"7",
+								"8"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-422",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Algorithm: 1 stack 4>3>2>1 · 2 (4+3)>2>1 · 3 4>3>1 + 2>1 · 4 two pairs · 5 4 > 1,2,3 · 6 4>3 + 1,2 · 7 2>1 + 3,4 · 8 additive"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_algo",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1312,
+						117,
+						22
+					],
+					"id": "obj-423"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "+ 1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1730,
+						1290,
+						40,
+						22
+					],
+					"id": "obj-424"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1260,
+						44,
+						48
+					],
+					"varname": "snd2_1_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_2",
+							"parameter_shortname": "Ratio 1",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-425",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 1"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r1",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1312,
+						103,
+						22
+					],
+					"id": "obj-426"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1260,
+						44,
+						48
+					],
+					"varname": "snd2_1_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_3",
+							"parameter_shortname": "Ratio 2",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-427",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 2"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r2",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1312,
+						103,
+						22
+					],
+					"id": "obj-428"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1260,
+						44,
+						48
+					],
+					"varname": "snd2_1_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_4",
+							"parameter_shortname": "Ratio 3",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-429",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 3"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r3",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1312,
+						103,
+						22
+					],
+					"id": "obj-430"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1260,
+						44,
+						48
+					],
+					"varname": "snd2_1_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_5",
+							"parameter_shortname": "Ratio 4",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-431",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 4 (with feedback)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r4",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1312,
+						103,
+						22
+					],
+					"id": "obj-432"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1260,
+						44,
+						48
+					],
+					"varname": "snd2_1_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_6",
+							"parameter_shortname": "Index",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-433",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Modulation index (brightness)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_index",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1312,
+						124,
+						22
+					],
+					"id": "obj-434"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1260,
+						44,
+						48
+					],
+					"varname": "snd2_1_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_7",
+							"parameter_shortname": "I.Env",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-435",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "How much the index follows its envelope (0 = static)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_ienv",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1312,
+						117,
+						22
+					],
+					"id": "obj-436"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1320,
+						44,
+						48
+					],
+					"varname": "snd2_1_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_8",
+							"parameter_shortname": "I.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								250
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-437",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Decay of the index envelope (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_idec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1372,
+						117,
+						22
+					],
+					"id": "obj-438"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1320,
+						44,
+						48
+					],
+					"varname": "snd2_1_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_9",
+							"parameter_shortname": "Feedback",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-439",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Feedback of operator 4"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_fb",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1372,
+						103,
+						22
+					],
+					"id": "obj-440"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1320,
+						44,
+						48
+					],
+					"varname": "snd2_1_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_10",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-441",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1372,
+						124,
+						22
+					],
+					"id": "obj-442"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1320,
+						44,
+						48
+					],
+					"varname": "snd2_1_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_11",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-443",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1372,
+						110,
+						22
+					],
+					"id": "obj-444"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1320,
+						44,
+						48
+					],
+					"varname": "snd2_1_12",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_12",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-445",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1372,
+						110,
+						22
+					],
+					"id": "obj-446"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1320,
+						44,
+						48
+					],
+					"varname": "snd2_1_13",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_13",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-447",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1372,
+						110,
+						22
+					],
+					"id": "obj-448"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1320,
+						44,
+						48
+					],
+					"varname": "snd2_1_14",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_1_14",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-449",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1372,
+						110,
+						22
+					],
+					"id": "obj-450"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1410,
+						44,
+						48
+					],
+					"varname": "snd2_2_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_1",
+							"parameter_shortname": "Excite",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-451",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Excitation: 0 noise burst, 1 sharp pick"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_excite",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1462,
+						131,
+						22
+					],
+					"id": "obj-452"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1410,
+						44,
+						48
+					],
+					"varname": "snd2_2_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_2",
+							"parameter_shortname": "Color",
+							"parameter_type": 0,
+							"parameter_mmin": 200,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								6000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-453",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Low-pass of the excitation (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_color",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1462,
+						124,
+						22
+					],
+					"id": "obj-454"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1410,
+						44,
+						48
+					],
+					"varname": "snd2_2_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_3",
+							"parameter_shortname": "Damping",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.4
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-455",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "High-frequency damping in the string"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_damp",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1462,
+						117,
+						22
+					],
+					"id": "obj-456"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1410,
+						44,
+						48
+					],
+					"varname": "snd2_2_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_4",
+							"parameter_shortname": "Ring",
+							"parameter_type": 0,
+							"parameter_mmin": 50,
+							"parameter_mmax": 10000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1500
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-457",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "String decay time (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_ring",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1462,
+						117,
+						22
+					],
+					"id": "obj-458"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1410,
+						44,
+						48
+					],
+					"varname": "snd2_2_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_5",
+							"parameter_shortname": "Position",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 0.5,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.12
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-459",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Pluck position along the string"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_pos",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1462,
+						110,
+						22
+					],
+					"id": "obj-460"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1410,
+						44,
+						48
+					],
+					"varname": "snd2_2_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_6",
+							"parameter_shortname": "Detune",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 30,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-461",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Second string detune (cents): chorus, 0 = unison"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_detune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1462,
+						131,
+						22
+					],
+					"id": "obj-462"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1410,
+						44,
+						48
+					],
+					"varname": "snd2_2_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_7",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-463",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1462,
+						124,
+						22
+					],
+					"id": "obj-464"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1470,
+						44,
+						48
+					],
+					"varname": "snd2_2_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_8",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-465",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1522,
+						110,
+						22
+					],
+					"id": "obj-466"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1470,
+						44,
+						48
+					],
+					"varname": "snd2_2_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_9",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-467",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1522,
+						110,
+						22
+					],
+					"id": "obj-468"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1470,
+						44,
+						48
+					],
+					"varname": "snd2_2_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_10",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-469",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1522,
+						110,
+						22
+					],
+					"id": "obj-470"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1470,
+						44,
+						48
+					],
+					"varname": "snd2_2_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_2_11",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-471",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1522,
+						110,
+						22
+					],
+					"id": "obj-472"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1560,
+						44,
+						48
+					],
+					"varname": "snd2_3_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_1",
+							"parameter_shortname": "Model",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 4,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"saw",
+								"fold",
+								"vowel",
+								"fm2",
+								"sync"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-473",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Model: supersaw, wavefolder, vowel formants, 2-op FM, hard sync"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_model",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1612,
+						124,
+						22
+					],
+					"id": "obj-474"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1560,
+						44,
+						48
+					],
+					"varname": "snd2_3_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_2",
+							"parameter_shortname": "Timbre",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-475",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Timbre: saw = side voices, fold = fold amount, vowel = a-e-i-o-u, fm2 = index, sync = slave pitch"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_timbre",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1612,
+						131,
+						22
+					],
+					"id": "obj-476"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1560,
+						44,
+						48
+					],
+					"varname": "snd2_3_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_3",
+							"parameter_shortname": "Harmonics",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-477",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Harmonics: saw = spread, fold = asymmetry, vowel = formant shift, fm2 = ratio, sync = master level"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_harm",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1612,
+						117,
+						22
+					],
+					"id": "obj-478"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1560,
+						44,
+						48
+					],
+					"varname": "snd2_3_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_4",
+							"parameter_shortname": "Morph",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-479",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Morph: saw = sub, fold = sine/triangle, vowel = resonance, fm2 = feedback, sync = saw/square"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_morph",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1612,
+						124,
+						22
+					],
+					"id": "obj-480"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1560,
+						44,
+						48
+					],
+					"varname": "snd2_3_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_5",
+							"parameter_shortname": "Cutoff",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								8000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-481",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1612,
+						110,
+						22
+					],
+					"id": "obj-482"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1560,
+						44,
+						48
+					],
+					"varname": "snd2_3_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_6",
+							"parameter_shortname": "Reso",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-483",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass resonance"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_reso",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1612,
+						117,
+						22
+					],
+					"id": "obj-484"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1560,
+						44,
+						48
+					],
+					"varname": "snd2_3_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_7",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-485",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1612,
+						124,
+						22
+					],
+					"id": "obj-486"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1620,
+						44,
+						48
+					],
+					"varname": "snd2_3_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_8",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-487",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1672,
+						110,
+						22
+					],
+					"id": "obj-488"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1620,
+						44,
+						48
+					],
+					"varname": "snd2_3_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_9",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-489",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1672,
+						110,
+						22
+					],
+					"id": "obj-490"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1620,
+						44,
+						48
+					],
+					"varname": "snd2_3_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_10",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-491",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1672,
+						110,
+						22
+					],
+					"id": "obj-492"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1620,
+						44,
+						48
+					],
+					"varname": "snd2_3_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd2_3_11",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-493",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1672,
+						110,
+						22
+					],
+					"id": "obj-494"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.tab",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"num_lines_patching": 1,
+					"num_lines_presentation": 1,
+					"patching_rect": [
+						1700,
+						1730,
+						230,
+						20
+					],
+					"varname": "snd3_engine",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"VA",
+								"FM",
+								"Pluck",
+								"Macro"
+							],
+							"parameter_longname": "snd3_engine",
+							"parameter_shortname": "snd3_engine",
+							"parameter_type": 2,
+							"parameter_mmax": 3,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"id": "obj-495",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						372,
+						230,
+						20
+					],
+					"hint": "Engine of the selected track: each engine keeps its own settings",
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engine",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1755,
+						110,
+						22
+					],
+					"id": "obj-496"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engsel 3",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1755,
+						124,
+						22
+					],
+					"id": "obj-497"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1785,
+						44,
+						48
+					],
+					"varname": "snd3_0_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_1",
+							"parameter_shortname": "Shape",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-498",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Oscillator shape: 0 saw, 0.5 square, 1 triangle"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_shape",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1837,
+						124,
+						22
+					],
+					"id": "obj-499"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1785,
+						44,
+						48
+					],
+					"varname": "snd3_0_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_2",
+							"parameter_shortname": "Detune",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 50,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								8
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-500",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Detune of the second oscillator (cents)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_detune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1837,
+						131,
+						22
+					],
+					"id": "obj-501"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1785,
+						44,
+						48
+					],
+					"varname": "snd3_0_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_3",
+							"parameter_shortname": "Sub",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-502",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Square sub oscillator one octave below"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_sub",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1837,
+						110,
+						22
+					],
+					"id": "obj-503"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1785,
+						44,
+						48
+					],
+					"varname": "snd3_0_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_4",
+							"parameter_shortname": "Noise",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-504",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "White noise level"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_noise",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1837,
+						124,
+						22
+					],
+					"id": "obj-505"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1785,
+						44,
+						48
+					],
+					"varname": "snd3_0_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_5",
+							"parameter_shortname": "Cutoff",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-506",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1837,
+						110,
+						22
+					],
+					"id": "obj-507"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1785,
+						44,
+						48
+					],
+					"varname": "snd3_0_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_6",
+							"parameter_shortname": "Reso",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-508",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter resonance"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_reso",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1837,
+						117,
+						22
+					],
+					"id": "obj-509"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1785,
+						44,
+						48
+					],
+					"varname": "snd3_0_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_7",
+							"parameter_shortname": "Mode",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"LP",
+								"BP",
+								"HP"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-510",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Filter mode: low-pass, band-pass, high-pass"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_mode",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1837,
+						117,
+						22
+					],
+					"id": "obj-511"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1845,
+						44,
+						48
+					],
+					"varname": "snd3_0_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_8",
+							"parameter_shortname": "F.Env",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-512",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Envelope to cutoff: -1..1 = -5..+5 octaves"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_fenv",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1897,
+						117,
+						22
+					],
+					"id": "obj-513"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1845,
+						44,
+						48
+					],
+					"varname": "snd3_0_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_9",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-514",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation after the filter"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1897,
+						124,
+						22
+					],
+					"id": "obj-515"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1845,
+						44,
+						48
+					],
+					"varname": "snd3_0_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_10",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-516",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1897,
+						124,
+						22
+					],
+					"id": "obj-517"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1845,
+						44,
+						48
+					],
+					"varname": "snd3_0_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_11",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-518",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1897,
+						110,
+						22
+					],
+					"id": "obj-519"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1845,
+						44,
+						48
+					],
+					"varname": "snd3_0_12",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_12",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-520",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1897,
+						110,
+						22
+					],
+					"id": "obj-521"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1845,
+						44,
+						48
+					],
+					"varname": "snd3_0_13",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_13",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-522",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1897,
+						110,
+						22
+					],
+					"id": "obj-523"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1845,
+						44,
+						48
+					],
+					"varname": "snd3_0_14",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_0_14",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-524",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend va_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1897,
+						110,
+						22
+					],
+					"id": "obj-525"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1935,
+						44,
+						48
+					],
+					"varname": "snd3_1_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_1",
+							"parameter_shortname": "Algo",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 7,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"1",
+								"2",
+								"3",
+								"4",
+								"5",
+								"6",
+								"7",
+								"8"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-526",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Algorithm: 1 stack 4>3>2>1 · 2 (4+3)>2>1 · 3 4>3>1 + 2>1 · 4 two pairs · 5 4 > 1,2,3 · 6 4>3 + 1,2 · 7 2>1 + 3,4 · 8 additive"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_algo",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						1987,
+						117,
+						22
+					],
+					"id": "obj-527"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "+ 1",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1730,
+						1965,
+						40,
+						22
+					],
+					"id": "obj-528"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1935,
+						44,
+						48
+					],
+					"varname": "snd3_1_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_2",
+							"parameter_shortname": "Ratio 1",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-529",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 1"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r1",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						1987,
+						103,
+						22
+					],
+					"id": "obj-530"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1935,
+						44,
+						48
+					],
+					"varname": "snd3_1_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_3",
+							"parameter_shortname": "Ratio 2",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-531",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 2"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r2",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						1987,
+						103,
+						22
+					],
+					"id": "obj-532"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1935,
+						44,
+						48
+					],
+					"varname": "snd3_1_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_4",
+							"parameter_shortname": "Ratio 3",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-533",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 3"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r3",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						1987,
+						103,
+						22
+					],
+					"id": "obj-534"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1935,
+						44,
+						48
+					],
+					"varname": "snd3_1_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_5",
+							"parameter_shortname": "Ratio 4",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 16,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-535",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Frequency ratio of operator 4 (with feedback)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_r4",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						1987,
+						103,
+						22
+					],
+					"id": "obj-536"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1935,
+						44,
+						48
+					],
+					"varname": "snd3_1_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_6",
+							"parameter_shortname": "Index",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-537",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Modulation index (brightness)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_index",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						1987,
+						124,
+						22
+					],
+					"id": "obj-538"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1935,
+						44,
+						48
+					],
+					"varname": "snd3_1_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_7",
+							"parameter_shortname": "I.Env",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-539",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "How much the index follows its envelope (0 = static)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_ienv",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						1987,
+						117,
+						22
+					],
+					"id": "obj-540"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						1995,
+						44,
+						48
+					],
+					"varname": "snd3_1_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_8",
+							"parameter_shortname": "I.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								250
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-541",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Decay of the index envelope (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_idec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2047,
+						117,
+						22
+					],
+					"id": "obj-542"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						1995,
+						44,
+						48
+					],
+					"varname": "snd3_1_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_9",
+							"parameter_shortname": "Feedback",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-543",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Feedback of operator 4"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_fb",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2047,
+						103,
+						22
+					],
+					"id": "obj-544"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						1995,
+						44,
+						48
+					],
+					"varname": "snd3_1_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_10",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-545",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2047,
+						124,
+						22
+					],
+					"id": "obj-546"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						1995,
+						44,
+						48
+					],
+					"varname": "snd3_1_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_11",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-547",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						2047,
+						110,
+						22
+					],
+					"id": "obj-548"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						1995,
+						44,
+						48
+					],
+					"varname": "snd3_1_12",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_12",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-549",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						2047,
+						110,
+						22
+					],
+					"id": "obj-550"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						1995,
+						44,
+						48
+					],
+					"varname": "snd3_1_13",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_13",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-551",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						2047,
+						110,
+						22
+					],
+					"id": "obj-552"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						1995,
+						44,
+						48
+					],
+					"varname": "snd3_1_14",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_1_14",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-553",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						560,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend fm_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						2047,
+						110,
+						22
+					],
+					"id": "obj-554"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2085,
+						44,
+						48
+					],
+					"varname": "snd3_2_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_1",
+							"parameter_shortname": "Excite",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-555",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Excitation: 0 noise burst, 1 sharp pick"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_excite",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2137,
+						131,
+						22
+					],
+					"id": "obj-556"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2085,
+						44,
+						48
+					],
+					"varname": "snd3_2_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_2",
+							"parameter_shortname": "Color",
+							"parameter_type": 0,
+							"parameter_mmin": 200,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								6000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-557",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Low-pass of the excitation (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_color",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2137,
+						124,
+						22
+					],
+					"id": "obj-558"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						2085,
+						44,
+						48
+					],
+					"varname": "snd3_2_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_3",
+							"parameter_shortname": "Damping",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.4
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-559",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "High-frequency damping in the string"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_damp",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2137,
+						117,
+						22
+					],
+					"id": "obj-560"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						2085,
+						44,
+						48
+					],
+					"varname": "snd3_2_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_4",
+							"parameter_shortname": "Ring",
+							"parameter_type": 0,
+							"parameter_mmin": 50,
+							"parameter_mmax": 10000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1500
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-561",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "String decay time (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_ring",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						2137,
+						117,
+						22
+					],
+					"id": "obj-562"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						2085,
+						44,
+						48
+					],
+					"varname": "snd3_2_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_5",
+							"parameter_shortname": "Position",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 0.5,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.12
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-563",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Pluck position along the string"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_pos",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						2137,
+						110,
+						22
+					],
+					"id": "obj-564"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						2085,
+						44,
+						48
+					],
+					"varname": "snd3_2_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_6",
+							"parameter_shortname": "Detune",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 30,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-565",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Second string detune (cents): chorus, 0 = unison"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_detune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						2137,
+						131,
+						22
+					],
+					"id": "obj-566"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						2085,
+						44,
+						48
+					],
+					"varname": "snd3_2_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_7",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-567",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						2137,
+						124,
+						22
+					],
+					"id": "obj-568"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2145,
+						44,
+						48
+					],
+					"varname": "snd3_2_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_8",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-569",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2197,
+						110,
+						22
+					],
+					"id": "obj-570"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2145,
+						44,
+						48
+					],
+					"varname": "snd3_2_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_9",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-571",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2197,
+						110,
+						22
+					],
+					"id": "obj-572"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						2145,
+						44,
+						48
+					],
+					"varname": "snd3_2_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_10",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-573",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2197,
+						110,
+						22
+					],
+					"id": "obj-574"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						2145,
+						44,
+						48
+					],
+					"varname": "snd3_2_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_2_11",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-575",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend pl_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						2197,
+						110,
+						22
+					],
+					"id": "obj-576"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2235,
+						44,
+						48
+					],
+					"varname": "snd3_3_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_1",
+							"parameter_shortname": "Model",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 4,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"saw",
+								"fold",
+								"vowel",
+								"fm2",
+								"sync"
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-577",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Model: supersaw, wavefolder, vowel formants, 2-op FM, hard sync"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_model",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2287,
+						124,
+						22
+					],
+					"id": "obj-578"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2235,
+						44,
+						48
+					],
+					"varname": "snd3_3_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_2",
+							"parameter_shortname": "Timbre",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-579",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Timbre: saw = side voices, fold = fold amount, vowel = a-e-i-o-u, fm2 = index, sync = slave pitch"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_timbre",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2287,
+						131,
+						22
+					],
+					"id": "obj-580"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						2235,
+						44,
+						48
+					],
+					"varname": "snd3_3_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_3",
+							"parameter_shortname": "Harmonics",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-581",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Harmonics: saw = spread, fold = asymmetry, vowel = formant shift, fm2 = ratio, sync = master level"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_harm",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2287,
+						117,
+						22
+					],
+					"id": "obj-582"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						2235,
+						44,
+						48
+					],
+					"varname": "snd3_3_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_4",
+							"parameter_shortname": "Morph",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-583",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Morph: saw = sub, fold = sine/triangle, vowel = resonance, fm2 = feedback, sync = saw/square"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_morph",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						2287,
+						124,
+						22
+					],
+					"id": "obj-584"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						2235,
+						44,
+						48
+					],
+					"varname": "snd3_3_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_5",
+							"parameter_shortname": "Cutoff",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 16000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								8000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-585",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_cut",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						2287,
+						110,
+						22
+					],
+					"id": "obj-586"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						2235,
+						44,
+						48
+					],
+					"varname": "snd3_3_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_6",
+							"parameter_shortname": "Reso",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-587",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass resonance"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_reso",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						2287,
+						117,
+						22
+					],
+					"id": "obj-588"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						2235,
+						44,
+						48
+					],
+					"varname": "snd3_3_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_7",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 3,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-589",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Glide: time to slide to the next note (ms, 0 = off)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_glide",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						2287,
+						124,
+						22
+					],
+					"id": "obj-590"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2295,
+						44,
+						48
+					],
+					"varname": "snd3_3_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_8",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-591",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Amp envelope attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2347,
+						110,
+						22
+					],
+					"id": "obj-592"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2295,
+						44,
+						48
+					],
+					"varname": "snd3_3_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_9",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								300
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-593",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp (and filter) envelope decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_dec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2347,
+						110,
+						22
+					],
+					"id": "obj-594"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						2295,
+						44,
+						48
+					],
+					"varname": "snd3_3_10",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_10",
+							"parameter_shortname": "Sustain",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-595",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope sustain level while the gate is open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_sus",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2347,
+						110,
+						22
+					],
+					"id": "obj-596"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						2295,
+						44,
+						48
+					],
+					"varname": "snd3_3_11",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd3_3_11",
+							"parameter_shortname": "Release",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 5000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"activeneedlecolor": [
+						0.498,
+						0.467,
+						0.867,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-597",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						506,
+						44,
+						48
+					],
+					"hint": "Amp envelope release after the gate (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend mc_rel",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						2347,
+						110,
+						22
+					],
+					"id": "obj-598"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.tab",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"num_lines_patching": 1,
+					"num_lines_presentation": 1,
+					"patching_rect": [
+						1700,
+						2405,
+						230,
+						20
+					],
+					"varname": "snd4_engine",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"808",
+								"909",
+								"FM"
+							],
+							"parameter_longname": "snd4_engine",
+							"parameter_shortname": "snd4_engine",
+							"parameter_type": 2,
+							"parameter_mmax": 2,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"id": "obj-599",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						372,
+						230,
+						20
+					],
+					"hint": "Engine of the selected track: each engine keeps its own settings",
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engine",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2430,
+						110,
+						22
+					],
+					"id": "obj-600"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engsel 4",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2430,
+						124,
+						22
+					],
+					"id": "obj-601"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2460,
+						44,
+						48
+					],
+					"varname": "snd4_0_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_0_1",
 							"parameter_shortname": "Tune",
 							"parameter_type": 1,
 							"parameter_mmin": -24,
@@ -8279,7 +19940,8 @@
 						0.188,
 						1
 					],
-					"id": "obj-284",
+					"hidden": 1,
+					"id": "obj-602",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
@@ -8293,7 +19955,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend tune",
+					"text": "prepend k8_tune",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -8301,11 +19963,11 @@
 					],
 					"patching_rect": [
 						1700,
-						475,
-						96,
+						2512,
+						117,
 						22
 					],
-					"id": "obj-285"
+					"id": "obj-603"
 				}
 			},
 			{
@@ -8320,14 +19982,610 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1760,
-						420,
+						2460,
 						44,
 						48
 					],
-					"varname": "drum_kick_punch",
+					"varname": "snd4_0_2",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_kick_punch",
+							"parameter_longname": "snd4_0_2",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 3000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								400
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-604",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Amplitude decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k8_decay",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2512,
+						124,
+						22
+					],
+					"id": "obj-605"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						2460,
+						44,
+						48
+					],
+					"varname": "snd4_0_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_0_3",
+							"parameter_shortname": "Punch",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 8,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-606",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Pitch at the attack, as a multiple of the base pitch"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k8_punch",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2512,
+						124,
+						22
+					],
+					"id": "obj-607"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						2460,
+						44,
+						48
+					],
+					"varname": "snd4_0_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_0_4",
+							"parameter_shortname": "P.Time",
+							"parameter_type": 0,
+							"parameter_mmin": 2,
+							"parameter_mmax": 300,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								40
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-608",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Pitch drop time (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k8_ptime",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						2512,
+						124,
+						22
+					],
+					"id": "obj-609"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						2460,
+						44,
+						48
+					],
+					"varname": "snd4_0_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_0_5",
+							"parameter_shortname": "Click",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-610",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Short noise click at the attack"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k8_click",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						2512,
+						124,
+						22
+					],
+					"id": "obj-611"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						2460,
+						44,
+						48
+					],
+					"varname": "snd4_0_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_0_6",
+							"parameter_shortname": "Tone",
+							"parameter_type": 0,
+							"parameter_mmin": 100,
+							"parameter_mmax": 12000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								4000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-612",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass tone (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k8_tone",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						2512,
+						117,
+						22
+					],
+					"id": "obj-613"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						2460,
+						44,
+						48
+					],
+					"varname": "snd4_0_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_0_7",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-614",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k8_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						2512,
+						124,
+						22
+					],
+					"id": "obj-615"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2550,
+						44,
+						48
+					],
+					"varname": "snd4_1_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_1_1",
+							"parameter_shortname": "Tune",
+							"parameter_type": 1,
+							"parameter_mmin": -24,
+							"parameter_mmax": 24,
+							"parameter_unitstyle": 7,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-616",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Kick pitch in semitones (C3 = 50 Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k9_tune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2602,
+						117,
+						22
+					],
+					"id": "obj-617"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2550,
+						44,
+						48
+					],
+					"varname": "snd4_1_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_1_2",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								250
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-618",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Amplitude decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k9_decay",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2602,
+						124,
+						22
+					],
+					"id": "obj-619"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						2550,
+						44,
+						48
+					],
+					"varname": "snd4_1_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_1_3",
 							"parameter_shortname": "Punch",
 							"parameter_type": 0,
 							"parameter_mmin": 1,
@@ -8352,81 +20610,8 @@
 						0.188,
 						1
 					],
-					"id": "obj-286",
-					"presentation": 1,
-					"presentation_rect": [
-						962,
-						398,
-						44,
-						48
-					],
-					"hint": "Punch: pitch at the attack, as a multiple of the base pitch"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "newobj",
-					"text": "prepend punch",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1760,
-						475,
-						103,
-						22
-					],
-					"id": "obj-287"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						1820,
-						420,
-						44,
-						48
-					],
-					"varname": "drum_kick_ptime",
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "drum_kick_ptime",
-							"parameter_shortname": "P.Time",
-							"parameter_type": 0,
-							"parameter_mmin": 5,
-							"parameter_mmax": 200,
-							"parameter_unitstyle": 2,
-							"parameter_modmode": 0,
-							"parameter_exponent": 2,
-							"parameter_initial_enable": 1,
-							"parameter_initial": [
-								40
-							]
-						}
-					},
-					"activedialcolor": [
-						0.847,
-						0.353,
-						0.188,
-						1
-					],
-					"activeneedlecolor": [
-						0.847,
-						0.353,
-						0.188,
-						1
-					],
-					"id": "obj-288",
+					"hidden": 1,
+					"id": "obj-620",
 					"presentation": 1,
 					"presentation_rect": [
 						1020,
@@ -8434,13 +20619,13 @@
 						44,
 						48
 					],
-					"hint": "Pitch time: how fast the pitch drops to the base (ms)"
+					"hint": "Pitch at the attack, as a multiple of the base pitch"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend ptime",
+					"text": "prepend k9_punch",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -8448,11 +20633,11 @@
 					],
 					"patching_rect": [
 						1820,
-						475,
-						103,
+						2602,
+						124,
 						22
 					],
-					"id": "obj-289"
+					"id": "obj-621"
 				}
 			},
 			{
@@ -8467,24 +20652,24 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1880,
-						420,
+						2550,
 						44,
 						48
 					],
-					"varname": "drum_kick_decay",
+					"varname": "snd4_1_4",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_kick_decay",
-							"parameter_shortname": "Decay",
+							"parameter_longname": "snd4_1_4",
+							"parameter_shortname": "P.Time",
 							"parameter_type": 0,
-							"parameter_mmin": 50,
-							"parameter_mmax": 2000,
+							"parameter_mmin": 2,
+							"parameter_mmax": 300,
 							"parameter_unitstyle": 2,
 							"parameter_modmode": 0,
 							"parameter_exponent": 2,
 							"parameter_initial_enable": 1,
 							"parameter_initial": [
-								300
+								25
 							]
 						}
 					},
@@ -8500,7 +20685,8 @@
 						0.188,
 						1
 					],
-					"id": "obj-290",
+					"hidden": 1,
+					"id": "obj-622",
 					"presentation": 1,
 					"presentation_rect": [
 						1078,
@@ -8508,13 +20694,13 @@
 						44,
 						48
 					],
-					"hint": "Decay of the kick (ms)"
+					"hint": "Pitch drop time (ms)"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend decay",
+					"text": "prepend k9_ptime",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -8522,11 +20708,11 @@
 					],
 					"patching_rect": [
 						1880,
-						475,
-						103,
+						2602,
+						124,
 						22
 					],
-					"id": "obj-291"
+					"id": "obj-623"
 				}
 			},
 			{
@@ -8541,89 +20727,15 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1940,
-						420,
+						2550,
 						44,
 						48
 					],
-					"varname": "drum_kick_drive",
+					"varname": "snd4_1_5",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_kick_drive",
-							"parameter_shortname": "Drive",
-							"parameter_type": 0,
-							"parameter_mmin": 1,
-							"parameter_mmax": 10,
-							"parameter_unitstyle": 1,
-							"parameter_modmode": 0,
-							"parameter_exponent": 2,
-							"parameter_initial_enable": 1,
-							"parameter_initial": [
-								1.5
-							]
-						}
-					},
-					"activedialcolor": [
-						0.847,
-						0.353,
-						0.188,
-						1
-					],
-					"activeneedlecolor": [
-						0.847,
-						0.353,
-						0.188,
-						1
-					],
-					"id": "obj-292",
-					"presentation": 1,
-					"presentation_rect": [
-						904,
-						452,
-						44,
-						48
-					],
-					"hint": "Drive: tanh saturation"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "newobj",
-					"text": "prepend drive",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1940,
-						475,
-						103,
-						22
-					],
-					"id": "obj-293"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						2000,
-						420,
-						44,
-						48
-					],
-					"varname": "drum_kick_click",
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "drum_kick_click",
-							"parameter_shortname": "Click",
+							"parameter_longname": "snd4_1_5",
+							"parameter_shortname": "Noise",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 1,
@@ -8631,7 +20743,7 @@
 							"parameter_modmode": 0,
 							"parameter_initial_enable": 1,
 							"parameter_initial": [
-								0.2
+								0.4
 							]
 						}
 					},
@@ -8647,7 +20759,83 @@
 						0.188,
 						1
 					],
-					"id": "obj-294",
+					"hidden": 1,
+					"id": "obj-624",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Noise attack level"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k9_noise",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						2602,
+						124,
+						22
+					],
+					"id": "obj-625"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						2550,
+						44,
+						48
+					],
+					"varname": "snd4_1_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_1_6",
+							"parameter_shortname": "N.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 2,
+							"parameter_mmax": 200,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								15
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-626",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
@@ -8655,13 +20843,13 @@
 						44,
 						48
 					],
-					"hint": "Click: short noise burst at the attack"
+					"hint": "Noise attack decay (ms)"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend click",
+					"text": "prepend k9_ndec",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -8669,11 +20857,86 @@
 					],
 					"patching_rect": [
 						2000,
-						475,
-						103,
+						2602,
+						117,
 						22
 					],
-					"id": "obj-295"
+					"id": "obj-627"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						2550,
+						44,
+						48
+					],
+					"varname": "snd4_1_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_1_7",
+							"parameter_shortname": "N.Tone",
+							"parameter_type": 0,
+							"parameter_mmin": 300,
+							"parameter_mmax": 12000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								3000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-628",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Noise attack band-pass frequency (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k9_ntone",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						2602,
+						124,
+						22
+					],
+					"id": "obj-629"
 				}
 			},
 			{
@@ -8688,14 +20951,163 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1700,
-						540,
+						2610,
 						44,
 						48
 					],
-					"varname": "drum_snare_tune",
+					"varname": "snd4_1_8",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_snare_tune",
+							"parameter_longname": "snd4_1_8",
+							"parameter_shortname": "Tone",
+							"parameter_type": 0,
+							"parameter_mmin": 100,
+							"parameter_mmax": 12000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								6000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-630",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Low-pass tone (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k9_tone",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2662,
+						117,
+						22
+					],
+					"id": "obj-631"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2610,
+						44,
+						48
+					],
+					"varname": "snd4_1_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_1_9",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-632",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend k9_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2662,
+						124,
+						22
+					],
+					"id": "obj-633"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2700,
+						44,
+						48
+					],
+					"varname": "snd4_2_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_2_1",
 							"parameter_shortname": "Tune",
 							"parameter_type": 1,
 							"parameter_mmin": -24,
@@ -8721,7 +21133,7 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-296",
+					"id": "obj-634",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
@@ -8729,13 +21141,13 @@
 						44,
 						48
 					],
-					"hint": "Pitch of the snare tone in semitones (C3 = 180 Hz)"
+					"hint": "Kick pitch in semitones (C3 = 50 Hz)"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend tune",
+					"text": "prepend kf_tune",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -8743,11 +21155,11 @@
 					],
 					"patching_rect": [
 						1700,
-						595,
-						96,
+						2752,
+						117,
 						22
 					],
-					"id": "obj-297"
+					"id": "obj-635"
 				}
 			},
 			{
@@ -8762,24 +21174,24 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1760,
-						540,
+						2700,
 						44,
 						48
 					],
-					"varname": "drum_snare_tdec",
+					"varname": "snd4_2_2",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_snare_tdec",
-							"parameter_shortname": "T.Decay",
+							"parameter_longname": "snd4_2_2",
+							"parameter_shortname": "Decay",
 							"parameter_type": 0,
-							"parameter_mmin": 10,
-							"parameter_mmax": 500,
+							"parameter_mmin": 30,
+							"parameter_mmax": 3000,
 							"parameter_unitstyle": 2,
 							"parameter_modmode": 0,
 							"parameter_exponent": 2,
 							"parameter_initial_enable": 1,
 							"parameter_initial": [
-								80
+								350
 							]
 						}
 					},
@@ -8796,7 +21208,7 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-298",
+					"id": "obj-636",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
@@ -8804,13 +21216,13 @@
 						44,
 						48
 					],
-					"hint": "Tone decay (ms)"
+					"hint": "Amplitude decay (ms)"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend tdec",
+					"text": "prepend kf_decay",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -8818,11 +21230,11 @@
 					],
 					"patching_rect": [
 						1760,
-						595,
-						96,
+						2752,
+						124,
 						22
 					],
-					"id": "obj-299"
+					"id": "obj-637"
 				}
 			},
 			{
@@ -8837,18 +21249,849 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1820,
-						540,
+						2700,
 						44,
 						48
 					],
-					"varname": "drum_snare_ndec",
+					"varname": "snd4_2_3",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_snare_ndec",
+							"parameter_longname": "snd4_2_3",
+							"parameter_shortname": "Ratio",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 8,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-638",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Modulator ratio"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend kf_ratio",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2752,
+						124,
+						22
+					],
+					"id": "obj-639"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						2700,
+						44,
+						48
+					],
+					"varname": "snd4_2_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_2_4",
+							"parameter_shortname": "Index",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								3
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-640",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Modulation index"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend kf_index",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						2752,
+						124,
+						22
+					],
+					"id": "obj-641"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						2700,
+						44,
+						48
+					],
+					"varname": "snd4_2_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_2_5",
+							"parameter_shortname": "I.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 2,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								60
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-642",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Index decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend kf_idec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						2752,
+						117,
+						22
+					],
+					"id": "obj-643"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						2700,
+						44,
+						48
+					],
+					"varname": "snd4_2_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_2_6",
+							"parameter_shortname": "Punch",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 8,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-644",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Pitch at the attack, as a multiple of the base pitch"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend kf_punch",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						2752,
+						124,
+						22
+					],
+					"id": "obj-645"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						2700,
+						44,
+						48
+					],
+					"varname": "snd4_2_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_2_7",
+							"parameter_shortname": "P.Time",
+							"parameter_type": 0,
+							"parameter_mmin": 2,
+							"parameter_mmax": 300,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								30
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-646",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Pitch drop time (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend kf_ptime",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						2752,
+						124,
+						22
+					],
+					"id": "obj-647"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2760,
+						44,
+						48
+					],
+					"varname": "snd4_2_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_2_8",
+							"parameter_shortname": "Feedback",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-648",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Modulator feedback"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend kf_fb",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2812,
+						103,
+						22
+					],
+					"id": "obj-649"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2760,
+						44,
+						48
+					],
+					"varname": "snd4_2_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd4_2_9",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-650",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend kf_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2812,
+						124,
+						22
+					],
+					"id": "obj-651"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.tab",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"num_lines_patching": 1,
+					"num_lines_presentation": 1,
+					"patching_rect": [
+						1700,
+						2870,
+						230,
+						20
+					],
+					"varname": "snd5_engine",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"808",
+								"909",
+								"Clap"
+							],
+							"parameter_longname": "snd5_engine",
+							"parameter_shortname": "snd5_engine",
+							"parameter_type": 2,
+							"parameter_mmax": 2,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"id": "obj-652",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						372,
+						230,
+						20
+					],
+					"hint": "Engine of the selected track: each engine keeps its own settings",
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engine",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2895,
+						110,
+						22
+					],
+					"id": "obj-653"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engsel 5",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2895,
+						124,
+						22
+					],
+					"id": "obj-654"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						2925,
+						44,
+						48
+					],
+					"varname": "snd5_0_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_0_1",
+							"parameter_shortname": "Tune",
+							"parameter_type": 1,
+							"parameter_mmin": -24,
+							"parameter_mmax": 24,
+							"parameter_unitstyle": 7,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-655",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Pitch of the tones in semitones (C3 = 180 Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s8_tune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						2977,
+						117,
+						22
+					],
+					"id": "obj-656"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						2925,
+						44,
+						48
+					],
+					"varname": "snd5_0_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_0_2",
+							"parameter_shortname": "Ratio",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 3,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-657",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Pitch ratio of the second tone"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s8_ratio",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						2977,
+						124,
+						22
+					],
+					"id": "obj-658"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						2925,
+						44,
+						48
+					],
+					"varname": "snd5_0_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_0_3",
+							"parameter_shortname": "T.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 10,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								120
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-659",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Tone decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s8_tdec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						2977,
+						117,
+						22
+					],
+					"id": "obj-660"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						2925,
+						44,
+						48
+					],
+					"varname": "snd5_0_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_0_4",
 							"parameter_shortname": "N.Decay",
 							"parameter_type": 0,
-							"parameter_mmin": 30,
-							"parameter_mmax": 1000,
+							"parameter_mmin": 10,
+							"parameter_mmax": 1500,
 							"parameter_unitstyle": 2,
 							"parameter_modmode": 0,
 							"parameter_exponent": 2,
@@ -8871,10 +22114,10 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-300",
+					"id": "obj-661",
 					"presentation": 1,
 					"presentation_rect": [
-						1020,
+						1078,
 						398,
 						44,
 						48
@@ -8885,19 +22128,19 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend ndec",
+					"text": "prepend s8_ndec",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						1820,
-						595,
-						96,
+						1880,
+						2977,
+						117,
 						22
 					],
-					"id": "obj-301"
+					"id": "obj-662"
 				}
 			},
 			{
@@ -8911,15 +22154,89 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						1880,
-						540,
+						1940,
+						2925,
 						44,
 						48
 					],
-					"varname": "drum_snare_color",
+					"varname": "snd5_0_5",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_snare_color",
+							"parameter_longname": "snd5_0_5",
+							"parameter_shortname": "Mix",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-663",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Mix: 0 = tones only, 1 = noise only"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s8_mix",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						2977,
+						110,
+						22
+					],
+					"id": "obj-664"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						2925,
+						44,
+						48
+					],
+					"varname": "snd5_0_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_0_6",
 							"parameter_shortname": "Color",
 							"parameter_type": 0,
 							"parameter_mmin": 300,
@@ -8946,107 +22263,33 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-302",
+					"id": "obj-665",
 					"presentation": 1,
 					"presentation_rect": [
-						1078,
-						398,
-						44,
-						48
-					],
-					"hint": "Color: high-pass cutoff of the noise (Hz)"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "newobj",
-					"text": "prepend color",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1880,
-						595,
-						103,
-						22
-					],
-					"id": "obj-303"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"outlettype": [
-						"",
-						"float"
-					],
-					"parameter_enable": 1,
-					"patching_rect": [
-						1940,
-						540,
-						44,
-						48
-					],
-					"varname": "drum_snare_mix",
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "drum_snare_mix",
-							"parameter_shortname": "Mix",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 1,
-							"parameter_unitstyle": 1,
-							"parameter_modmode": 0,
-							"parameter_initial_enable": 1,
-							"parameter_initial": [
-								0.5
-							]
-						}
-					},
-					"activedialcolor": [
-						0.847,
-						0.353,
-						0.188,
-						1
-					],
-					"activeneedlecolor": [
-						0.847,
-						0.353,
-						0.188,
-						1
-					],
-					"hidden": 1,
-					"id": "obj-304",
-					"presentation": 1,
-					"presentation_rect": [
-						904,
+						962,
 						452,
 						44,
 						48
 					],
-					"hint": "Mix: 0 = tone only, 1 = noise only"
+					"hint": "High-pass cutoff of the noise (Hz)"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend mix",
+					"text": "prepend s8_color",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						1940,
-						595,
-						89,
+						2000,
+						2977,
+						124,
 						22
 					],
-					"id": "obj-305"
+					"id": "obj-666"
 				}
 			},
 			{
@@ -9060,15 +22303,15 @@
 					],
 					"parameter_enable": 1,
 					"patching_rect": [
-						2000,
-						540,
+						2060,
+						2925,
 						44,
 						48
 					],
-					"varname": "drum_snare_snap",
+					"varname": "snd5_0_7",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_snare_snap",
+							"parameter_longname": "snd5_0_7",
 							"parameter_shortname": "Snap",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
@@ -9094,33 +22337,33 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-306",
+					"id": "obj-667",
 					"presentation": 1,
 					"presentation_rect": [
-						962,
+						1020,
 						452,
 						44,
 						48
 					],
-					"hint": "Snap: very short noise burst at the attack"
+					"hint": "Very short noise burst at the attack"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend snap",
+					"text": "prepend s8_snap",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						2000,
-						595,
-						96,
+						2060,
+						2977,
+						117,
 						22
 					],
-					"id": "obj-307"
+					"id": "obj-668"
 				}
 			},
 			{
@@ -9135,14 +22378,1443 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1700,
-						660,
+						2985,
 						44,
 						48
 					],
-					"varname": "drum_hat_tone",
+					"varname": "snd5_0_8",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_hat_tone",
+							"parameter_longname": "snd5_0_8",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-669",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s8_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3037,
+						124,
+						22
+					],
+					"id": "obj-670"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						3075,
+						44,
+						48
+					],
+					"varname": "snd5_1_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_1",
+							"parameter_shortname": "Tune",
+							"parameter_type": 1,
+							"parameter_mmin": -24,
+							"parameter_mmax": 24,
+							"parameter_unitstyle": 7,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								2
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-671",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Pitch of the tone in semitones (C3 = 180 Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_tune",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3127,
+						117,
+						22
+					],
+					"id": "obj-672"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						3075,
+						44,
+						48
+					],
+					"varname": "snd5_1_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_2",
+							"parameter_shortname": "T.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 10,
+							"parameter_mmax": 1000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								90
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-673",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Tone decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_tdec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						3127,
+						117,
+						22
+					],
+					"id": "obj-674"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						3075,
+						44,
+						48
+					],
+					"varname": "snd5_1_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_3",
+							"parameter_shortname": "Punch",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 4,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.8
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-675",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Pitch at the attack, as a multiple of the base pitch"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_punch",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						3127,
+						124,
+						22
+					],
+					"id": "obj-676"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						3075,
+						44,
+						48
+					],
+					"varname": "snd5_1_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_4",
+							"parameter_shortname": "P.Time",
+							"parameter_type": 0,
+							"parameter_mmin": 2,
+							"parameter_mmax": 200,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								20
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-677",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Pitch drop time (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_ptime",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						3127,
+						124,
+						22
+					],
+					"id": "obj-678"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						3075,
+						44,
+						48
+					],
+					"varname": "snd5_1_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_5",
+							"parameter_shortname": "N.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 10,
+							"parameter_mmax": 1500,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								220
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-679",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Noise decay (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_ndec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						3127,
+						117,
+						22
+					],
+					"id": "obj-680"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						3075,
+						44,
+						48
+					],
+					"varname": "snd5_1_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_6",
+							"parameter_shortname": "N.Tone",
+							"parameter_type": 0,
+							"parameter_mmin": 1000,
+							"parameter_mmax": 12000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								5000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-681",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Noise band-pass frequency (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_ntone",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						3127,
+						124,
+						22
+					],
+					"id": "obj-682"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						3075,
+						44,
+						48
+					],
+					"varname": "snd5_1_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_7",
+							"parameter_shortname": "N.Q",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.8
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-683",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Noise band-pass width (Q)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_nq",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						3127,
+						103,
+						22
+					],
+					"id": "obj-684"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						3135,
+						44,
+						48
+					],
+					"varname": "snd5_1_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_8",
+							"parameter_shortname": "Mix",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-685",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Mix: 0 = tone only, 1 = noise only"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_mix",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3187,
+						110,
+						22
+					],
+					"id": "obj-686"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						3135,
+						44,
+						48
+					],
+					"varname": "snd5_1_9",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_1_9",
+							"parameter_shortname": "Snap",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-687",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						506,
+						44,
+						48
+					],
+					"hint": "Very short noise burst at the attack"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend s9_snap",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						3187,
+						117,
+						22
+					],
+					"id": "obj-688"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						3225,
+						44,
+						48
+					],
+					"varname": "snd5_2_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_1",
+							"parameter_shortname": "Tone",
+							"parameter_type": 0,
+							"parameter_mmin": 500,
+							"parameter_mmax": 6000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1200
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-689",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Band-pass frequency of the clap (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_tone",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3277,
+						117,
+						22
+					],
+					"id": "obj-690"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						3225,
+						44,
+						48
+					],
+					"varname": "snd5_2_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_2",
+							"parameter_shortname": "Q",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-691",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Band-pass width (Q)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_q",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						3277,
+						96,
+						22
+					],
+					"id": "obj-692"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						3225,
+						44,
+						48
+					],
+					"varname": "snd5_2_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_3",
+							"parameter_shortname": "Spread",
+							"parameter_type": 0,
+							"parameter_mmin": 3,
+							"parameter_mmax": 40,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								10
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-693",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Time between the hand claps (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_spread",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						3277,
+						131,
+						22
+					],
+					"id": "obj-694"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						3225,
+						44,
+						48
+					],
+					"varname": "snd5_2_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_4",
+							"parameter_shortname": "Bursts",
+							"parameter_type": 1,
+							"parameter_mmin": 1,
+							"parameter_mmax": 6,
+							"parameter_unitstyle": 0,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								4
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-695",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Number of hand claps"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_bursts",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						3277,
+						131,
+						22
+					],
+					"id": "obj-696"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						3225,
+						44,
+						48
+					],
+					"varname": "snd5_2_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_5",
+							"parameter_shortname": "B.Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 30,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								6
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-697",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Decay of each clap (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_bdec",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						3277,
+						117,
+						22
+					],
+					"id": "obj-698"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						3225,
+						44,
+						48
+					],
+					"varname": "snd5_2_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_6",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 30,
+							"parameter_mmax": 2000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								250
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-699",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Decay of the tail (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_decay",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						3277,
+						124,
+						22
+					],
+					"id": "obj-700"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						3225,
+						44,
+						48
+					],
+					"varname": "snd5_2_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_7",
+							"parameter_shortname": "Mix",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-701",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Mix: 0 = claps only, 1 = tail only"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_mix",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						3277,
+						110,
+						22
+					],
+					"id": "obj-702"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						3285,
+						44,
+						48
+					],
+					"varname": "snd5_2_8",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd5_2_8",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-703",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						452,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend sc_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3337,
+						124,
+						22
+					],
+					"id": "obj-704"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.tab",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"num_lines_patching": 1,
+					"num_lines_presentation": 1,
+					"patching_rect": [
+						1700,
+						3395,
+						230,
+						20
+					],
+					"varname": "snd6_engine",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_enum": [
+								"808",
+								"Noise",
+								"FM"
+							],
+							"parameter_longname": "snd6_engine",
+							"parameter_shortname": "snd6_engine",
+							"parameter_type": 2,
+							"parameter_mmax": 2,
+							"parameter_unitstyle": 9,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"id": "obj-705",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						372,
+						230,
+						20
+					],
+					"hint": "Engine of the selected track: each engine keeps its own settings",
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engine",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3420,
+						110,
+						22
+					],
+					"id": "obj-706"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend engsel 6",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						3420,
+						124,
+						22
+					],
+					"id": "obj-707"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						3450,
+						44,
+						48
+					],
+					"varname": "snd6_0_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_0_1",
 							"parameter_shortname": "Tone",
 							"parameter_type": 0,
 							"parameter_mmin": 2000,
@@ -9169,7 +23841,7 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-308",
+					"id": "obj-708",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
@@ -9177,13 +23849,13 @@
 						44,
 						48
 					],
-					"hint": "Tone: high-pass cutoff and pitch of the metal squares (2-10 kHz)"
+					"hint": "High-pass cutoff and pitch of the metal squares (Hz)"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend tone",
+					"text": "prepend h8_tone",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -9191,11 +23863,11 @@
 					],
 					"patching_rect": [
 						1700,
-						715,
-						96,
+						3502,
+						117,
 						22
 					],
-					"id": "obj-309"
+					"id": "obj-709"
 				}
 			},
 			{
@@ -9210,14 +23882,14 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1760,
-						660,
+						3450,
 						44,
 						48
 					],
-					"varname": "drum_hat_decay",
+					"varname": "snd6_0_2",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_hat_decay",
+							"parameter_longname": "snd6_0_2",
 							"parameter_shortname": "Decay",
 							"parameter_type": 0,
 							"parameter_mmin": 10,
@@ -9244,7 +23916,7 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-310",
+					"id": "obj-710",
 					"presentation": 1,
 					"presentation_rect": [
 						962,
@@ -9258,7 +23930,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend decay",
+					"text": "prepend h8_decay",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -9266,11 +23938,11 @@
 					],
 					"patching_rect": [
 						1760,
-						715,
-						103,
+						3502,
+						124,
 						22
 					],
-					"id": "obj-311"
+					"id": "obj-711"
 				}
 			},
 			{
@@ -9285,14 +23957,14 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1820,
-						660,
+						3450,
 						44,
 						48
 					],
-					"varname": "drum_hat_reso",
+					"varname": "snd6_0_3",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_hat_reso",
+							"parameter_longname": "snd6_0_3",
 							"parameter_shortname": "Reso",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
@@ -9318,7 +23990,7 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-312",
+					"id": "obj-712",
 					"presentation": 1,
 					"presentation_rect": [
 						1020,
@@ -9332,7 +24004,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend reso",
+					"text": "prepend h8_reso",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -9340,11 +24012,11 @@
 					],
 					"patching_rect": [
 						1820,
-						715,
-						96,
+						3502,
+						117,
 						22
 					],
-					"id": "obj-313"
+					"id": "obj-713"
 				}
 			},
 			{
@@ -9359,14 +24031,14 @@
 					"parameter_enable": 1,
 					"patching_rect": [
 						1880,
-						660,
+						3450,
 						44,
 						48
 					],
-					"varname": "drum_hat_metal",
+					"varname": "snd6_0_4",
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "drum_hat_metal",
+							"parameter_longname": "snd6_0_4",
 							"parameter_shortname": "Metal",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
@@ -9375,7 +24047,7 @@
 							"parameter_modmode": 0,
 							"parameter_initial_enable": 1,
 							"parameter_initial": [
-								0.3
+								0.5
 							]
 						}
 					},
@@ -9392,7 +24064,7 @@
 						1
 					],
 					"hidden": 1,
-					"id": "obj-314",
+					"id": "obj-714",
 					"presentation": 1,
 					"presentation_rect": [
 						1078,
@@ -9406,7 +24078,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "prepend metal",
+					"text": "prepend h8_metal",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -9414,211 +24086,1319 @@
 					],
 					"patching_rect": [
 						1880,
-						715,
-						103,
+						3502,
+						124,
 						22
 					],
-					"id": "obj-315"
+					"id": "obj-715"
 				}
 			},
 			{
 				"box": {
-					"maxclass": "newobj",
-					"text": "thispatcher",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						""
+						"float"
 					],
+					"parameter_enable": 1,
 					"patching_rect": [
-						1700,
-						860,
-						89,
-						22
+						1940,
+						3450,
+						44,
+						48
 					],
-					"id": "obj-316"
+					"varname": "snd6_0_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_0_5",
+							"parameter_shortname": "Spread",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 2,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-716",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Spread of the square frequencies"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "sel 0 1 2",
+					"text": "prepend h8_spread",
 					"numinlets": 1,
-					"numoutlets": 4,
-					"outlettype": [
-						"",
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						1700,
-						770,
-						75,
-						22
-					],
-					"id": "obj-317"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "message",
-					"text": "script show drum_kick_tune, script show drum_kick_punch, script show drum_kick_ptime, script show drum_kick_decay, script show drum_kick_drive, script show drum_kick_click, script hide drum_snare_tune, script hide drum_snare_tdec, script hide drum_snare_ndec, script hide drum_snare_color, script hide drum_snare_mix, script hide drum_snare_snap, script hide drum_hat_tone, script hide drum_hat_decay, script hide drum_hat_reso, script hide drum_hat_metal",
-					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						1700,
-						800,
-						3199,
+						1940,
+						3502,
+						131,
 						22
 					],
-					"id": "obj-318"
+					"id": "obj-717"
 				}
 			},
 			{
 				"box": {
-					"maxclass": "message",
-					"text": "script hide drum_kick_tune, script hide drum_kick_punch, script hide drum_kick_ptime, script hide drum_kick_decay, script hide drum_kick_drive, script hide drum_kick_click, script show drum_snare_tune, script show drum_snare_tdec, script show drum_snare_ndec, script show drum_snare_color, script show drum_snare_mix, script show drum_snare_snap, script hide drum_hat_tone, script hide drum_hat_decay, script hide drum_hat_reso, script hide drum_hat_metal",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1720,
-						820,
-						3199,
-						22
-					],
-					"id": "obj-319"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "message",
-					"text": "script hide drum_kick_tune, script hide drum_kick_punch, script hide drum_kick_ptime, script hide drum_kick_decay, script hide drum_kick_drive, script hide drum_kick_click, script hide drum_snare_tune, script hide drum_snare_tdec, script hide drum_snare_ndec, script hide drum_snare_color, script hide drum_snare_mix, script hide drum_snare_snap, script show drum_hat_tone, script show drum_hat_decay, script show drum_hat_reso, script show drum_hat_metal",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1740,
-						840,
-						3199,
-						22
-					],
-					"id": "obj-320"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "newobj",
-					"text": "route sel",
-					"numinlets": 2,
+					"maxclass": "live.dial",
+					"numinlets": 1,
 					"numoutlets": 2,
 					"outlettype": [
 						"",
-						""
+						"float"
 					],
+					"parameter_enable": 1,
 					"patching_rect": [
-						1960,
-						380,
-						75,
-						22
+						2000,
+						3450,
+						44,
+						48
 					],
-					"id": "obj-321"
+					"varname": "snd6_0_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_0_6",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 30,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-718",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Attack (ms)"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "sel 4 5 6",
+					"text": "prepend h8_att",
 					"numinlets": 1,
-					"numoutlets": 4,
-					"outlettype": [
-						"",
-						"",
-						"",
-						""
-					],
-					"patching_rect": [
-						1960,
-						410,
-						75,
-						22
-					],
-					"id": "obj-322"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "message",
-					"text": "0",
-					"numinlets": 2,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						1960,
-						440,
-						30,
-						22
-					],
-					"id": "obj-323"
-				}
-			},
-			{
-				"box": {
-					"maxclass": "message",
-					"text": "1",
-					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
 						2000,
-						440,
-						30,
+						3502,
+						110,
 						22
 					],
-					"id": "obj-324"
+					"id": "obj-719"
 				}
 			},
 			{
 				"box": {
-					"maxclass": "message",
-					"text": "2",
-					"numinlets": 2,
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						3450,
+						44,
+						48
+					],
+					"varname": "snd6_0_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_0_7",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-720",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend h8_drive",
+					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						2040,
-						440,
-						30,
+						2060,
+						3502,
+						124,
 						22
 					],
-					"id": "obj-325"
+					"id": "obj-721"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						3540,
+						44,
+						48
+					],
+					"varname": "snd6_1_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_1_1",
+							"parameter_shortname": "Freq",
+							"parameter_type": 0,
+							"parameter_mmin": 2000,
+							"parameter_mmax": 10000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								7000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-722",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Band-pass frequency (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hn_freq",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3592,
+						117,
+						22
+					],
+					"id": "obj-723"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						3540,
+						44,
+						48
+					],
+					"varname": "snd6_1_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_1_2",
+							"parameter_shortname": "Q",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-724",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Band-pass width (Q)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hn_q",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						3592,
+						96,
+						22
+					],
+					"id": "obj-725"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						3540,
+						44,
+						48
+					],
+					"varname": "snd6_1_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_1_3",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 10,
+							"parameter_mmax": 1500,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								80
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-726",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Decay (ms): short = closed, long = open"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hn_decay",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						3592,
+						124,
+						22
+					],
+					"id": "obj-727"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						3540,
+						44,
+						48
+					],
+					"varname": "snd6_1_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_1_4",
+							"parameter_shortname": "HP",
+							"parameter_type": 0,
+							"parameter_mmin": 2000,
+							"parameter_mmax": 10000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								4000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-728",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "High-pass cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hn_hp",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						3592,
+						103,
+						22
+					],
+					"id": "obj-729"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						3540,
+						44,
+						48
+					],
+					"varname": "snd6_1_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_1_5",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 30,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-730",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hn_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						3592,
+						110,
+						22
+					],
+					"id": "obj-731"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						3540,
+						44,
+						48
+					],
+					"varname": "snd6_1_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_1_6",
+							"parameter_shortname": "Shape",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 4,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-732",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "Decay curve: low = longer tail, high = tighter"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hn_shape",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						3592,
+						124,
+						22
+					],
+					"id": "obj-733"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						3540,
+						44,
+						48
+					],
+					"varname": "snd6_1_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_1_7",
+							"parameter_shortname": "Drive",
+							"parameter_type": 0,
+							"parameter_mmin": 1,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-734",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Drive: tanh saturation"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hn_drive",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						3592,
+						124,
+						22
+					],
+					"id": "obj-735"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1700,
+						3630,
+						44,
+						48
+					],
+					"varname": "snd6_2_1",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_2_1",
+							"parameter_shortname": "Tone",
+							"parameter_type": 0,
+							"parameter_mmin": 2000,
+							"parameter_mmax": 10000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								4000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-736",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						44,
+						48
+					],
+					"hint": "Carrier frequency (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hf_tone",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1700,
+						3682,
+						117,
+						22
+					],
+					"id": "obj-737"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1760,
+						3630,
+						44,
+						48
+					],
+					"varname": "snd6_2_2",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_2_2",
+							"parameter_shortname": "Ratio",
+							"parameter_type": 0,
+							"parameter_mmin": 0.5,
+							"parameter_mmax": 4,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								1.41
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-738",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						398,
+						44,
+						48
+					],
+					"hint": "Modulator ratio (inharmonic = metallic)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hf_ratio",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1760,
+						3682,
+						124,
+						22
+					],
+					"id": "obj-739"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1820,
+						3630,
+						44,
+						48
+					],
+					"varname": "snd6_2_3",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_2_3",
+							"parameter_shortname": "Index",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								5
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-740",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						398,
+						44,
+						48
+					],
+					"hint": "Modulation index"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hf_index",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1820,
+						3682,
+						124,
+						22
+					],
+					"id": "obj-741"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1880,
+						3630,
+						44,
+						48
+					],
+					"varname": "snd6_2_4",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_2_4",
+							"parameter_shortname": "Feedback",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_unitstyle": 1,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0.4
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-742",
+					"presentation": 1,
+					"presentation_rect": [
+						1078,
+						398,
+						44,
+						48
+					],
+					"hint": "Modulator feedback"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hf_fb",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1880,
+						3682,
+						103,
+						22
+					],
+					"id": "obj-743"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						1940,
+						3630,
+						44,
+						48
+					],
+					"varname": "snd6_2_5",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_2_5",
+							"parameter_shortname": "Decay",
+							"parameter_type": 0,
+							"parameter_mmin": 10,
+							"parameter_mmax": 3000,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								120
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-744",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						452,
+						44,
+						48
+					],
+					"hint": "Decay (ms): long = cymbal"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hf_decay",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1940,
+						3682,
+						124,
+						22
+					],
+					"id": "obj-745"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2000,
+						3630,
+						44,
+						48
+					],
+					"varname": "snd6_2_6",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_2_6",
+							"parameter_shortname": "HP",
+							"parameter_type": 0,
+							"parameter_mmin": 2000,
+							"parameter_mmax": 10000,
+							"parameter_unitstyle": 3,
+							"parameter_modmode": 0,
+							"parameter_exponent": 2,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								5000
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-746",
+					"presentation": 1,
+					"presentation_rect": [
+						962,
+						452,
+						44,
+						48
+					],
+					"hint": "High-pass cutoff (Hz)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hf_hp",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2000,
+						3682,
+						103,
+						22
+					],
+					"id": "obj-747"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						"float"
+					],
+					"parameter_enable": 1,
+					"patching_rect": [
+						2060,
+						3630,
+						44,
+						48
+					],
+					"varname": "snd6_2_7",
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "snd6_2_7",
+							"parameter_shortname": "Attack",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 30,
+							"parameter_unitstyle": 2,
+							"parameter_modmode": 0,
+							"parameter_initial_enable": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"activedialcolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"activeneedlecolor": [
+						0.847,
+						0.353,
+						0.188,
+						1
+					],
+					"hidden": 1,
+					"id": "obj-748",
+					"presentation": 1,
+					"presentation_rect": [
+						1020,
+						452,
+						44,
+						48
+					],
+					"hint": "Attack (ms)"
+				}
+			},
+			{
+				"box": {
+					"maxclass": "newobj",
+					"text": "prepend hf_att",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						2060,
+						3682,
+						110,
+						22
+					],
+					"id": "obj-749"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Drum sound: follows the selected kick / snare / hihat track",
+					"text": "Samplers: their sound is in the sampler panels",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
-						1700,
-						350,
-						400,
+						1960,
+						300,
+						300,
+						20
+					],
+					"textcolor": [
+						0.6,
+						0.6,
+						0.6,
+						1
+					],
+					"varname": "snd_smpnote",
+					"id": "obj-750",
+					"presentation": 1,
+					"presentation_rect": [
+						904,
+						398,
+						230,
+						20
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"maxclass": "comment",
+					"text": "Sound of the selected track (engine per track)",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1960,
+						330,
+						300,
 						20
 					],
 					"textcolor": [
@@ -9628,11 +25408,11 @@
 						1
 					],
 					"fontsize": 10,
-					"id": "obj-326",
+					"id": "obj-751",
 					"presentation": 1,
 					"presentation_rect": [
 						904,
-						508,
+						616,
 						230,
 						20
 					]
@@ -9656,7 +25436,7 @@
 						0.6,
 						1
 					],
-					"id": "obj-327",
+					"id": "obj-752",
 					"presentation": 1,
 					"presentation_rect": [
 						10,
@@ -9684,7 +25464,7 @@
 						0.6,
 						1
 					],
-					"id": "obj-328",
+					"id": "obj-753",
 					"presentation": 1,
 					"presentation_rect": [
 						10,
@@ -13803,11 +29583,35 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-17",
+						1
+					],
+					"destination": [
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-283",
+						1
+					],
+					"destination": [
 						"obj-284",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-283",
 						0
 					],
 					"destination": [
-						"obj-285",
+						"obj-17",
 						0
 					]
 				}
@@ -13819,7 +29623,7 @@
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-286",
 						0
 					]
 				}
@@ -13831,7 +29635,19 @@
 						0
 					],
 					"destination": [
-						"obj-287",
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						0
+					],
+					"destination": [
+						"obj-114",
 						0
 					]
 				}
@@ -13843,7 +29659,7 @@
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-288",
 						0
 					]
 				}
@@ -13855,6 +29671,18 @@
 						0
 					],
 					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-287",
+						0
+					],
+					"destination": [
 						"obj-289",
 						0
 					]
@@ -13867,7 +29695,7 @@
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-283",
 						0
 					]
 				}
@@ -13891,7 +29719,7 @@
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-114",
 						0
 					]
 				}
@@ -13915,7 +29743,7 @@
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-114",
 						0
 					]
 				}
@@ -13939,7 +29767,7 @@
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-114",
 						0
 					]
 				}
@@ -13963,7 +29791,7 @@
 						0
 					],
 					"destination": [
-						"obj-150",
+						"obj-114",
 						0
 					]
 				}
@@ -13987,7 +29815,7 @@
 						0
 					],
 					"destination": [
-						"obj-150",
+						"obj-114",
 						0
 					]
 				}
@@ -14011,7 +29839,7 @@
 						0
 					],
 					"destination": [
-						"obj-150",
+						"obj-114",
 						0
 					]
 				}
@@ -14035,7 +29863,7 @@
 						0
 					],
 					"destination": [
-						"obj-150",
+						"obj-114",
 						0
 					]
 				}
@@ -14059,7 +29887,7 @@
 						0
 					],
 					"destination": [
-						"obj-150",
+						"obj-114",
 						0
 					]
 				}
@@ -14083,7 +29911,7 @@
 						0
 					],
 					"destination": [
-						"obj-150",
+						"obj-114",
 						0
 					]
 				}
@@ -14107,7 +29935,7 @@
 						0
 					],
 					"destination": [
-						"obj-159",
+						"obj-114",
 						0
 					]
 				}
@@ -14131,7 +29959,7 @@
 						0
 					],
 					"destination": [
-						"obj-159",
+						"obj-114",
 						0
 					]
 				}
@@ -14155,7 +29983,7 @@
 						0
 					],
 					"destination": [
-						"obj-159",
+						"obj-114",
 						0
 					]
 				}
@@ -14179,6 +30007,4782 @@
 						0
 					],
 					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-316",
+						0
+					],
+					"destination": [
+						"obj-317",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-317",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-318",
+						0
+					],
+					"destination": [
+						"obj-320",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-320",
+						0
+					],
+					"destination": [
+						"obj-319",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-319",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-321",
+						0
+					],
+					"destination": [
+						"obj-322",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-322",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-323",
+						0
+					],
+					"destination": [
+						"obj-324",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-324",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-325",
+						0
+					],
+					"destination": [
+						"obj-326",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-326",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-327",
+						0
+					],
+					"destination": [
+						"obj-328",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-328",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-329",
+						0
+					],
+					"destination": [
+						"obj-330",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-330",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-331",
+						0
+					],
+					"destination": [
+						"obj-332",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-332",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-333",
+						0
+					],
+					"destination": [
+						"obj-334",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-334",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-335",
+						0
+					],
+					"destination": [
+						"obj-336",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-336",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-337",
+						0
+					],
+					"destination": [
+						"obj-338",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-338",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-339",
+						0
+					],
+					"destination": [
+						"obj-340",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-340",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-341",
+						0
+					],
+					"destination": [
+						"obj-342",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-342",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-343",
+						0
+					],
+					"destination": [
+						"obj-344",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-344",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-345",
+						0
+					],
+					"destination": [
+						"obj-346",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-346",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-347",
+						0
+					],
+					"destination": [
+						"obj-348",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-348",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-349",
+						0
+					],
+					"destination": [
+						"obj-350",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-350",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-351",
+						0
+					],
+					"destination": [
+						"obj-352",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-352",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-353",
+						0
+					],
+					"destination": [
+						"obj-354",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-354",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-355",
+						0
+					],
+					"destination": [
+						"obj-356",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-356",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-357",
+						0
+					],
+					"destination": [
+						"obj-358",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-358",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-359",
+						0
+					],
+					"destination": [
+						"obj-360",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-360",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-361",
+						0
+					],
+					"destination": [
+						"obj-362",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-362",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-363",
+						0
+					],
+					"destination": [
+						"obj-364",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-364",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-365",
+						0
+					],
+					"destination": [
+						"obj-366",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-366",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-367",
+						0
+					],
+					"destination": [
+						"obj-368",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-368",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-369",
+						0
+					],
+					"destination": [
+						"obj-370",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-370",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-371",
+						0
+					],
+					"destination": [
+						"obj-372",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-372",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-373",
+						0
+					],
+					"destination": [
+						"obj-374",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-374",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-375",
+						0
+					],
+					"destination": [
+						"obj-376",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-376",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-377",
+						0
+					],
+					"destination": [
+						"obj-378",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-378",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-379",
+						0
+					],
+					"destination": [
+						"obj-380",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-380",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-381",
+						0
+					],
+					"destination": [
+						"obj-382",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-382",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-383",
+						0
+					],
+					"destination": [
+						"obj-384",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-384",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-385",
+						0
+					],
+					"destination": [
+						"obj-386",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-386",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-387",
+						0
+					],
+					"destination": [
+						"obj-388",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-388",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-389",
+						0
+					],
+					"destination": [
+						"obj-390",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-390",
+						0
+					],
+					"destination": [
+						"obj-114",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						1
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-391",
+						0
+					],
+					"destination": [
+						"obj-392",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-392",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-391",
+						0
+					],
+					"destination": [
+						"obj-393",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-393",
+						0
+					],
+					"destination": [
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-394",
+						0
+					],
+					"destination": [
+						"obj-395",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-395",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-396",
+						0
+					],
+					"destination": [
+						"obj-397",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-397",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-398",
+						0
+					],
+					"destination": [
+						"obj-399",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-399",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-400",
+						0
+					],
+					"destination": [
+						"obj-401",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-401",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-402",
+						0
+					],
+					"destination": [
+						"obj-403",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-403",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-404",
+						0
+					],
+					"destination": [
+						"obj-405",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-405",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-406",
+						0
+					],
+					"destination": [
+						"obj-407",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-407",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-408",
+						0
+					],
+					"destination": [
+						"obj-409",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-409",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-410",
+						0
+					],
+					"destination": [
+						"obj-411",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-411",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-412",
+						0
+					],
+					"destination": [
+						"obj-413",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-413",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-414",
+						0
+					],
+					"destination": [
+						"obj-415",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-415",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-416",
+						0
+					],
+					"destination": [
+						"obj-417",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-417",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-418",
+						0
+					],
+					"destination": [
+						"obj-419",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-419",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-420",
+						0
+					],
+					"destination": [
+						"obj-421",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-421",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-422",
+						0
+					],
+					"destination": [
+						"obj-424",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-424",
+						0
+					],
+					"destination": [
+						"obj-423",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-423",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-425",
+						0
+					],
+					"destination": [
+						"obj-426",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-426",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-427",
+						0
+					],
+					"destination": [
+						"obj-428",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-428",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-429",
+						0
+					],
+					"destination": [
+						"obj-430",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-430",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-431",
+						0
+					],
+					"destination": [
+						"obj-432",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-432",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-433",
+						0
+					],
+					"destination": [
+						"obj-434",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-434",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-435",
+						0
+					],
+					"destination": [
+						"obj-436",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-436",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-437",
+						0
+					],
+					"destination": [
+						"obj-438",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-438",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-439",
+						0
+					],
+					"destination": [
+						"obj-440",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-440",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-441",
+						0
+					],
+					"destination": [
+						"obj-442",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-442",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-443",
+						0
+					],
+					"destination": [
+						"obj-444",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-444",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-445",
+						0
+					],
+					"destination": [
+						"obj-446",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-446",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-447",
+						0
+					],
+					"destination": [
+						"obj-448",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-448",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-449",
+						0
+					],
+					"destination": [
+						"obj-450",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-450",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-451",
+						0
+					],
+					"destination": [
+						"obj-452",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-452",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-453",
+						0
+					],
+					"destination": [
+						"obj-454",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-454",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-455",
+						0
+					],
+					"destination": [
+						"obj-456",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-456",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-457",
+						0
+					],
+					"destination": [
+						"obj-458",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-458",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-459",
+						0
+					],
+					"destination": [
+						"obj-460",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-460",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-461",
+						0
+					],
+					"destination": [
+						"obj-462",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-462",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-463",
+						0
+					],
+					"destination": [
+						"obj-464",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-464",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-465",
+						0
+					],
+					"destination": [
+						"obj-466",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-466",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-467",
+						0
+					],
+					"destination": [
+						"obj-468",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-468",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-469",
+						0
+					],
+					"destination": [
+						"obj-470",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-470",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-471",
+						0
+					],
+					"destination": [
+						"obj-472",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-472",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-473",
+						0
+					],
+					"destination": [
+						"obj-474",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-474",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-475",
+						0
+					],
+					"destination": [
+						"obj-476",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-476",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-477",
+						0
+					],
+					"destination": [
+						"obj-478",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-478",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-479",
+						0
+					],
+					"destination": [
+						"obj-480",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-480",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-481",
+						0
+					],
+					"destination": [
+						"obj-482",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-482",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-483",
+						0
+					],
+					"destination": [
+						"obj-484",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-484",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-485",
+						0
+					],
+					"destination": [
+						"obj-486",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-486",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-487",
+						0
+					],
+					"destination": [
+						"obj-488",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-488",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-489",
+						0
+					],
+					"destination": [
+						"obj-490",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-490",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-491",
+						0
+					],
+					"destination": [
+						"obj-492",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-492",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-493",
+						0
+					],
+					"destination": [
+						"obj-494",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-494",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						2
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-495",
+						0
+					],
+					"destination": [
+						"obj-496",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-496",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-495",
+						0
+					],
+					"destination": [
+						"obj-497",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-497",
+						0
+					],
+					"destination": [
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-498",
+						0
+					],
+					"destination": [
+						"obj-499",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-499",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-500",
+						0
+					],
+					"destination": [
+						"obj-501",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-501",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-502",
+						0
+					],
+					"destination": [
+						"obj-503",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-503",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-504",
+						0
+					],
+					"destination": [
+						"obj-505",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-505",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-506",
+						0
+					],
+					"destination": [
+						"obj-507",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-507",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-508",
+						0
+					],
+					"destination": [
+						"obj-509",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-509",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-510",
+						0
+					],
+					"destination": [
+						"obj-511",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-511",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-512",
+						0
+					],
+					"destination": [
+						"obj-513",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-513",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-514",
+						0
+					],
+					"destination": [
+						"obj-515",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-515",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-516",
+						0
+					],
+					"destination": [
+						"obj-517",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-517",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-518",
+						0
+					],
+					"destination": [
+						"obj-519",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-519",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-520",
+						0
+					],
+					"destination": [
+						"obj-521",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-521",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-522",
+						0
+					],
+					"destination": [
+						"obj-523",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-523",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-524",
+						0
+					],
+					"destination": [
+						"obj-525",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-525",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-526",
+						0
+					],
+					"destination": [
+						"obj-528",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-528",
+						0
+					],
+					"destination": [
+						"obj-527",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-527",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-529",
+						0
+					],
+					"destination": [
+						"obj-530",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-530",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-531",
+						0
+					],
+					"destination": [
+						"obj-532",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-532",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-533",
+						0
+					],
+					"destination": [
+						"obj-534",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-534",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-535",
+						0
+					],
+					"destination": [
+						"obj-536",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-536",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-537",
+						0
+					],
+					"destination": [
+						"obj-538",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-538",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-539",
+						0
+					],
+					"destination": [
+						"obj-540",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-540",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-541",
+						0
+					],
+					"destination": [
+						"obj-542",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-542",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-543",
+						0
+					],
+					"destination": [
+						"obj-544",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-544",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-545",
+						0
+					],
+					"destination": [
+						"obj-546",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-546",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-547",
+						0
+					],
+					"destination": [
+						"obj-548",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-548",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-549",
+						0
+					],
+					"destination": [
+						"obj-550",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-550",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-551",
+						0
+					],
+					"destination": [
+						"obj-552",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-552",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-553",
+						0
+					],
+					"destination": [
+						"obj-554",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-554",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-555",
+						0
+					],
+					"destination": [
+						"obj-556",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-556",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-557",
+						0
+					],
+					"destination": [
+						"obj-558",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-558",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-559",
+						0
+					],
+					"destination": [
+						"obj-560",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-560",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-561",
+						0
+					],
+					"destination": [
+						"obj-562",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-562",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-563",
+						0
+					],
+					"destination": [
+						"obj-564",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-564",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-565",
+						0
+					],
+					"destination": [
+						"obj-566",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-566",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-567",
+						0
+					],
+					"destination": [
+						"obj-568",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-568",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-569",
+						0
+					],
+					"destination": [
+						"obj-570",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-570",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-571",
+						0
+					],
+					"destination": [
+						"obj-572",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-572",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-573",
+						0
+					],
+					"destination": [
+						"obj-574",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-574",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-575",
+						0
+					],
+					"destination": [
+						"obj-576",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-576",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-577",
+						0
+					],
+					"destination": [
+						"obj-578",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-578",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-579",
+						0
+					],
+					"destination": [
+						"obj-580",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-580",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-581",
+						0
+					],
+					"destination": [
+						"obj-582",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-582",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-583",
+						0
+					],
+					"destination": [
+						"obj-584",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-584",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-585",
+						0
+					],
+					"destination": [
+						"obj-586",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-586",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-587",
+						0
+					],
+					"destination": [
+						"obj-588",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-588",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-589",
+						0
+					],
+					"destination": [
+						"obj-590",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-590",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-591",
+						0
+					],
+					"destination": [
+						"obj-592",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-592",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-593",
+						0
+					],
+					"destination": [
+						"obj-594",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-594",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-595",
+						0
+					],
+					"destination": [
+						"obj-596",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-596",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-597",
+						0
+					],
+					"destination": [
+						"obj-598",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-598",
+						0
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						3
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-599",
+						0
+					],
+					"destination": [
+						"obj-600",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-600",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-599",
+						0
+					],
+					"destination": [
+						"obj-601",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-601",
+						0
+					],
+					"destination": [
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-602",
+						0
+					],
+					"destination": [
+						"obj-603",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-603",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-604",
+						0
+					],
+					"destination": [
+						"obj-605",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-605",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-606",
+						0
+					],
+					"destination": [
+						"obj-607",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-607",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-608",
+						0
+					],
+					"destination": [
+						"obj-609",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-609",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-610",
+						0
+					],
+					"destination": [
+						"obj-611",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-611",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-612",
+						0
+					],
+					"destination": [
+						"obj-613",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-613",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-614",
+						0
+					],
+					"destination": [
+						"obj-615",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-615",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-616",
+						0
+					],
+					"destination": [
+						"obj-617",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-617",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-618",
+						0
+					],
+					"destination": [
+						"obj-619",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-619",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-620",
+						0
+					],
+					"destination": [
+						"obj-621",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-621",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-622",
+						0
+					],
+					"destination": [
+						"obj-623",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-623",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-624",
+						0
+					],
+					"destination": [
+						"obj-625",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-625",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-626",
+						0
+					],
+					"destination": [
+						"obj-627",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-627",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-628",
+						0
+					],
+					"destination": [
+						"obj-629",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-629",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-630",
+						0
+					],
+					"destination": [
+						"obj-631",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-631",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-632",
+						0
+					],
+					"destination": [
+						"obj-633",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-633",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-634",
+						0
+					],
+					"destination": [
+						"obj-635",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-635",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-636",
+						0
+					],
+					"destination": [
+						"obj-637",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-637",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-638",
+						0
+					],
+					"destination": [
+						"obj-639",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-639",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-640",
+						0
+					],
+					"destination": [
+						"obj-641",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-641",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-642",
+						0
+					],
+					"destination": [
+						"obj-643",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-643",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-644",
+						0
+					],
+					"destination": [
+						"obj-645",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-645",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-646",
+						0
+					],
+					"destination": [
+						"obj-647",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-647",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-648",
+						0
+					],
+					"destination": [
+						"obj-649",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-649",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-650",
+						0
+					],
+					"destination": [
+						"obj-651",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-651",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						4
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-652",
+						0
+					],
+					"destination": [
+						"obj-653",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-653",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-652",
+						0
+					],
+					"destination": [
+						"obj-654",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-654",
+						0
+					],
+					"destination": [
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-655",
+						0
+					],
+					"destination": [
+						"obj-656",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-656",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-657",
+						0
+					],
+					"destination": [
+						"obj-658",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-658",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-659",
+						0
+					],
+					"destination": [
+						"obj-660",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-660",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-661",
+						0
+					],
+					"destination": [
+						"obj-662",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-662",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-663",
+						0
+					],
+					"destination": [
+						"obj-664",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-664",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-665",
+						0
+					],
+					"destination": [
+						"obj-666",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-666",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-667",
+						0
+					],
+					"destination": [
+						"obj-668",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-668",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-669",
+						0
+					],
+					"destination": [
+						"obj-670",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-670",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-671",
+						0
+					],
+					"destination": [
+						"obj-672",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-672",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-673",
+						0
+					],
+					"destination": [
+						"obj-674",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-674",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-675",
+						0
+					],
+					"destination": [
+						"obj-676",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-676",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-677",
+						0
+					],
+					"destination": [
+						"obj-678",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-678",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-679",
+						0
+					],
+					"destination": [
+						"obj-680",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-680",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-681",
+						0
+					],
+					"destination": [
+						"obj-682",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-682",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-683",
+						0
+					],
+					"destination": [
+						"obj-684",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-684",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-685",
+						0
+					],
+					"destination": [
+						"obj-686",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-686",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-687",
+						0
+					],
+					"destination": [
+						"obj-688",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-688",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-689",
+						0
+					],
+					"destination": [
+						"obj-690",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-690",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-691",
+						0
+					],
+					"destination": [
+						"obj-692",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-692",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-693",
+						0
+					],
+					"destination": [
+						"obj-694",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-694",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-695",
+						0
+					],
+					"destination": [
+						"obj-696",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-696",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-697",
+						0
+					],
+					"destination": [
+						"obj-698",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-698",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-699",
+						0
+					],
+					"destination": [
+						"obj-700",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-700",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-701",
+						0
+					],
+					"destination": [
+						"obj-702",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-702",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-703",
+						0
+					],
+					"destination": [
+						"obj-704",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-704",
+						0
+					],
+					"destination": [
+						"obj-150",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						5
+					],
+					"destination": [
 						"obj-159",
 						0
 					]
@@ -14187,11 +34791,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-283",
+						"obj-705",
 						0
 					],
 					"destination": [
-						"obj-317",
+						"obj-706",
 						0
 					]
 				}
@@ -14199,11 +34803,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-317",
+						"obj-706",
 						0
 					],
 					"destination": [
-						"obj-318",
+						"obj-159",
 						0
 					]
 				}
@@ -14211,11 +34815,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-318",
+						"obj-705",
 						0
 					],
 					"destination": [
-						"obj-316",
+						"obj-707",
 						0
 					]
 				}
@@ -14223,91 +34827,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-317",
-						1
-					],
-					"destination": [
-						"obj-319",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-319",
-						0
-					],
-					"destination": [
-						"obj-316",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-317",
-						2
-					],
-					"destination": [
-						"obj-320",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-320",
-						0
-					],
-					"destination": [
-						"obj-316",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-17",
-						1
-					],
-					"destination": [
-						"obj-321",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-321",
-						0
-					],
-					"destination": [
-						"obj-322",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-322",
-						0
-					],
-					"destination": [
-						"obj-323",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-323",
+						"obj-707",
 						0
 					],
 					"destination": [
@@ -14319,11 +34839,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-322",
-						1
+						"obj-708",
+						0
 					],
 					"destination": [
-						"obj-324",
+						"obj-709",
 						0
 					]
 				}
@@ -14331,11 +34851,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-324",
+						"obj-709",
 						0
 					],
 					"destination": [
-						"obj-283",
+						"obj-159",
 						0
 					]
 				}
@@ -14343,11 +34863,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-322",
-						2
+						"obj-710",
+						0
 					],
 					"destination": [
-						"obj-325",
+						"obj-711",
 						0
 					]
 				}
@@ -14355,11 +34875,467 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-325",
+						"obj-711",
 						0
 					],
 					"destination": [
-						"obj-283",
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-712",
+						0
+					],
+					"destination": [
+						"obj-713",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-713",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-714",
+						0
+					],
+					"destination": [
+						"obj-715",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-715",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-716",
+						0
+					],
+					"destination": [
+						"obj-717",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-717",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-718",
+						0
+					],
+					"destination": [
+						"obj-719",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-719",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-720",
+						0
+					],
+					"destination": [
+						"obj-721",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-721",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-722",
+						0
+					],
+					"destination": [
+						"obj-723",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-723",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-724",
+						0
+					],
+					"destination": [
+						"obj-725",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-725",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-726",
+						0
+					],
+					"destination": [
+						"obj-727",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-727",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-728",
+						0
+					],
+					"destination": [
+						"obj-729",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-729",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-730",
+						0
+					],
+					"destination": [
+						"obj-731",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-731",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-732",
+						0
+					],
+					"destination": [
+						"obj-733",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-733",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-734",
+						0
+					],
+					"destination": [
+						"obj-735",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-735",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-736",
+						0
+					],
+					"destination": [
+						"obj-737",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-737",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-738",
+						0
+					],
+					"destination": [
+						"obj-739",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-739",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-740",
+						0
+					],
+					"destination": [
+						"obj-741",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-741",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-742",
+						0
+					],
+					"destination": [
+						"obj-743",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-743",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-744",
+						0
+					],
+					"destination": [
+						"obj-745",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-745",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-746",
+						0
+					],
+					"destination": [
+						"obj-747",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-747",
+						0
+					],
+					"destination": [
+						"obj-159",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-748",
+						0
+					],
+					"destination": [
+						"obj-749",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-749",
+						0
+					],
+					"destination": [
+						"obj-159",
 						0
 					]
 				}

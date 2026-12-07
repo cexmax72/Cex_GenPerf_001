@@ -11,6 +11,7 @@
 //   g key <0..11>        accende o spegne una nota della scala (tastiera dell'interfaccia, C = 0)
 //   rnd <t>              rimescola ritmo e registro della traccia t
 //   dlabels <t> <A> <B> <C> <D>   nomi delle manopole del sampler t nella modalità corrente (per i menu della matrice)
+//   eng <t> <e>          motore della voce della traccia t (1-6, pannello Sound): cambia le destinazioni della matrice
 //   sel <t>              seleziona la traccia mostrata nel pannello di dettaglio
 //   ps <param> <v>       imposta un parametro della traccia selezionata
 //                        (m1d … m5d <i> = destinazione dello slot di modulazione, indice in dests();
@@ -23,7 +24,8 @@
 //   outlet 0  <t> note <0..127>
 //             <t> gate <vel 0..1> <durata ms>
 //             <t> mod <0..1>
-//             <t> m_<param> <amount>     matrice di modulazione: somma degli amount (-3..3) per parametro della voce
+//             <t> m_<param> <amount>     matrice di modulazione: somma degli amount (-5..5) per parametro della voce
+//                                        (synth e drum: m_<motore>_<param>, sampler: m_A … m_freeze)
 //   outlet 1  (interfaccia)
 //             <t> <param> set <v>        valori di ogni traccia (panoramica)
 //             d <param> set <v>          valori della traccia selezionata (pannello di dettaglio)
@@ -83,12 +85,14 @@ const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8
 
 // Matrice di modulazione: per ogni traccia 5 slot destinazione + amount. Le destinazioni sono i parametri
 // del suono della voce (mandati come m_<nome> alla voce) e alcuni parametri del sequencer (applicati qui).
+// Synth e drum: i parametri del motore scelto nel pannello Sound (SOUND_DESTS, generata dalla tabella
+// other/gp_sounds_def.js); sampler: le manopole A-D (con il nome della modalità), Tune, Freeze.
 const KIND = ["synth", "synth", "synth", "kick", "snare", "hat", "smp", "smp"];
+// <SOUNDS> generato da other/genera_patch.js (tabella other/gp_sounds_def.js): non modificare a mano
+const SOUND_DESTS = {"synth":[[["va_shape","Shape"],["va_detune","Detune"],["va_sub","Sub"],["va_noise","Noise"],["va_cut","Cutoff"],["va_reso","Reso"],["va_mode","Mode"],["va_fenv","F.Env"],["va_drive","Drive"],["va_glide","Glide"],["va_att","Attack"],["va_dec","Decay"],["va_sus","Sustain"],["va_rel","Release"]],[["fm_algo","Algo"],["fm_r1","Ratio 1"],["fm_r2","Ratio 2"],["fm_r3","Ratio 3"],["fm_r4","Ratio 4"],["fm_index","Index"],["fm_ienv","I.Env"],["fm_idec","I.Decay"],["fm_fb","Feedback"],["fm_glide","Glide"],["fm_att","Attack"],["fm_dec","Decay"],["fm_sus","Sustain"],["fm_rel","Release"]],[["pl_excite","Excite"],["pl_color","Color"],["pl_damp","Damping"],["pl_ring","Ring"],["pl_pos","Position"],["pl_detune","Detune"],["pl_glide","Glide"],["pl_att","Attack"],["pl_dec","Decay"],["pl_sus","Sustain"],["pl_rel","Release"]],[["mc_model","Model"],["mc_timbre","Timbre"],["mc_harm","Harmonics"],["mc_morph","Morph"],["mc_cut","Cutoff"],["mc_reso","Reso"],["mc_glide","Glide"],["mc_att","Attack"],["mc_dec","Decay"],["mc_sus","Sustain"],["mc_rel","Release"]]],"kick":[[["k8_tune","Tune"],["k8_decay","Decay"],["k8_punch","Punch"],["k8_ptime","P.Time"],["k8_click","Click"],["k8_tone","Tone"],["k8_drive","Drive"]],[["k9_tune","Tune"],["k9_decay","Decay"],["k9_punch","Punch"],["k9_ptime","P.Time"],["k9_noise","Noise"],["k9_ndec","N.Decay"],["k9_ntone","N.Tone"],["k9_tone","Tone"],["k9_drive","Drive"]],[["kf_tune","Tune"],["kf_decay","Decay"],["kf_ratio","Ratio"],["kf_index","Index"],["kf_idec","I.Decay"],["kf_punch","Punch"],["kf_ptime","P.Time"],["kf_fb","Feedback"],["kf_drive","Drive"]]],"snare":[[["s8_tune","Tune"],["s8_ratio","Ratio"],["s8_tdec","T.Decay"],["s8_ndec","N.Decay"],["s8_mix","Mix"],["s8_color","Color"],["s8_snap","Snap"],["s8_drive","Drive"]],[["s9_tune","Tune"],["s9_tdec","T.Decay"],["s9_punch","Punch"],["s9_ptime","P.Time"],["s9_ndec","N.Decay"],["s9_ntone","N.Tone"],["s9_nq","N.Q"],["s9_mix","Mix"],["s9_snap","Snap"]],[["sc_tone","Tone"],["sc_q","Q"],["sc_spread","Spread"],["sc_bursts","Bursts"],["sc_bdec","B.Decay"],["sc_decay","Decay"],["sc_mix","Mix"],["sc_drive","Drive"]]],"hat":[[["h8_tone","Tone"],["h8_decay","Decay"],["h8_reso","Reso"],["h8_metal","Metal"],["h8_spread","Spread"],["h8_att","Attack"],["h8_drive","Drive"]],[["hn_freq","Freq"],["hn_q","Q"],["hn_decay","Decay"],["hn_hp","HP"],["hn_att","Attack"],["hn_shape","Shape"],["hn_drive","Drive"]],[["hf_tone","Tone"],["hf_ratio","Ratio"],["hf_index","Index"],["hf_fb","Feedback"],["hf_decay","Decay"],["hf_hp","HP"],["hf_att","Attack"]]]};
+const ENG_DEFAULT = [0,3,2,0,0,0,0,0];
+// </SOUNDS>
 const VOICE_DESTS = {
-	synth: [["cutoff", "Cutoff"]],
-	kick: [["tune", "Tune"], ["punch", "Punch"], ["ptime", "P.Time"], ["decay", "Decay"], ["drive", "Drive"], ["click", "Click"]],
-	snare: [["tune", "Tune"], ["tdec", "T.Decay"], ["ndec", "N.Decay"], ["color", "Color"], ["mix", "Mix"], ["snap", "Snap"]],
-	hat: [["tone", "Tone"], ["decay", "Decay"], ["reso", "Reso"], ["metal", "Metal"]],
 	smp: [["A", "Knob A"], ["B", "Knob B"], ["C", "Knob C"], ["D", "Knob D"], ["tune", "Tune"], ["freeze", "Freeze"]]
 };
 const SEQ_DESTS = [["prob", "Seq prob"], ["gate", "Seq gate"], ["range", "Seq range"]];
@@ -96,6 +100,7 @@ const NSLOT = 5;
 // destinazioni della voce con i nomi da mostrare: per il sampler le manopole A-D prendono il nome
 // del parametro nella modalità corrente (dlabels dal sampler)
 function voiceDests(i) {
+	if (KIND[i] !== "smp") return SOUND_DESTS[KIND[i]][(tracks[i] && tracks[i].eng) || 0] || [];
 	const lab = tracks[i] && tracks[i].dlab;
 	return VOICE_DESTS[KIND[i]].map(([n, l]) => {
 		const k = "ABCD".indexOf(n);
@@ -118,6 +123,7 @@ function newTrack(i) {
 		step: 0,                                   // passi eseguiti da questa traccia
 		reg: Math.floor(Math.random() * 65536),    // registro Turing
 		modv: 0,
+		eng: ENG_DEFAULT[i] || 0,                  // motore della voce (pannello Sound)
 		lastmod: -1
 	};
 }
@@ -250,7 +256,7 @@ function modSums(tr) {
 // manda alla voce gli amount di tutte le sue destinazioni (0 dove non c'è modulazione)
 function sendVoiceMods(i) {
 	const sums = modSums(tracks[i]);
-	for (const [n] of VOICE_DESTS[KIND[i]]) outlet(0, i + 1, "m_" + n, sums[n] || 0);
+	for (const [n] of voiceDests(i)) outlet(0, i + 1, "m_" + n, sums[n] || 0);
 }
 
 function slot(t, name, v) {
@@ -352,6 +358,21 @@ function sendDestMenus() {
 		outlet(1, "d", n + "d", "set", sl.d);
 		outlet(1, "d", n + "a", "set", sl.a);
 	});
+}
+
+// motore della voce cambiato dal pannello Sound: azzera la matrice sui parametri del motore vecchio,
+// poi manda gli amount sui parametri del nuovo (gli slot tengono l'indice della destinazione)
+function eng(t, e) {
+	const i = t - 1, tr = tracks[i];
+	if (!tr || KIND[i] === "smp") return;
+	e = Math.round(e);
+	if (!SOUND_DESTS[KIND[i]][e] || e === tr.eng) return;
+	for (const [n] of voiceDests(i)) outlet(0, t, "m_" + n, 0);
+	tr.eng = e;
+	const nd = dests(i).length;
+	for (const sl of tr.slots) if (sl.d >= nd) sl.d = 0;
+	sendVoiceMods(i);
+	if (t === selected) sendDestMenus();
 }
 
 function dlabels(t, ...labels) {

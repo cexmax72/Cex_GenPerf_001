@@ -8,7 +8,7 @@ Il primo modulo è un **sequencer generativo a 8 tracce**. Ogni traccia produce 
 - **gate**
 - **mod**
 
-Le tracce pilotano synth, drum sintetizzate e drum sampler interni a Max, e possono uscire come CV verso un sistema Eurorack.
+Le tracce pilotano synth e drum sintetizzate, con motori a scelta, e drum sampler, tutti interni a Max, e possono uscire come CV verso un sistema Eurorack.
 
 ## Requisiti
 
@@ -51,8 +51,8 @@ Dall'alto in basso:
 | controlli della traccia | **Rhythm** (steps, hits, rotate, prob %, div, gate %), **Melody** (octave, range, loop, lock) |
 | Notes (accanto a Melody) | tastiera di un'ottava: le note accese (gialle) sono la scala della melodia per tutte le tracce; il pallino segna la tonica |
 | sampler A e B | modalità (one-shot, slice, kit, grain, wave), forma d'onda con i marker, manopole A–D, Tune, Mod, Rev, Freeze, Rec (in / mix), fette, bar di registrazione, replace, kit, normalize |
-| Drum (destra, sotto il cerchio) | sound design di kick, snare e hihat: **kick / snare / hihat** e le manopole della drum scelta. Segue la traccia selezionata. Vedi [Drum](#drum-gpkick-gpsnare-gphat) |
-| Modulation (destra, in basso) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
+| Sound (destra, sotto il cerchio) | suono della traccia selezionata (1–6): menu **Engine** e fino a 14 manopole del motore scelto. Per i sampler rimanda ai pannelli del sampler. Vedi [Pannello Sound e motori](#pannello-sound-e-motori) |
+| Modulation (colonna a destra) | sorgente e rate del terzo CV della traccia selezionata e la matrice: 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
 
 Passando il mouse su manopole, fader, menu e tastiera compare un **tooltip** (in inglese) che spiega il controllo.
@@ -195,10 +195,11 @@ Le **pagine** si scelgono nella stessa riga e valgono per la traccia selezionata
 | Pagina | Manopole 1–8 |
 |---|---|
 | **rhythm** | steps · hits · rotate · prob % · div · gate % · octave · range |
-| **sound** | loop · lock · poi il suono: kick e snare = le 6 manopole del pannello Drum; hihat = Tone, Decay, Reso, Metal; sampler = A, B, C, D, Tune; synth = nessuna |
+| **sound 1** | manopole 1–8 del pannello Sound (motore della traccia); sampler = A, B, C, D, Tune |
+| **sound 2** | manopole 9–14 del pannello Sound · loop · lock |
 | **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
 
-Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli della pagina e rimanda il CC solo se il valore è cambiato. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
+Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli della pagina e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
 
 ### Matrice di modulazione
 
@@ -206,11 +207,10 @@ Ogni traccia ha una sorgente di modulazione (il terzo CV) e **5 slot**: in ognun
 
 | Voce | Destinazioni del suono | Scala con amount 100 % |
 |---|---|---|
-| synth (1–3) | Cutoff (base 1200 Hz) | ±3 ottave |
-| kick | Tune · Punch · P.Time · Decay · Drive · Click | Tune ±24 st; tempi ×/÷ 8; Punch, Drive, Click su tutta la loro escursione |
-| snare | Tune · T.Decay · N.Decay · Color · Mix · Snap | Tune ±24 st; decay ×/÷ 8; Color ±3 ottave; Mix, Snap 0–1 |
-| hihat | Tone · Decay · Reso · Metal | Tone ±2 ottave; Decay ×/÷ 8; Reso, Metal 0–1 |
+| synth, kick, snare, hihat (1–6) | tutte le manopole del motore scelto, con il loro nome (es. VA: Shape · Detune · … · Cutoff · … · Release) | frequenze, tempi e rapporti ×/÷ 8 (±3 ottave); Tune ±24 st; menu e interi (Mode, Algo, Model, Bursts) a passi su tutta l'escursione; gli altri su tutta l'escursione |
 | sampler (7–8) | le 4 manopole con il nome della modalità (es. grain: Position · Grain · Density · Spray) · Tune · Freeze | manopole 0–1; Tune ±24 st; Freeze si accende quando pulsante + amount × mod supera 0.5 |
+
+Nei menu delle tracce 1–6 le destinazioni seguono il motore: cambiando **Engine** i menu mostrano i parametri del nuovo motore e ogni slot passa alla manopola nella stessa posizione (torna a none se il nuovo motore ha meno manopole).
 
 Nei menu del sampler le destinazioni prendono il nome del parametro nella modalità corrente e si aggiornano quando cambi modalità. **Freeze** con amount positivo e una sorgente LFO o S&H accende e spegne il freeze a ritmo; con amount negativo e il pulsante Freeze acceso lo interrompe.
 
@@ -257,25 +257,81 @@ Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di 
 
 | Traccia | Abstraction | Suono |
 |---|---|---|
-| 1–3 | `gp.synth~` | saw + sub quadra, filtro lores~ (cutoff 1200 Hz, modulabile) |
-| 4 | `gp.kick~` | `gen~ gp_kick`: sinusoide con pitch envelope, click, saturazione |
-| 5 | `gp.snare~` | `gen~ gp_snare`: tono + rumore passa-alto con snap |
-| 6 | `gp.hat~` | `gen~ gp_hat`: rumore e onde quadre stile 808, passa-alto risonante |
+| 1–3 | `gp.synth~` | `gen~ gp_synth`: synth mono con glide, 4 motori (VA, FM, Pluck, Macro) |
+| 4 | `gp.kick~` | `gen~ gp_kick`: 3 motori (808, 909, FM) |
+| 5 | `gp.snare~` | `gen~ gp_snare`: 3 motori (808, 909, Clap) |
+| 6 | `gp.hat~` | `gen~ gp_hat`: 3 motori (808, Noise, FM) |
 | 7–8 | `gp.smp~ <traccia> <file>` | sampler a 5 modalità (vedi sopra), buffer~ `<traccia>_gpsmp` |
 
 Cosa fa la modulazione di ogni voce lo decidi nella [matrice](#matrice-di-modulazione).
 
-### Drum: `gp.kick~`, `gp.snare~`, `gp.hat~`
+### Pannello Sound e motori
 
-Le tre drum sintetiche sono motori `gen~` (`code/gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr`). Il pannello **Drum** a destra mostra i controlli di una drum alla volta: selezionando la traccia 4, 5 o 6 (dalla panoramica o dal Launchpad) passa a quella drum; i tasti **kick / snare / hihat** la scelgono a mano. Ogni drum tiene i propri valori.
+Il pannello **Sound** (a destra, sotto il cerchio) mostra il suono della traccia selezionata, dalla panoramica, dal Launchpad o dal Roto-Control:
 
-| Drum | Manopole |
+- il menu **Engine** sceglie il motore della traccia;
+- sotto compaiono le manopole del motore, fino a 14, quattro per riga.
+
+Ogni traccia ha il proprio motore e ogni motore tiene i propri valori, anche quando passi a un altro e poi torni. Le tre tracce synth sono indipendenti: puoi avere per esempio due VA e un Pluck. Si parte con **Bass = VA**, **Lead = Macro**, **Arp = Pluck**, e con il primo motore per kick, snare e hihat. Selezionando un sampler (7–8) il pannello rimanda ai pannelli del sampler.
+
+Passando il mouse su una manopola compare un tooltip con la spiegazione del parametro.
+
+I motori sono scritti in GenExpr (`code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr`). La tabella dei parametri è in `other/gp_sounds_def.js`. Non ci sono effetti, né sulle voci né sul mix.
+
+#### Synth (tracce 1–3)
+
+Mono, con **glide** (portamento). Le ultime cinque manopole sono uguali per tutti i motori:
+
+- **Glide** (0–1000 ms, 0 = spento);
+- **Attack** (0.5–2000 ms), **Decay** (5–5000 ms), **Sustain** (0–1), **Release** (5–5000 ms): inviluppo d'ampiezza, aperto per la durata del gate.
+
+La nota della traccia dà l'altezza.
+
+| Motore | Manopole prima di Glide e dell'inviluppo |
 |---|---|
-| kick | **Tune** (±24 st) · **Punch** (pitch all'attacco, 1–8× la frequenza) · **P.Time** (durata della discesa di pitch, 5–200 ms) · **Decay** (50–2000 ms) · **Drive** (saturazione 1–10) · **Click** (colpo di rumore d'attacco) |
-| snare | **Tune** · **T.Decay** (decadimento del tono, 10–500 ms) · **N.Decay** (decadimento del rumore, 30–1000 ms) · **Color** (passa-alto del rumore, 300–10000 Hz) · **Mix** (tono ↔ rumore) · **Snap** (colpo di rumore corto all'attacco) |
-| hihat | **Tone** (taglio del passa-alto, 2–10 kHz, iniziale 6 kHz, anche l'altezza delle onde quadre) · **Decay** (10–1500 ms: corto = chiuso, lungo = aperto) · **Reso** (risonanza) · **Metal** (rumore ↔ sei onde quadre stile 808) |
+| **VA** | Shape (0–1: saw, square, triangle) · Detune (0–50 cent, secondo oscillatore) · Sub (quadra un'ottava sotto) · Noise · Cutoff (30–16k Hz) · Reso · Mode (LP/BP/HP) · F.Env (-1–1 = ±5 ottave di inviluppo sul filtro) · Drive (1–10) |
+| **FM** | Algo (1–8) · Ratio 1 … Ratio 4 (0.25–16) · Index (0–10) · I.Env (quanto l'indice segue il suo inviluppo) · I.Decay (5–5000 ms) · Feedback (operatore 4) |
+| **Pluck** | Excite (0 burst di rumore, 1 plettro secco) · Color (200–16k Hz) · Damping · Ring (50–10000 ms) · Position (0–0.5) · Detune (0–30 cent, seconda corda) |
+| **Macro** | Model (saw, fold, vowel, fm2, sync) · Timbre · Harmonics · Morph (significato secondo il modello, vedi sotto) · Cutoff (30–16k Hz) · Reso |
 
-La nota della traccia dà l'altezza (kick e snare, più Tune) o sposta il taglio (hihat), con riferimento C3 (nota 48, l'ottava 4 di partenza): kick 50 Hz, tono della snare 180 Hz, hihat al valore di Tone. La modulazione dei parametri si assegna nella [matrice](#matrice-di-modulazione).
+Algoritmi FM (operatore 1 = portante principale, `>` = modula):
+
+| Algo | Schema |
+|---|---|
+| 1 | 4 > 3 > 2 > 1 |
+| 2 | (4 + 3) > 2 > 1 |
+| 3 | 4 > 3 > 1, 2 > 1 |
+| 4 | 4 > 3, 2 > 1: due coppie |
+| 5 | 4 > 1, 2, 3 |
+| 6 | 4 > 3, più 1 e 2 portanti |
+| 7 | 2 > 1, più 3 e 4 portanti |
+| 8 | additivo: 4 portanti |
+
+Modelli del motore Macro:
+
+| Model | Timbre | Harmonics | Morph |
+|---|---|---|---|
+| **saw** (supersaw) | livello delle voci laterali | spread | sub |
+| **fold** (wavefolder) | quantità di fold | asimmetria | sinusoide ↔ triangolo |
+| **vowel** (formanti) | vocale a-e-i-o-u | spostamento delle formanti | risonanza |
+| **fm2** (FM a 2 operatori) | indice | rapporto | feedback |
+| **sync** (hard sync) | altezza dello slave | livello del master | saw ↔ square |
+
+#### Drum (tracce 4–6)
+
+La nota della traccia dà l'altezza (kick e snare, più Tune) o sposta le frequenze (hihat), con riferimento C3 (nota 48, l'ottava 4 di partenza): kick 50 Hz, tono della snare 180 Hz, hihat al valore di Tone.
+
+| Voce | Motore | Manopole |
+|---|---|---|
+| kick | **808** | Tune (±24 st) · Decay (30–3000 ms) · Punch (1–8× la frequenza all'attacco) · P.Time (2–300 ms) · Click · Tone (100–12k Hz) · Drive (1–10) |
+| kick | **909** | Tune · Decay (30–2000 ms) · Punch · P.Time · Noise (attacco di rumore in passa-banda) · N.Decay (2–200 ms) · N.Tone (300–12k Hz) · Tone · Drive |
+| kick | **FM** | Tune · Decay · Ratio (0.5–8) · Index (0–10) · I.Decay (2–1000 ms) · Punch · P.Time · Feedback · Drive |
+| snare | **808** | Tune (±24 st) · Ratio (1–3, secondo tono) · T.Decay (10–1000 ms) · N.Decay (10–1500 ms) · Mix (tono ↔ rumore) · Color (300–10k Hz) · Snap · Drive |
+| snare | **909** | Tune · T.Decay · Punch (1–4) · P.Time (2–200 ms) · N.Decay · N.Tone (1k–12k Hz) · N.Q (0.5–10) · Mix · Snap |
+| snare | **Clap** | Tone (500–6k Hz) · Q (0.5–10) · Spread (3–40 ms fra i battiti) · Bursts (1–6) · B.Decay (1–30 ms) · Decay (30–2000 ms, coda) · Mix (battiti ↔ coda) · Drive |
+| hihat | **808** | Tone (2k–10k Hz) · Decay (10–1500 ms: corto = chiuso, lungo = aperto) · Reso (0–0.95) · Metal (rumore ↔ sei onde quadre) · Spread (0.5–2) · Attack (0–30 ms) · Drive |
+| hihat | **Noise** | Freq (2k–10k Hz) · Q (0.5–10) · Decay · HP (2k–10k Hz) · Attack · Shape (0.5–4, curva del decadimento) · Drive |
+| hihat | **FM** | Tone (2k–10k Hz) · Ratio (0.5–4) · Index (0–10) · Feedback · Decay (10–3000 ms) · HP · Attack |
 
 ### Uscite CV: `gp.cv~`
 
@@ -305,7 +361,9 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
 | `code/gp_roto.js` | controller Roto-Control (MIDI mode, CC) |
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
-| `code/gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori delle drum sintetiche (inseriti in `patchers/gp_kick.gendsp`, …) |
+| `code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori di synth e drum sintetiche, 3–4 per voce (inseriti in `patchers/gp_synth.gendsp`, …) |
+| `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
+| `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
@@ -320,7 +378,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 node other/genera_patch.js
 ```
 
-Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice dei motori `gen~` (sampler e drum) si modifica nei `.genexpr` in `code/`, poi si rigenera. Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
+Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice dei motori `gen~` (sampler, synth e drum) si modifica nei `.genexpr` in `code/`, poi si rigenera. I parametri dei motori di synth e drum stanno in `other/gp_sounds_def.js`: lo script li usa per i `Param` dei `gen~` (marcatori `@PARAMS` e `@EFF` nei `.genexpr`), per le manopole del pannello Sound e per la tabella delle destinazioni in `code/gp_engine.js` (fra `// <SOUNDS>` e `// </SOUNDS>`). Se modifichi una patch a mano in Max, riporta prima le modifiche nello script.
 
 `autoorganize` è disattivato nel `.maxproj`: con l'opzione attiva Max sposterebbe `README.md` in `other/` e lo script in `code/`.
 
@@ -350,3 +408,4 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - **06/12/2026**: **Freeze** come destinazione della matrice per i sampler; nei menu della matrice le manopole del sampler hanno il nome del parametro della modalità (Position, Grain, Density, Spray …) al posto di Knob A–D; **tooltip** in inglese su manopole, fader, menu e tastiera. Verificato in Max: menu con i nomi in grain, freeze acceso e spento dall'LFO, tooltip al passaggio del mouse.
 - **06/12/2026**: matrice di modulazione portata da 3 a **5 slot** per traccia; screenshot dell'interfaccia aggiornato. Verificato in Max: slot 4 e 5 con le destinazioni della traccia, valori ricordati per traccia.
 - **06/12/2026**: controller **Roto-Control** (`gp_roto.js`): 8 manopole motorizzate sulla traccia selezionata, in tre pagine (rhythm, sound, mod), e 8 pulsanti per selezionare le tracce, in MIDI mode con CC (canale 16, CC 70–77 e 80–87, cambiabili dalla patch). Verificato in Max: valori mandati alle manopole per le pagine rhythm e sound (intervalli e curve letti dai controlli), LED del pulsante della traccia selezionata. Verificato con il Roto-Control (setup creato in ROTO-SETUP 4.0.0): pulsanti che selezionano le tracce, manopole che cambiano i controlli, motori che seguono traccia e pagina. Schema della mappatura in `media/roto_mappatura.svg`.
+- **07/12/2026**: tracce synth e drum con **motori a scelta** per traccia: synth VA, FM (4 operatori, 8 algoritmi), Pluck (Karplus-Strong) e Macro (5 modelli), mono con glide e inviluppo ADSR; kick 808 / 909 / FM, snare 808 / 909 / Clap, hihat 808 / Noise / FM. Un unico pannello **Sound** (menu Engine e fino a 14 manopole) sostituisce il pannello Drum; nella matrice di modulazione le destinazioni sono le manopole del motore scelto; Roto-Control con due pagine **sound 1** e **sound 2**. Partenza: Bass VA, Lead Macro, Arp Pluck. Verificato in Max: compilazione senza errori, pannello che segue traccia e motore, menu della matrice che seguono il motore. Da verificare: il suono di ogni motore a orecchio e le pagine sound sul Roto-Control.

@@ -118,7 +118,7 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 
 MIDI mode, CC a 7 bit su un canale (16): manopole 1–8 = CC 70–77, pulsanti 1–8 = CC 80–87 (cambiabili con `channel`, `knobcc`, `btncc` dai numeri della riga Roto-Control). Porte `midiin`/`midiout @name Roto-Control`. Il setup MIDI di fabbrica ha solo la manopola 1 (CC 0, canale 1): il setup va creato con ROTO-SETUP (nomi GP 1–8 e Trk 1–8, pulsanti PUSH), come descritto nel README. Schema: `media/roto_mappatura.svg`, generato da `other/genera_schema_roto.js`.
 
-- `knobNames()` dà i `varname` dei controlli della patch sulle 8 manopole per pagina e traccia: rhythm = len hits rot prob div gate oct range; sound = loop lock + `drum_<kick|snare|hat>_<param>` o `s<t>_A..D, s<t>_tune`; mod = m1a..m5a, mod, ratei, vol<t>.
+- `knobNames()` dà i `varname` dei controlli della patch sulle 8 manopole per pagina e traccia: 0 rhythm = len hits rot prob div gate oct range; 1 sound 1 = `snd<t>_<e>_1..8` (e = valore di `snd<t>_engine`) o `s<t>_A..D, s<t>_tune`; 2 sound 2 = `snd<t>_<e>_9..14`, loop, lock; 3 mod = m1a..m5a, mod, ratei, vol<t>.
 - Lettura: `patcher.getnamed()`, `getvalueof()`; intervallo, curva e tipo da `_parameter_range`, `_parameter_exponent`, `_parameter_type` (enum = indice), normalizzati 0..127. Un `Task` ogni 40 ms manda i CC cambiati (echo bloccato per 300 ms sulla manopola appena girata) e i LED dei pulsanti (127 sulla traccia selezionata).
 - Scrittura: CC della manopola -> `setvalueof()` sul controllo, che lo manda al motore come l'interfaccia; CC del pulsante > 0 -> `sel <t>` al motore.
 - Inlet 0: messaggi del motore (usa `sel`), `page`, `channel`, `knobcc`, `btncc`, `release` (closebang: spegne i LED). Inlet 1: byte di `[midiin]`. Outlet 0: byte verso `[midiout]`; 1: messaggi verso il motore.
@@ -127,17 +127,25 @@ MIDI mode, CC a 7 bit su un canale (16): manopole 1–8 = CC 70–77, pulsanti 1
 
 | Traccia | Voce | note | gate | matrice (m_*) |
 |---|---|---|---|---|
-| 1–3 | `gp.synth~` | pitch con glide | inviluppo | cutoff |
-| 4 | `gp.kick~` | pitch (48 = 50 Hz) | inviluppo amp + pitch | tune, punch, ptime, decay, drive, click |
-| 5 | `gp.snare~` | pitch del tono (48 = 180 Hz) | inviluppo | tune, tdec, ndec, color, mix, snap |
-| 6 | `gp.hat~` | sposta il taglio (48 = Tone) | inviluppo | tone, decay, reso, metal |
+| 1–3 | `gp.synth~` | pitch con glide | ADSR (aperto per la durata del gate) | `m_<motore>_<param>` per ogni manopola del motore |
+| 4 | `gp.kick~` | pitch (48 = 50 Hz) | colpo | come sopra |
+| 5 | `gp.snare~` | pitch del tono (48 = 180 Hz) | colpo | come sopra |
+| 6 | `gp.hat~` | sposta le frequenze (48 = Tone) | colpo | come sopra |
 | 7–8 | `gp.smp~ <traccia> <file>` | secondo la modalità: altezza (48 = originale), fetta, campione del kit | colpo + inviluppo AR | A, B, C, D, tune, freeze |
 
-- **gp.synth~**: saw + sub quadra.
-- **gp.kick~**, **gp.snare~**, **gp.hat~**: motori `gen~ gp_kick|gp_snare|gp_hat` (codice in `code/*.genexpr`). L'abstraction traduce `gate <vel> <ms>` in `vel` + `trig` (contatore: ogni cambio è un colpo) e passa `note`, `mod` e i parametri del pannello Drum (`tune`, `decay`, …) dritti al gen~. Kick: sinusoide con inviluppo di pitch (punch, ptime), click, tanh. Snare: tono con leggera caduta + rumore passa-alto TPT con snap. Hihat: rumore e sei quadre 808 (metal) in un passa-alto risonante TPT. Matrice: per ogni parametro `x` c'è `m_x`; valore effettivo = x + m_x · mod · scala (tempi e frequenze in ottave: ×2^(m·mod·3)).
+- **gp.synth~**, **gp.kick~**, **gp.snare~**, **gp.hat~**: la stessa abstraction generica (`voice()` in genera_patch.js) attorno a `gen~ gp_synth|gp_kick|gp_snare|gp_hat` (codice in `code/*.genexpr`). `route note gate mod`: `gate <vel> <ms>` diventa `vel`, `glen` (durata del gate in ms) e `trig` (contatore: ogni cambio è un colpo); `note`, `mod`, `engine <e>` e `<id>_<param> <v>` (manopole) vanno dritti al gen~.
+- **Motori**: tabella unica in `other/gp_sounds_def.js` (`SOUNDS[kind].engines[e] = {id, label, params}`, parametro = [nome, etichetta, min, max, iniziale, unità o enum, scala lin|oct|st|int, hint]). Il generatore espande nei `.genexpr`:
+  - `@PARAMS` → per ogni motore e parametro `Param <id>_<nome>(init, min, max); Param m_<id>_<nome>(0);`
+  - `@EFF <id>` → `x_<nome> = clamp(<id>_<nome> + modulazione, min, max)` con scala lin (+ m·mod·(max−min)), oct (× 2^(m·mod·3)), st (± 24 st), int (lin arrotondato)
+  - `//@macro NOME … //@endmacro` e `@NOME`: blocchi di codice comuni (glide + ADSR, SVF dei synth)
+  - Nei codebox di GenExpr le funzioni (es. `blep()` in gp_synth) devono stare prima di ogni istruzione, `Param` compresi.
+  - Ogni codebox sceglie il motore con `if (engine < 0.5) … else if …`; i motori non scelti non vengono calcolati.
+- **Synth** (`gp_synth.genexpr`): mono, glide esponenziale sulla nota (`nsm`), ADSR a stati; VA = due oscillatori con forma saw↔square↔triangle e polyBLEP, sub, rumore, SVF ZDF (Cytomic) LP/BP/HP con inviluppo; FM = 4 operatori sinusoidali, 8 algoritmi, indice con inviluppo, feedback su op 4; Pluck = Karplus-Strong su due corde (`delay` da 9600 campioni) con eccitazione filtrata, smorzamento e pettine di posizione; Macro = 5 modelli (supersaw, wavefolder, formanti, FM a 2 op, hard sync) + SVF passa-basso.
+- **Drum**: kick 808 (sinusoide con caduta di pitch, click), 909 (+ rumore in passa-banda), FM (modulatore con indice che decade e feedback); snare 808 (due toni + rumore passa-alto), 909 (tono con caduta + rumore in passa-banda), Clap (N battiti di rumore + coda, passa-banda); hihat 808 (sei quadre + rumore, passa-alto risonante), Noise (rumore in passa-banda), FM (inarmonico con feedback). Tutti con tanh finale.
 - **Master**: `live.gain~` stereo (`master`, -12 dB) prima del `ezdac~`.
 - **Volume**: dopo ogni voce un `live.gain~` (`vol1`…`vol8`, -70..+6 dB, iniziale -12 dB) verso il Master e `send~ gp_mix`.
-- **Pannello Drum**: tre gruppi di `live.dial` (`drum_<voce>_<param>`) nello stesso punto; `live.tab drum` → `sel 0 1 2` → messaggi `script show|hide ...` a `thispatcher`. Il motore manda `sel <t>`: con 4, 5 o 6 il tab passa a kick, snare o hihat.
+- **Pannello Sound** (`soundPanel()` in genera_patch.js, `v8 gp_sound.js`): per ogni traccia 1–6 un `live.tab snd<t>_engine` e, per ogni motore, fino a 14 `live.dial snd<t>_<e>_<k>`, tutti sovrapposti nello stesso punto; ogni manopola → `prepend <id>_<param>` (enum con min ≠ 0 via `+ min`) → voce; il tab → `prepend engine` → voce e → `prepend engsel <t>` → gp_sound.js. Lo script mostra e nasconde i controlli con `obj.hidden`: al `loadbang` (`init`) nasconde tutto, allinea voci (`<t> engine <e>`) e motore (`eng <t> <e>`) ai menu, poi segue `sel <t>` dal motore. Per i sampler mostra solo il commento `snd_smpnote`.
+- **Matrice e motori**: `eng <t> <e>` a gp_engine.js azzera gli amount `m_` del vecchio motore sulla voce, riporta a none gli slot con indice oltre le destinazioni del nuovo, rimanda le somme e i menu. Le destinazioni di 1–6 vengono da `SOUND_DESTS[kind][eng]`, scritta dal generatore fra `// <SOUNDS>` e `// </SOUNDS>` in gp_engine.js (con `ENG_DEFAULT`).
 - **gp.smp~**: motore `gen~ gp_smp` + controllo `v8 gp_smp.js`.
 
 I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. Il buffer di ciascun sampler si chiama `<traccia>_gpsmp` (`7_gpsmp`, `8_gpsmp`); `<traccia>_gptmp` serve a caricare i kit. Max sostituisce `#1` solo all'inizio di un nome, per questo i nomi per traccia sono nella forma `7_gpsmp` e `1_gpcv_pitch`.
@@ -183,11 +191,11 @@ node other/genera_patch.js
 | Cartella | Contenuto |
 |---|---|
 | `patchers/` | patch principale e abstraction delle voci (`.maxpat`) |
-| `code/` | motore del sequencer (`gp_engine.js`) |
+| `code/` | motore del sequencer (`gp_engine.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
 | `media/` | file audio, immagini, video |
 | `data/` | preset, tabelle, file di testo e dati (`.json`, `.txt`, `.coll`) |
 | `externals/` | external di terze parti usati solo da questo progetto |
-| `other/` | generatore delle patch (`genera_patch.js`) |
+| `other/` | generatore delle patch (`genera_patch.js`), tabella dei motori (`gp_sounds_def.js`), generatori degli schemi |
 
 ## Prossimi passi
 
@@ -216,3 +224,4 @@ node other/genera_patch.js
 - 06/12/2026: destinazione `freeze` per il sampler (`m_freeze` in gp_smp.js: freeze effettivo = pulsante + m_freeze · mod > 0.5, calcolato in `freezeOut()` a ogni mod e mandato solo se cambia); `dlabels` dal sampler al motore (`voiceDests(i)` sostituisce le etichette A–D, `sendDestMenus()`); tooltip con l'attributo `hint` delle box (`P.hint`, testi in `HINTS` in genera_patch.js).
 - 06/12/2026: matrice a 5 slot (`NSLOT = 5` in gp_engine.js, `ps m1d … m5a`, DETAIL e pannello Modulation con 5 righe).
 - 06/12/2026: controller Roto-Control (`gp_roto.js`, v8): pagine rhythm / sound / mod sui controlli della patch trovati per varname, pulsanti = selezione traccia; riga Roto-Control nella patch (live.tab `rotopage`, numeri per canale e CC).
+- 07/12/2026: motori a scelta per le tracce 1–6: `gp_sounds_def.js` (tabella dei motori), `gp_synth.genexpr` (VA, FM, Pluck, Macro, mono con glide e ADSR) e drum riscritte (kick 808/909/FM, snare 808/909/Clap, hihat 808/Noise/FM) con `@PARAMS`/`@EFF`/macro espansi dal generatore; abstraction `voice()` unica; pannello Sound (`gp_sound.js`, hidden) al posto del pannello Drum; matrice con destinazioni per motore (`SOUND_DESTS`, `eng t e`); Roto-Control a 4 pagine (rhythm, sound 1, sound 2, mod); pannello Modulation spostato in una colonna a destra (x 1148), finestra 1400 × 760.

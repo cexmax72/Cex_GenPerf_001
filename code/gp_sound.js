@@ -1,0 +1,81 @@
+// gp_sound.js - Cex_GenPerf_001
+// Pannello Sound (oggetto [v8]): mostra il menu Engine e le manopole del motore della traccia selezionata.
+// Tutti i controlli del pannello sono sovrapposti nella patch e si chiamano
+//   snd<t>_engine          menu del motore della traccia t (1-6)
+//   snd<t>_<e>_<k>         manopola k (1..14) del motore e della traccia t
+// Questo script li trova per nome e li mostra o nasconde (attributo hidden).
+//
+// Inlet 0: messaggi dell'outlet 1 di gp_engine.js (usa solo "sel <t>"),
+//          engsel <t> <e> dal menu Engine, init (al caricamento)
+// Outlet 0: eng <t> <e> verso gp_engine.js (destinazioni della matrice)
+// Outlet 1: <t> engine <e> verso le voci (al caricamento, per allinearle ai menu)
+
+autowatch = 1;
+inlets = 1;
+outlets = 2;
+
+const NSND = 6;          // tracce con il pannello Sound
+const MAXK = 14;
+const PATCHER = this.patcher;
+let selT = 1;
+let shown = [];          // controlli visibili ora
+
+function obj(name) { return PATCHER.getnamed(name) || null; }
+function engineOf(t) {
+	const m = obj("snd" + t + "_engine");
+	if (!m) return 0;
+	const v = m.getvalueof();
+	return Math.round(+(Array.isArray(v) ? v[0] : v)) || 0;
+}
+function setHidden(o, h) { if (o) o.hidden = h ? 1 : 0; }
+
+// nomi dei controlli da mostrare per la traccia t
+function groupNames(t) {
+	if (t < 1 || t > NSND) return ["snd_smpnote"];
+	const e = engineOf(t), names = ["snd" + t + "_engine"];
+	for (let k = 1; k <= MAXK; k++) {
+		const n = "snd" + t + "_" + e + "_" + k;
+		if (!obj(n)) break;
+		names.push(n);
+	}
+	return names;
+}
+
+function show() {
+	for (const n of shown) setHidden(obj(n), true);
+	shown = groupNames(selT);
+	for (const n of shown) setHidden(obj(n), false);
+}
+
+// al caricamento: nasconde tutto, mostra la traccia selezionata, allinea motore e voci ai menu
+function init() {
+	for (let t = 1; t <= NSND; t++) {
+		setHidden(obj("snd" + t + "_engine"), true);
+		for (let e = 0; e < 4; e++)
+			for (let k = 1; k <= MAXK; k++) setHidden(obj("snd" + t + "_" + e + "_" + k), true);
+		const e = engineOf(t);
+		outlet(1, t, "engine", e);
+		outlet(0, "eng", t, e);
+	}
+	setHidden(obj("snd_smpnote"), true);
+	shown = [];
+	show();
+}
+
+function sel(t) {
+	t = Math.round(t);
+	if (t < 1 || t > 8 || t === selT) return;
+	selT = t;
+	show();
+}
+
+function engsel(t, e) {
+	t = Math.round(t); e = Math.round(e);
+	outlet(0, "eng", t, e);
+	if (t === selT) show();
+}
+
+function anything() { }   // gli altri messaggi del motore non servono
+function list() { }
+function msg_int(v) { }
+function msg_float(v) { }

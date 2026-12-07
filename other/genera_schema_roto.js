@@ -10,18 +10,21 @@ const OUT = path.resolve(__dirname, '..', 'media', 'roto_mappatura.svg');
 
 const KCOL = ['#7F77DD', '#7F77DD', '#7F77DD', '#D85A30', '#D85A30', '#D85A30', '#1D9E75', '#1D9E75'];
 const TRACKS = ['Bass', 'Lead', 'Arp', 'Kick', 'Snare', 'Hihat', 'Smp A', 'Smp B'];
+const { SOUNDS } = require('./gp_sounds_def.js');
 const PAGES = [
 	['rhythm', '#e0a020', ['steps', 'hits', 'rotate', 'prob %', 'div', 'gate %', 'octave', 'range']],
-	['sound', '#D85A30', ['loop', 'lock', 'sound 1', 'sound 2', 'sound 3', 'sound 4', 'sound 5', 'sound 6']],
+	['sound 1', '#7F77DD', ['snd 1', 'snd 2', 'snd 3', 'snd 4', 'snd 5', 'snd 6', 'snd 7', 'snd 8']],
+	['sound 2', '#D85A30', ['snd 9', 'snd 10', 'snd 11', 'snd 12', 'snd 13', 'snd 14', 'loop', 'lock']],
 	['mod', '#1D9E75', ['amt 1', 'amt 2', 'amt 3', 'amt 4', 'amt 5', 'source', 'rate', 'volume']]
 ];
-const SOUND = [
-	['kick', '#D85A30', ['Tune', 'Punch', 'P.Time', 'Decay', 'Drive', 'Click']],
-	['snare', '#D85A30', ['Tune', 'T.Decay', 'N.Decay', 'Color', 'Mix', 'Snap']],
-	['hihat', '#D85A30', ['Tone', 'Decay', 'Reso', 'Metal', '', '']],
-	['sampler', '#1D9E75', ['A', 'B', 'C', 'D', 'Tune', '']],
-	['synth', '#7F77DD', ['', '', '', '', '', '']]
-];
+// manopole "snd 1..14" = manopole del pannello Sound, per ogni motore (dalla tabella dei motori)
+const SOUND = [];
+const KNAME = { synth: 'synth', kick: 'kick', snare: 'snare', hat: 'hihat' };
+for (const kind of Object.keys(SOUNDS)) {
+	const col = kind === 'synth' ? '#7F77DD' : '#D85A30';
+	for (const e of SOUNDS[kind].engines) SOUND.push([KNAME[kind] + ' ' + e.label, col, e.params.map(q => q[1])]);
+}
+SOUND.push(['sampler', '#1D9E75', ['A', 'B', 'C', 'D', 'Tune']]);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const COL = 92;                // passo delle colonne (manopole e pulsanti)
@@ -30,7 +33,7 @@ const width = X0 + 8 * COL + 10;
 
 let s = '';
 // corpo del controller
-s += `<rect x="20" y="58" width="${width - 40}" height="248" rx="16" fill="#2a2724"/>`;
+s += `<rect x="20" y="58" width="${width - 40}" height="270" rx="16" fill="#2a2724"/>`;
 s += `<text x="40" y="90" class="t">ROTO-CONTROL</text>`;
 s += `<rect x="40" y="104" width="64" height="18" rx="3" fill="#e0a020"/><text x="72" y="117" class="b dk">MIDI</text>`;
 s += `<text x="40" y="142" class="s">ch 16</text><text x="40" y="160" class="s">knobs CC 70-77</text><text x="40" y="178" class="s">buttons CC 80-87</text>`;
@@ -47,7 +50,7 @@ for (let k = 0; k < 8; k++) {
 		s += `<text x="${cx}" y="${y + 13}" class="v">${esc(names[k])}</text>`;
 	});
 	// pulsante = traccia
-	const by = 232, sel = k === 3;
+	const by = 250, sel = k === 3;
 	s += `<rect x="${cx - 24}" y="${by}" width="48" height="40" rx="6" fill="${sel ? '#e33' : '#111'}" stroke="${KCOL[k]}" stroke-width="3"/>`;
 	s += `<text x="${cx}" y="${by + 25}" class="v">${k + 1}</text>`;
 	s += `<text x="${cx}" y="${by + 62}" class="n">Trk ${k + 1} · ${TRACKS[k]}</text>`;
@@ -58,20 +61,23 @@ PAGES.forEach(([name, col], p) => {
 	s += `<text x="${X0 - 10}" y="${y + 13}" class="l">${name}</text>`;
 });
 
-// pagina sound: cosa sono "sound 1..6" per ogni tipo di traccia
-const SY = 360;
-s += `<text x="20" y="${SY}" class="t2">Sound page: knobs 3-8 follow the selected track</text>`;
-SOUND.forEach(([name, col, names], r) => {
-	const y = SY + 14 + r * 24;
-	s += `<text x="${X0 - 10}" y="${y + 13}" class="l">${name}</text>`;
-	names.forEach((n, j) => {
-		const cx = X0 + (j + 2) * COL + COL / 2;
-		s += `<rect x="${cx - COL / 2 + 6}" y="${y}" width="${COL - 12}" height="18" rx="3" fill="${n ? col + 'cc' : '#2c2c2e'}"/>`;
-		if (n) s += `<text x="${cx}" y="${y + 13}" class="v">${esc(n)}</text>`;
+// pagine sound: cosa sono "snd 1..14" per ogni motore
+let SY = 400;
+[['Sound 1 page: knobs 1-8', 0, 8], ['Sound 2 page: knobs 9-14 (knobs 7-8 = loop, lock)', 8, 6]].forEach(([title, from, n]) => {
+	s += `<text x="20" y="${SY}" class="t2">${title}</text>`;
+	SOUND.forEach(([name, col, names], r) => {
+		const y = SY + 14 + r * 24;
+		s += `<text x="${X0 - 10}" y="${y + 13}" class="l">${esc(name)}</text>`;
+		for (let j = 0; j < n; j++) {
+			const nm = names[from + j] || '', cx = X0 + j * COL + COL / 2;
+			s += `<rect x="${cx - COL / 2 + 6}" y="${y}" width="${COL - 12}" height="18" rx="3" fill="${nm ? col + 'cc' : '#2c2c2e'}"/>`;
+			if (nm) s += `<text x="${cx}" y="${y + 13}" class="v">${esc(nm)}</text>`;
+		}
 	});
+	SY += 14 + SOUND.length * 24 + 36;
 });
-const FY = SY + 14 + SOUND.length * 24 + 24;
-s += `<text x="20" y="${FY}" class="s">Knobs follow the patch with their motors (track change, page change, mouse, Launchpad). Free knobs rest at zero.</text>`;
+const FY = SY - 12;
+s += `<text x="20" y="${FY}" class="s">Knobs follow the patch with their motors (track change, page change, mouse, Launchpad). Sound knobs follow the engine chosen in the Sound panel. Free knobs rest at zero.</text>`;
 s += `<text x="20" y="${FY + 18}" class="s">Buttons select tracks 1-8: the lit (red) button is the selected track. Sampler A-D change name with the sampler mode.</text>`;
 
 const height = FY + 36;
