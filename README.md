@@ -92,7 +92,11 @@ Restano fuori le impostazioni del setup: Master, uscite CV, Roto-Control e Launc
 | **richiamare** | clic su uno slot pieno (grigio chiaro); lo slot richiamato è giallo |
 | **cancellare** | **alt + clic** sullo slot |
 
-Gli slot sono salvati subito su disco in `data/presets/gp_presets.json` e ricaricati all'apertura della patch. Il buffer di ogni sampler va in un file `data/presets/p<slot>_t<traccia>.wav`: nel sampler resta il nome del file originale. Con **lock** a 100 la melodia richiamata è identica a quella salvata; con lock più basso riparte da lì e cambia come sempre.
+Gli slot sono salvati subito su disco in `data/presets/gp_presets.json` e ricaricati all'apertura della patch. Il buffer di ogni sampler va in un file `data/presets/p<slot>_t<traccia>.wav` (32 bit float): nel sampler resta il nome del file originale.
+
+Apri il progetto **da `X:\`**, non dal percorso di rete `\\CexStation\WorkAI\...`. Da quel percorso Max apre due copie della patch, e il `buffer~` non legge né scrive i file audio del progetto (i preset funzionano lo stesso, perché lo script scrive e legge da sé i propri `.wav`, ma i file trascinati nel sampler da percorsi di rete no).
+
+Con **lock** a 100 la melodia richiamata è identica a quella salvata; con lock più basso riparte da lì e cambia come sempre.
 
 ### Matrice di modulazione
 
@@ -455,3 +459,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **07/12/2026**: cerchio del dettaglio più grande (occupa tutto il riquadro, punti e numeri più grandi); l'anteprima della modulazione passa nel pannello Modulation, sopra la matrice. Verificato in Max: console pulita, cerchio e forma dell'LFO. Lo screenshot dell'interfaccia non è ancora aggiornato.
 - **07/12/2026**: nuovo layout a **tre moduli** (Rhythm, Sound, Modulation), come le pagine del Roto-Control: la panoramica occupa tutta la larghezza con volumi e uscite CV a destra; il modulo Rhythm riunisce cerchio, manopole di ritmo e melodia e tastiera; il modulo Sound mostra il motore (7 manopole per riga) o il pannello del sampler della traccia selezionata; il modulo Modulation ha anteprima e matrice più larghe. Nuovi screenshot dell'interfaccia e del pannello Sound. Verificato in Max: console pulita, modulo Sound che passa da motore a sampler A / B con la selezione.
 - **08/12/2026**: **preset** a 16 slot nella barra in alto (`code/gp_preset.js`): salvano sequencer (parametri, matrice, melodia del registro Turing, scala), motori e manopole delle tracce 1–6, sampler con il contenuto del buffer, volumi e BPM, nel banco `data/presets/gp_presets.json`. Verificato in Max: store e recall di sequencer, motore, scala e sampler, banco ricaricato dopo la riapertura, console pulita.
+- **08/12/2026**: preset con il progetto aperto dal percorso di rete: i `.wav` dei sampler non venivano scritti (`jsoundfile_writefloats: could not create output stream`). Ora `gp_smp.js` scrive e rilegge da sé i propri `.wav` (32 bit float), e prima di ogni store il banco viene riletto dal disco, così due copie aperte della patch non si cancellano gli slot a vicenda. Verificato in Max aprendo il progetto sia da `X:` sia da `\\CexStation\WorkAI`: store e recall senza errori.

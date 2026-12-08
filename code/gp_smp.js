@@ -214,7 +214,7 @@ function replace(path) {
 	S.fileName = base(path);
 	outlet(1, "replace", path);
 }
-function fname(n) { S.fileName = S.fixedName || base(n); }
+function fname(n) { S.fileName = S.fixedName || base(n) || S.fileName; }   // nome vuoto: lettura fallita, resta il nome di prima
 function droptype(t) { S.dropType = String(t); }
 function drop(path) {
 	if (S.dropType === "fold") kit(path);
@@ -365,10 +365,45 @@ function pos(p) {
 const STATE = new Dict(TRACK + "_gpsmpstate");   // riferimento fisso: un dict senza riferimenti può sparire
 function savestate(path) {
 	S.fixedName = S.fileName;
-	outlet(1, "writewave", String(path));
+	if (!writeWav(String(path))) outlet(1, "writewave", String(path));   // riserva: scrittura di buffer~
 	STATE.set("json", JSON.stringify({
 		knobs: knobs.flat(), kit: S.kitStarts || 0, name: S.fileName }));
 }
+// .wav a 32 bit float scritto dallo script con File: buffer~ writewave non sa scrivere su un percorso
+// di rete (progetto aperto da \\server\cartella, che Max chiama "server:/cartella/..."), File sì.
+function writeWav(path) {
+	const b = new Buffer(BUF);
+	const n = b.framecount(), ch = Math.max(1, b.channelcount());
+	const ms = b.length();
+	const sr = n > 0 && ms > 0 ? Math.round(n / (ms / 1000)) : 44100;
+	let f;
+	try { f = new File(path, "write", "WAVE"); } catch (e) { f = null; }
+	if (!f || !f.isopen) { post("gp_smp: cannot write " + path + "\n"); return false; }
+	const h = new DataView(new ArrayBuffer(44));
+	const tag = (o, s) => { for (let i = 0; i < 4; i++) h.setUint8(o + i, s.charCodeAt(i)); };
+	const data = n * ch * 4;
+	tag(0, "RIFF"); h.setUint32(4, 36 + data, true); tag(8, "WAVE");
+	tag(12, "fmt "); h.setUint32(16, 16, true); h.setUint16(20, 3, true); h.setUint16(22, ch, true);
+	h.setUint32(24, sr, true); h.setUint32(28, sr * ch * 4, true); h.setUint16(32, ch * 4, true); h.setUint16(34, 32, true);
+	tag(36, "data"); h.setUint32(40, data, true);
+	f.position = 0;
+	f.writebytes(Array.from(new Uint8Array(h.buffer)));
+	const CH = 8192;
+	for (let i = 0; i < n; i += CH) {
+		const m = Math.min(CH, n - i);
+		const fa = new Float32Array(m * ch);
+		for (let c = 0; c < ch; c++) {
+			let x = b.peek(c + 1, i, m);
+			if (!Array.isArray(x) && !(x && x.length !== undefined)) x = [x];
+			for (let k = 0; k < m; k++) fa[k * ch + c] = x[k] || 0;
+		}
+		f.writebytes(Array.from(new Uint8Array(fa.buffer)));
+	}
+	f.eof = f.position;
+	f.close();
+	return true;
+}
+
 function loadstate(path) {
 	const j = STATE.get("json");
 	if (!j) return;
@@ -377,7 +412,42 @@ function loadstate(path) {
 		knobs.forEach((a, m) => a.forEach((_, i) => { a[i] = clamp(+s.knobs[m * 4 + i] || 0, 0, 1); }));
 	S.kitStarts = Array.isArray(s.kit) && s.kit.length > 1 ? s.kit.map(Number) : null;
 	S.fileName = S.fixedName = String(s.name || base(path));
-	outlet(1, "replace", String(path));   // a lettura completata: postload()
+	if (readWav(String(path))) return;
+	outlet(1, "replace", String(path));   // riserva (wav non scritto da writeWav): a lettura completata postload()
+}
+
+// legge con File un .wav scritto da writeWav (float 32 bit) e lo mette nel buffer: buffer~ replace non sa
+// leggere da un percorso di rete. Altri formati: false, e si usa buffer~ replace.
+function readWav(path) {
+	let f;
+	try { f = new File(path, "read"); } catch (e) { f = null; }
+	if (!f || !f.isopen) return false;
+	const hb = f.readbytes(44);
+	if (!hb || hb.length < 44) { f.close(); return false; }
+	const h = new DataView(Uint8Array.from(hb).buffer);
+	const tag = o => String.fromCharCode(h.getUint8(o), h.getUint8(o + 1), h.getUint8(o + 2), h.getUint8(o + 3));
+	if (tag(0) !== "RIFF" || tag(8) !== "WAVE" || tag(12) !== "fmt " || h.getUint16(20, true) !== 3 ||
+		h.getUint16(34, true) !== 32 || tag(36) !== "data") { f.close(); return false; }
+	const ch = h.getUint16(22, true), sr = h.getUint32(24, true);
+	const n = Math.floor(h.getUint32(40, true) / (4 * ch));
+	const m = new Buffer(BUF);
+	m.send("sizeinsamps", n, ch);
+	m.send("sr", sr);
+	const CH = 8192;
+	for (let i = 0; i < n; i += CH) {
+		const k = Math.min(CH, n - i);
+		const bytes = f.readbytes(k * ch * 4);
+		if (!bytes || bytes.length < k * ch * 4) break;
+		const fa = new Float32Array(Uint8Array.from(bytes).buffer);
+		for (let c = 0; c < ch; c++) {
+			const x = new Array(k);
+			for (let j = 0; j < k; j++) x[j] = fa[j * ch + c];
+			m.poke(c + 1, i, x);
+		}
+	}
+	f.close();
+	postload();
+	return true;
 }
 
 function init() {

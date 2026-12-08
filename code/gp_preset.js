@@ -104,6 +104,7 @@ function stamp() {
 function store(n) {
 	n = Math.round(n);
 	if (n < 1 || n > NSLOT) return;
+	load();   // rilegge il banco: se un altro preset è stato salvato nel frattempo (anche da un'altra copia della patch) non va perso
 	outlet(0, "savestate");
 	const smp = {};
 	for (const t of SMP_TRACKS) {
@@ -151,6 +152,7 @@ function recall(n) {
 
 function clear(n) {
 	n = Math.round(n);
+	load();
 	if (!bank.slots[n]) return;
 	delete bank.slots[n];
 	saveBank();
