@@ -219,6 +219,7 @@ function replace(path) {
 	S.dirty = false;
 	S.srcPath = path === undefined ? "" : String(path);   // dalla finestra di scelta il percorso non arriva
 	if (path === undefined) { outlet(1, "replace"); return; }   // finestra di scelta del file
+	if (!S.initFile) S.initFile = String(path);   // il primo file (argomento della voce): lo ricarica New
 	S.fileName = base(path);
 	outlet(1, "replace", path);
 }
@@ -565,6 +566,14 @@ function readWav(path) {
 	f.close();
 	postload();
 	return true;
+}
+
+// New (gp_preset.js): manopole di tutte le modalità ai valori iniziali e il campione di partenza
+function newstate() {
+	knobs.forEach((a, m) => DEF[m].forEach((v, i) => { a[i] = v; }));
+	if (S.initFile) replace(S.initFile);
+	sendPanel();
+	apply();
 }
 
 function init() {

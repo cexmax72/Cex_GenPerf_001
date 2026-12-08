@@ -533,6 +533,7 @@ const HINTS = {
 	browser: 'Sample browser: click = select and preview · double-click / Load / Enter = load into the sampler · arrows = move, open, up · type = filter · Esc = close · alt+click on a Library folder = remove it',
 	cdp: 'CDP: process the sample of this sampler with a CDP8 recipe (spectral, waveset, rhythm, grain, scale, hybrid, space)',
 	cdppanel: 'CDP panel: pick a group and a recipe, set the knobs (drag), choose a variant, Render · A / B = hear original / result · Keep = load the result into the sampler · Discard = delete it · double-click a recipe = Render',
+	newp: 'New: start again from scratch (empty tracks, initial sounds, samples and volumes, C chromatic, 120 BPM). Saved presets are kept',
 	preset: 'Presets: click = recall · Store, then a slot (or shift+click) = save sequencer, sounds, samplers, volumes and BPM · alt+click = delete',
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
@@ -718,7 +719,7 @@ function main() {
 	const P = new Patcher([40, 60, 1440, 820], { presentation: true });
 
 	// ---- barra di trasporto ----
-	P.comment('Cex_GenPerf_001', 20, 10, 300, [10, 6, 220, 29], { fontsize: 20.0 });
+	P.comment('Cex_GenPerf_001', 20, 10, 300, [10, 6, 172, 29], { fontsize: 20.0 });
 	const play = P.toggle(20, 90, [240, 10, 24, 24]);
 	P.comment('Play', 20, 68, 40, [266, 12, 40, 20]);
 	const tempo = P.name(P.num(60, 90, 20, 300, [306, 10, 50, 22]), 'bpm');
@@ -858,7 +859,10 @@ function main() {
 
 	// ---- preset: 16 slot nella barra in alto (v8ui gp_preset.js, banco in data/presets/) ----
 	const pre = P.hint(P.v8ui('gp_preset.js', 2, [1200, 20, 445, 30], [455, 8, 445, 30]), HINTS.preset);
-	P.link(pre, 0, eng, 0); P.link(pre, 1, rev, 0);   // mix delle tracce: sorgente "mix" della registrazione del sampler
+	P.link(pre, 0, eng, 0); P.link(pre, 1, rev, 0);
+	// New: si riparte da capo (gp_preset.js rimette controlli, sequencer e sampler come all'apertura)
+	const nw = P.hint(P.msg('New', 1200, 60, [186, 10, 44, 22]), HINTS.newp);
+	P.link(nw, 0, pre, 0);   // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	// per ogni traccia: voce, volume (live.gain~, accanto alla riga della panoramica), CV con le uscite scelte
 	const voices = [], browseOpen = [], cdpOpen = [];

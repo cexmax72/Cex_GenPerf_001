@@ -15,7 +15,7 @@
 //   <t>_gpsmpstate       gp_smp.js della traccia t: savestate <cartella campioni> / loadstate <cartella campioni> <wav vecchio>
 //
 // Clic: slot pieno = recall · Store e poi uno slot (oppure shift+clic) = store · alt+clic = cancella lo slot.
-// Messaggi: store <n> | recall <n> | clear <n> | load (rilegge il banco dal disco)
+// Messaggi: store <n> | recall <n> | clear <n> | load (rilegge il banco dal disco) | New / newproject (si riparte da capo)
 // Outlet 0: savestate / loadstate verso gp_engine.js
 // Outlet 1: <t> savestate|loadstate ... verso le voci (route 1..8 dopo il motore)
 
@@ -152,6 +152,29 @@ function recall(n) {
 	current = n; armed = false;
 	mgraphics.redraw();
 }
+
+// ---- New: si riparte da capo, come all'apertura della patch (il banco dei preset non si tocca) ----
+// controlli: il loro valore iniziale (_parameter_initial), altrimenti NEW_FALLBACK o 0; motori prima delle manopole
+const NEW_FALLBACK = { bpm: 120 };
+function initialOf(nm, o) {
+	try {
+		if (+[].concat(o.getattr("_parameter_initial_enable"))[0]) {
+			const v = [].concat(o.getattr("_parameter_initial"))[0];
+			if (v !== undefined && v !== null && isFinite(+v)) return +v;
+		}
+	} catch (e) { }
+	return NEW_FALLBACK[nm] !== undefined ? NEW_FALLBACK[nm] : 0;
+}
+function newproject() {
+	for (const t of SMP_TRACKS) outlet(1, t, "newstate");
+	const names = uiNames().sort((a, b) => (/_engine$/.test(b) ? 1 : 0) - (/_engine$/.test(a) ? 1 : 0));
+	for (const t of SMP_TRACKS) for (const k of SMP_UI) names.push("s" + t + "_" + k);
+	for (const nm of names) { const o = ctl(nm); if (o) o.setvalueof(initialOf(nm, o)); }
+	outlet(0, "newstate");
+	current = 0; armed = false;
+	mgraphics.redraw();
+}
+function New() { newproject(); }   // dal bottone New della patch (message box "New")
 
 function clear(n) {
 	n = Math.round(n);

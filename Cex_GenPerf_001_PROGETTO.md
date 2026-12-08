@@ -141,6 +141,8 @@ MIDI mode, CC a 7 bit. Il setup (`data/roto_setup.json`, generato da `other/gene
 
 `v8ui` nella barra in alto ([455, 8, 445, 30]): pulsante Store e 16 slot disegnati con mgraphics. Clic = recall, Store + clic o shift + clic = store, alt + clic = clear; messaggi `store|recall|clear <n>` e `load`.
 
+**New**: message box `New` (presentazione [186, 10, 44, 22], il titolo è stato stretto a 172) → `New()` / `newproject()` in gp_preset.js: manda `<t> newstate` ai sampler (gp_smp.js: manopole di tutte le modalità a `DEF` e ricarica di `S.initFile`, il primo file ricevuto con `replace`, cioè l'argomento della voce), poi rimette i controlli di `uiNames()` e `s<t>_mode|tune|rev|freeze|source|slices|cut|bars` al loro `_parameter_initial` (o 0; bpm 120), motori per primi, e infine `newstate` al motore (gp_engine.js: `newTrack()` per ogni traccia tenendo il motore della voce, root 0, scala chrom, mask piena, `dump()`). Il banco non cambia.
+
 | Parte dello stato | Dove la prende | Come la rimette |
 |---|---|---|
 | sequencer | `savestate` a gp_engine.js (outlet 0): JSON nel dict `gp_engstate`, chiave `json` (`glob` root/scale/mask, per traccia `p`, `slots` piatti [d1, a1, …], `reg`) | `loadstate`: clamp ai LIMITS, destinazioni limitate a `dests(i)`, poi `dump()` |
@@ -284,3 +286,4 @@ node other/genera_patch.js
 - 08/12/2026: tracce 1–2 su `gp.poly~ mono` (al posto di `gp.synth~`); `POLY = [1,1,1,0,0,0,0,0]` in gp_engine.js e gp_roto.js; gp_poly.js: argomento `mono` (nota singola sulla voce 1) e uscita 1 con il guadagno (1 o 0.5) al `loadbang`.
 - 08/12/2026: campioni CDP verificati; roadmap del README aggiornata (CDP e accordi fatti, fase 4 CDP aperta).
 - 08/12/2026: CDP fase 4: catene e kit ×8 (`job` via Dict `gp_cdpjob`, `runRecipe()`/`render()`/`vary()` in gp_cdp.js, `chain`/`kit` in gp_cdpui.js), test CLI `chain`; seed CDP 1–250; stutter con silenzio 0 coerente.
+- 08/12/2026: New (`newproject()` in gp_preset.js, `newstate` in gp_engine.js e gp_smp.js); `onwheel()` in gp_browse.js (Max dà circa 0.2 per scatto: × 15 = 3 righe).

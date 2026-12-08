@@ -430,6 +430,20 @@ function loadstate() {
 	dump();
 }
 
+// New (gp_preset.js): tutte le tracce vuote ai valori iniziali, matrice vuota, melodia nuova, tonica C e
+// scala cromatica; il motore della voce resta quello già scelto nel pannello Sound (lo rimette gp_preset.js)
+function newstate() {
+	tracks = tracks.map((tr, i) => {
+		const n = newTrack(i);
+		n.eng = tr.eng;
+		if (tr.dlab) n.dlab = tr.dlab;
+		return n;
+	});
+	glob.root = 0; glob.scale = 0; glob.mask = new Array(12).fill(1);
+	tick = 0;
+	dump();
+}
+
 function dump() {
 	for (let i = 0; i < NT; i++) dumpTrack(i);
 	outlet(1, "g", "root", "set", glob.root);

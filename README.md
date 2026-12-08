@@ -60,7 +60,7 @@ Dall'alto in basso:
 
 | Zona | Contenuto |
 |---|---|
-| barra in alto | **Play**, **BPM**, **reset**; **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
+| barra in alto | **New** (si riparte da capo), **Play**, **BPM**, **reset**; **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
@@ -100,6 +100,8 @@ Nella barra in alto, accanto a **reset**, ci sono il pulsante **Store** e **16 s
 | mix | volumi delle 8 tracce e BPM |
 
 Restano fuori le impostazioni del setup: Master, uscite CV, Roto-Control e Launchpad.
+
+**New** (accanto al titolo) riparte da capo, come all'apertura della patch: tracce vuote ai valori iniziali, matrice vuota, mute e solo spenti, melodia nuova, Root C e scala chrom, motori e manopole iniziali, sampler in one-shot con il campione di partenza (snare.aiff e cym.aiff), volumi a -6 dB e 120 BPM. I preset salvati restano nel banco; Master, uscite CV e controller non cambiano.
 
 | Azione | Come |
 |---|---|
@@ -189,7 +191,7 @@ Il bottone **browse** del pannello del sampler apre il browser al posto del pann
 | **▶ / ■** e **vol** | risuona o ferma il preview, volume del preview |
 | **Load** | carica il file selezionato nel sampler (anche doppio clic o Invio) |
 
-Tastiera: ↑ ↓ scorrono la lista e fanno sentire il preview, → apre la cartella, ← sale, Invio carica, spazio suona o ferma il preview.
+La **rotellina** del mouse scorre la lista (3 righe per scatto). Tastiera: ↑ ↓ scorrono la lista e fanno sentire il preview, → apre la cartella, ← sale, Invio carica, spazio suona o ferma il preview.
 
 Il preview usa un buffer separato (`gp_prev`) e va al master, in mono: il sampler continua a suonare il suo campione mentre ascolti. Le cartelle della Library, i file recenti e l'ultima cartella aperta sono salvati in `data/browser.json` (non è nel repository: dipende dal computer).
 
@@ -561,3 +563,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: anche i synth delle tracce **1 e 2** possono suonare **accordi** con `chord`: usano la voce polifonica `gp.poly~` in modalità `mono` (con chord 1 suonano come prima, mono con glide). Sul Roto-Control la manopola 8 della pagina sound 2 è chord su tutte e tre le tracce synth. Verificato in Max: console pulita, accordi sulle tracce 1–2, glide con chord 1, livello degli accordi e chord sulla manopola 8 del Roto-Control.
 - **08/12/2026**: verificati i campioni elaborati con il pannello CDP (render, Keep nel sampler, uso nella patch); roadmap aggiornata.
 - **08/12/2026**: pannello CDP, **catene** di ricette (**+** aggiunge un passo, fino a 6) e **×8**: 8 variazioni in una cartella da caricare come **kit** con Keep, con l'anteprima di ogni file. Verificato in Max: catena Blur › Stutter, ×8 con ascolto dei singoli file, Keep come kit (8 campioni nel sampler A), Discard del kit. Da riga di comando ×8 su tutte le 36 ricette (Grain reverse a parte).
+- **08/12/2026**: bottone **New** accanto al titolo per ripartire da capo (tracce, suoni, sampler, volumi, scala e BPM come all'apertura; i preset salvati restano); nel browser dei campioni la **rotellina** del mouse scorre la lista. Verificato in Max: New dopo aver cambiato pattern, mute, Root, Scale, motore e modalità del sampler riporta tutto all'inizio; rotellina a 3 righe per scatto.

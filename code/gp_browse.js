@@ -445,4 +445,16 @@ function setScroll(y) {
 	scroll = Math.round(Math.max(0, Math.min(1, (y - TOP) / (n * ROW))) * Math.max(0, items.length - n));
 	mgraphics.redraw();
 }
+// rotellina del mouse: scorre la lista (circa 3 righe per scatto: Max dà 0.2 per scatto; scrolly > 0 = verso l'alto)
+let wheelAcc = 0;
+function onwheel(x, y, scrollx, scrolly) {
+	if (!scrolly) return;
+	wheelAcc -= scrolly * 15;
+	const d = wheelAcc > 0 ? Math.floor(wheelAcc) : Math.ceil(wheelAcc);
+	if (!d) return;
+	wheelAcc -= d;
+	const n = rows();
+	scroll = Math.max(0, Math.min(scroll + d, Math.max(0, items.length - n)));
+	mgraphics.redraw();
+}
 function onresize() { mgraphics.redraw(); }
