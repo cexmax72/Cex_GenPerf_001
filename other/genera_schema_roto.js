@@ -24,7 +24,11 @@ for (const kind of Object.keys(SOUNDS)) {
 	const col = kind === 'synth' ? '#7F77DD' : '#D85A30';
 	for (const e of SOUNDS[kind].engines) SOUND.push([KNAME[kind] + ' ' + e.label, col, e.params.map(q => q[1])]);
 }
-SOUND.push(['sampler', '#1D9E75', ['A', 'B', 'C', 'D', 'Tune']]);
+// sampler: manopole A-D con il nome della modalità (LABELS in code/gp_smp.js), poi Tune
+[['one-shot', ['Start', 'Length', 'Attack', 'Release']], ['slice', ['Slice', 'Length', 'Attack', 'Release']],
+	['kit', ['Sample', 'Length', 'Attack', 'Release']], ['grain', ['Position', 'Grain', 'Density', 'Spray']],
+	['wave', ['Position', 'Window', 'Attack', 'Release']]]
+	.forEach(([m, l]) => SOUND.push(['sampler ' + m, '#1D9E75', l.concat(['Tune'])]));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const COL = 92;                // passo delle colonne (manopole e pulsanti)
@@ -78,7 +82,7 @@ let SY = 400;
 });
 const FY = SY - 12;
 s += `<text x="20" y="${FY}" class="s">Knobs follow the patch with their motors (track change, page change, mouse, Launchpad). Sound knobs follow the engine chosen in the Sound panel. Free knobs rest at zero.</text>`;
-s += `<text x="20" y="${FY + 18}" class="s">Buttons select tracks 1-8: the lit (red) button is the selected track. Sampler A-D change name with the sampler mode.</text>`;
+s += `<text x="20" y="${FY + 18}" class="s">Buttons select tracks 1-8: the lit (red) button is the selected track. The Roto-Control display shows the fixed names above (Snd 1 ...): the real names of the current page are in the Roto-Control row of the patch.</text>`;
 
 const height = FY + 36;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Segoe UI, Helvetica, Arial, sans-serif">

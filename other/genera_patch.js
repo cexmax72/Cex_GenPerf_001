@@ -42,7 +42,7 @@ function io(text) {
 		return [n, 1, ['']];
 	}
 	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
-	if (c === 'v8' && text.includes('gp_roto')) return [2, 2, ['', '']];
+	if (c === 'v8' && text.includes('gp_roto')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_sound')) return [1, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_poly')) return [1, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
@@ -532,6 +532,7 @@ const HINTS = {
 	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
 	engine: 'Engine of the selected track: each engine keeps its own settings',
 	rotopage: 'Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
+	rotolabels: 'Knobs 1-8 of the Roto-Control on the current page for the selected track (the Roto-Control display shows fixed names such as Snd 1)',
 	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
 	kit: 'Kit: load a folder of samples as a kit (one sample per slice)',
@@ -794,6 +795,9 @@ function main() {
 	P.link(lprel, 0, ro, 0);   // chiusura: spegne i LED dei pulsanti
 	P.comment('Roto-Control', 680, 650, 90, [10, 698, 90, 20]);
 	const rpage = P.hint(P.tab('rotopage', ['rhythm', 'sound 1', 'sound 2', 'mod'], [680, 680, 180, 20], [100, 698, 180, 20], 0), HINTS.rotopage);
+	// nomi veri delle 8 manopole della pagina corrente (il display del Roto-Control mostra quelli fissi del setup)
+	const rlab = P.hint(P.comment('', 520, 790, 500, [610, 698, 780, 20], { textcolor: GREY }), HINTS.rotolabels);
+	P.link(ro, 2, rlab, 0);
 	const rpp = P.obj('prepend page', 680, 710);
 	P.link(rpage, 0, rpp, 0); P.link(rpp, 0, ro, 0);
 	[['ch', 'channel', 16, 1, 16, 'rotoch'], ['knobs CC', 'knobcc', 70, 0, 120, 'rotokcc'], ['buttons CC', 'btncc', 80, 0, 120, 'rotobcc']]

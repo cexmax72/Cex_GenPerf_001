@@ -24,10 +24,12 @@
 // Inlet 1: byte MIDI grezzi da [midiin]
 // Outlet 0: byte MIDI (liste) verso [midiout]
 // Outlet 1: messaggi verso gp_engine.js (sel <t>)
+// Outlet 2: set <testo> verso il commento della riga Roto-Control: i nomi veri delle 8 manopole della pagina
+//           corrente (il display del Roto-Control in modo MIDI mostra solo i nomi fissi del setup, es. Snd 1)
 
 autowatch = 1;
 inlets = 2;
-outlets = 2;
+outlets = 3;
 
 const NK = 8, NP = 4;
 const KIND = ["synth", "synth", "synth", "kick", "snare", "hat", "smp", "smp"];
@@ -168,7 +170,20 @@ function tick() {
 		}
 	}
 }
-const task = new Task(tick, this);
+// nomi delle 8 manopole della pagina corrente per la traccia selezionata (shortname del controllo)
+let lastLabels = "";
+const ALIAS = { mod: "Source", ratei: "Rate", loop: "Loop", lock: "Lock", chord: "Chord" };   // controlli senza un nome leggibile
+function labels() {
+	const names = knobNames(page);
+	const s = names.map((nm, k) => {
+		const o = ctl(nm);
+		let l = o ? attr(o, "_parameter_shortname") : null;
+		l = Array.isArray(l) ? l.join(" ") : l;
+		return (k + 1) + " " + (o ? ALIAS[nm] || String(l || nm) : "-");
+	}).join("  ·  ");
+	if (s !== lastLabels) { lastLabels = s; outlet(2, "set", s); }
+}
+const task = new Task(() => { tick(); labels(); }, this);
 task.interval = 40;
 function start() { if (!running) { running = true; task.repeat(); } }
 start();
