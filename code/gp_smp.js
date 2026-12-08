@@ -17,6 +17,7 @@
 //   rec <0/1> | recsrc <0/1> (ingresso/mix) | recbars <0..2> (1/2/4 battute)
 //   replace [percorso] | kit [cartella] | drop <percorso> | droptype <tipo>
 //   fname <nome> (da info~) | pos <0..1> | recst <0/1> (dal motore) | init
+//   writeto <wav>                                  pannello CDP: buffer nel .wav, nome nel dict <t>_gpsmpname
 //   savestate <cartella>                           preset (gp_preset.js): stato nel dict <t>_gpsmpstate; il campione
 //                                                  va nella cartella dei campioni del progetto (data/samples/)
 //   loadstate <cartella> [wav vecchio]             rilegge stato e campione (wav vecchio: banchi salvati prima di data/samples)
@@ -375,6 +376,15 @@ function pos(p) {
 //   - kit, registrazione, buffer normalizzato o file di origine sconosciuto: il buffer scritto in un .wav.
 // Al recall il campione si rilegge sempre da data/samples/.
 const STATE = new Dict(TRACK + "_gpsmpstate");   // riferimento fisso: un dict senza riferimenti può sparire
+
+// pannello CDP (gp_cdpui.js): scrive il buffer in un .wav e il nome del campione nel dict <t>_gpsmpname
+const NAME = new Dict(TRACK + "_gpsmpname");
+function writeto(path) {
+	NAME.set("name", S.fileName || "sample");
+	NAME.set("frames", S.frames || 0);
+	if (!writeWav(String(path))) NAME.set("frames", 0);
+}
+
 function savestate(dir) {
 	S.fixedName = S.fileName;
 	const file = keepSample(String(dir));

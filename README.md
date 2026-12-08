@@ -16,6 +16,7 @@ Le tracce pilotano synth e drum sintetizzate, con motori a scelta, e drum sample
 - Opzionale: un'interfaccia audio DC-coupled (tipo Expert Sleepers ES-8) per mandare i CV all'Eurorack.
 - Opzionale: un Novation Launchpad Mini MK3 e un Melbourne Instruments Roto-Control come controller.
 - Opzionale: Node.js, solo per rigenerare le patch con `other/genera_patch.js`.
+- Opzionale: [CDP8](https://github.com/ComposersDesktop/CDP8) (Composers Desktop Project) in `X:/Strumenti/CDP8/CDPR8/_cdp/_cdprogs`, per il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) dei sampler. Il motore gira nel Node interno di Max (`node.script`), non serve installare Node.
 
 ## Avvio rapido
 
@@ -140,7 +141,7 @@ Controlli comuni:
 - **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nella modalità grain congela la posizione dei grani.
 - **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bar / 2 bar / 4 bar**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
 - **4 / 8 / 16 / 32** e **equal / transient**: numero di fette e come tagliarle (uguali o sugli attacchi). Con *transient* le fette partono dagli attacchi più forti, quindi possono essere meno di quelle richieste.
-- **browse**: apre il [browser dei campioni](#browser-dei-campioni-codegp_browsejs) per scegliere un file con il preview. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
+- **browse**: apre il [browser dei campioni](#browser-dei-campioni-codegp_browsejs) per scegliere un file con il preview. **cdp**: apre il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) per trasformare il campione con CDP8. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
 - **normalize**: porta il picco del campione a 0.95 (circa -0.4 dB), utile quando un file o una registrazione suona troppo basso.
 - **Trascinare** sulla forma d'onda un file lo carica; una cartella la carica come kit.
 
@@ -177,6 +178,43 @@ Il bottone **browse** del pannello del sampler apre il browser al posto del pann
 Tastiera: ↑ ↓ scorrono la lista e fanno sentire il preview, → apre la cartella, ← sale, Invio carica, spazio suona o ferma il preview.
 
 Il preview usa un buffer separato (`gp_prev`) e va al master, in mono: il sampler continua a suonare il suo campione mentre ascolti. Le cartelle della Library, i file recenti e l'ultima cartella aperta sono salvati in `data/browser.json` (non è nel repository: dipende dal computer).
+
+#### Pannello CDP: `code/gp_cdpui.js` e `code/gp_cdp.js`
+
+Il bottone **cdp** del pannello del sampler apre un pannello che trasforma il campione caricato con i programmi di [CDP8](https://github.com/ComposersDesktop/CDP8): sceglie una ricetta, la calcola in pochi secondi e fa sentire il risultato prima di tenerlo. **✕** lo chiude.
+
+![Pannello CDP](media/cdp_panel.jpg)
+
+| Parte | Cosa fa |
+|---|---|
+| gruppi | **Spectral**, **Waveset**, **Rhythm**, **Grain**, **Scale**, **Hybrid**, **Space** |
+| lista | le ricette del gruppo; doppio clic calcola subito |
+| descrizione e manopole | fino a 3 parametri per ricetta (trascina in verticale; doppio clic riporta al valore della variante) |
+| **sober / unstable / extreme** | tre varianti: valori di partenza, a metà strada o estremi, e parametri fissi (sober) o che si muovono nel tempo (unstable, extreme: file breakpoint con un random walk) |
+| **Render** | calcola la ricetta; a destra lo stato e il tempo impiegato |
+| forma d'onda, **A** / **B** | A fa sentire il campione originale, B il risultato |
+| **Keep** | carica il risultato nel sampler |
+| **Discard** | cancella il risultato (il `.wav` e il suo `.txt`) |
+
+Le 36 ricette:
+
+| Gruppo | Ricette |
+|---|---|
+| Spectral | Blur, Freeze, Accumulate, Stretch, Shift, Scatter, Trace, Caltrain, Formant rotate, Partials random |
+| Waveset | Repeat, Reverse, Omit, Interpolate, Scramble, Splinter, Multiply, Warp |
+| Rhythm | Stutter, Repeater, Bounce, Zigzag, Drunk loop, Retime, Iterate (tagli e ripetizioni sul **BPM** del progetto) |
+| Grain | Brassage, Wrappage, Grain reverse, Crystal |
+| Scale | Tune, Resonator, Accumulate scale (portano il suono sulle note di **Root** e **Notes**) |
+| Hybrid | Cross, Vocode, Morph (usano anche il campione dell'altro sampler) |
+| Space | Reverb |
+
+I risultati vanno in `data/samples/cdp/` con nomi `<campione>_<ricetta>_<nn>.wav`, normalizzati, a 24 bit. Accanto a ogni file c'è un `.txt` con ricetta, variante, seed, BPM, parametri, sorgente e i comandi CDP usati, così ogni suono si può rifare. I risultati compaiono nel browser sotto **Project** e i preset li salvano come gli altri campioni.
+
+Note:
+- CDP lavora in mono: il campione viene convertito in mono prima del calcolo.
+- **Grain reverse** ha bisogno di un suono con grani separati da silenzi (per esempio una frase ritmica); su un suono continuo risponde "No grains found".
+- Le ricette stanno in `data/cdp_recipes.json` (programma, argomenti, parametri con intervallo, valori delle varianti): se ne possono aggiungere senza toccare il codice.
+- Prova da riga di comando: `node code/gp_cdp.js test <in.wav> <ricetta,ricetta|all> [<in2.wav>|-] [0|1|2] [cartella]`.
 
 Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di lettura per le modalità a testina, 16 grani per granulare e freeze, un oscillatore per la wavetable e la scrittura per la registrazione. Lo script `code/gp_smp.js` traduce note, gate, mod e pannello nei parametri del motore, calcola le fette, carica i kit (con un `buffer~` temporaneo) e gestisce la registrazione.
 
@@ -308,12 +346,14 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
 | `code/gp_browse.js` | browser dei campioni dei sampler con preview (v8ui) |
+| `code/gp_cdpui.js`, `code/gp_cdp.js` | pannello CDP dei sampler (v8ui) e motore che lancia i programmi CDP8 (`node.script`) |
+| `data/cdp_recipes.json` | ricette del pannello CDP |
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
 | `other/genera_roto_setup.js` | generatore del setup del Roto-Control (`data/roto_setup.json`, da importare in ROTO-SETUP) |
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
 | `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), pannello Sound dei synth e delle drum (`sound_synth.png`, `sound_drum.png`), schemi del Launchpad e del Roto-Control |
-| `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco); banco dei preset in `presets/` (`gp_presets.json`); campioni dei preset in `samples/` |
+| `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco); banco dei preset in `presets/` (`gp_presets.json`); campioni dei preset in `samples/`, risultati del pannello CDP in `samples/cdp/`; ricette CDP in `cdp_recipes.json` |
 | `externals/` | external (per ora vuoto) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
@@ -494,3 +534,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: i preset copiano i campioni dei sampler nella cartella del progetto `data/samples/` (il file originale se non è stato modificato, altrimenti il buffer in un `.wav`) e al recall li rileggono da lì; la lettura dei `.wav` da script accetta anche PCM 16/24/32 bit. Verificato in Max: copia di `snare.aiff` e `cym.aiff`, normalize → `snare.wav`, nessun duplicato salvando di nuovo, recall di entrambi gli slot, console pulita.
 - **08/12/2026**: **browser dei campioni** (`code/gp_browse.js`) al posto di replace: sorgenti Library, Project e Recent, filtro da tastiera, preview automatico su un buffer separato, caricamento con doppio clic, Load o Invio. Verificato in Max: navigazione con mouse e frecce, filtro, preview con forma d'onda, caricamento nel sampler A, Recent e Project aggiornati, copia del file in `data/samples/` salvando un preset, console pulita.
 - **08/12/2026**: browser: niente più "dictwrap: file not found" in console quando `data/browser.json` non esiste ancora (prima cartella non ancora aggiunta). Verificato in Max: console pulita.
+- **08/12/2026**: **pannello CDP** dei sampler (bottone **cdp**): 36 ricette CDP8 in 7 gruppi, varianti sober / unstable / extreme, confronto A/B, Keep e Discard; risultati in `data/samples/cdp/` con il log dei comandi. Motore in `code/gp_cdp.js` (`node.script`), ricette in `data/cdp_recipes.json`. Verificato in Max: Blur, Stutter, Cross con l'altro sampler, Tune sulla scala, varianti, A/B, Keep e Discard; da riga di comando tutte le ricette con le tre varianti su un pad lungo e su un rullante di 0.47 s (Grain reverse vuole un suono a grani). Sostituisce l'external `cdp.distort~`, tolto.

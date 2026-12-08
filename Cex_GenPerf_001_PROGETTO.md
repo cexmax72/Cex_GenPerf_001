@@ -198,9 +198,17 @@ I due sampler partono con `snare.aiff` e `cym.aiff`, i campioni inclusi in Max. 
 
 I parametri del motore sono tutti `Param`: un colpo è un cambio del contatore `trig`, la registrazione parte o si ferma a ogni cambio di `rec`. Le regioni (`rs`, `re`) sono normalizzate 0..1, così lo script non deve conoscere la frequenza di campionamento. Il messaggio `smp <buffer>` collega il `Buffer` del codebox al buffer della traccia.
 
-Nel pannello, per ogni sampler: modalità (`live.tab`), vista con `dropfile` sopra (file = carica, cartella = kit), manopole A–D (etichette cambiate dallo script con `_parameter_shortname`), Tune, Mod, Rev, Freeze, Rec, sorgente, numero di fette, taglio, battute da registrare, browse, kit.
+Nel pannello, per ogni sampler: modalità (`live.tab`), vista con `dropfile` sopra (file = carica, cartella = kit), manopole A–D (etichette cambiate dallo script con `_parameter_shortname`), Tune, Mod, Rev, Freeze, Rec, sorgente, numero di fette, taglio, battute da registrare, browse, cdp, kit.
 
 **Browser dei campioni** (`sampleBrowser()` in genera_patch.js, `v8ui gp_browse.js`, varname `smpbrowser`): un solo browser per i due sampler, sopra il modulo Sound, nascosto all'apertura. Il bottone `browse` del pannello t → `prepend browse <t>` → browser, che nasconde i controlli `s<t>_*` (in presentazione resterebbero disegnati sopra la v8ui anche se creata dopo) e si mostra; `shut` (✕, Esc) fa il contrario. gp_sound.js lo nasconde quando cambia la traccia selezionata. Uscite: 0 `replace <file>` → `buffer~ gp_prev` (bang a lettura finita → browser: forma d'onda, durata, avvio del preview), 1 `start`/`stop` → `play~ gp_prev` (bang di fine → `prepend done`), 2 `<t> replace <file>` → route delle voci (così gp_smp.js conosce il percorso per i preset), 3 → `opendialog fold` → `prepend addfolder`, 4 volume → `*~` → master (entrambi i canali). Tastiera: `[key]` (uscita ASCII: 28–31 frecce, 13 Invio, 8 Backspace, 27 Esc) → `prepend kbd`. Nomi riservati di v8ui da non usare come messaggi: `open` (apre l'editor dello script) e `key`. Il preview parte con 90 ms di ritardo scorrendo con le frecce (Task), per non leggere ogni file. Le cartelle si leggono con `Folder` (`filetype` "fold" = cartella). Stato in `data/browser.json` ({roots, recent, last} come stringa JSON nella chiave `json`), escluso da git.
+
+**Pannello CDP** (`cdpPanel()` in genera_patch.js; `v8ui gp_cdpui.js` varname `smpcdp`, 435×238, nello stesso punto del browser; `node.script gp_cdp.js @autostart 1`; `buffer~ gp_cdpprev` + `play~ gp_cdpprev` → `*~ 0.5` → master). Il bottone `cdp` del pannello t → `prepend cdp <t>`; come il browser nasconde i controlli `s<t>_*` e `smpbrowser` (e viceversa), e gp_sound.js lo nasconde al cambio di traccia.
+- Uscite della v8ui: 0 → node.script, 1 → route delle voci (`<t> writeto <wav>`, `<t> replace <wav>`), 2 → motore (`savestate`, per leggere root e mask da Dict `gp_engstate`), 3 → `buffer~ gp_cdpprev`, 4 → `play~ gp_cdpprev`.
+- Render: la v8ui fa scrivere al sampler il suo buffer in `data/cdp_tmp/src_<t>.wav` (`writeto` in gp_smp.js, che mette nome e frame in Dict `<t>_gpsmpname`; per gli ibridi anche l'altro sampler), legge il BPM (`getnamed("bpm")`) e manda `render <id> <motion> <src> <src2|-> <bpm> <root> <m0..m11> <base> [chiave valore …]`.
+- Motore Node (`gp_cdp.js`): legge il WAV (PCM 8–32, float, extensible), lo scrive mono a 24 bit in `data/cdp_tmp/work/in.wav` (`in2.wav` ricampionato se la frequenza è diversa), per le ricette `spectral` fa `pvoc anal 1 … -c1024` all'inizio e `pvoc synth` alla fine, lancia i passi con `execFile` (cwd = cartella di lavoro, `CDP_MEMORY_BBSIZE=1024`, una sola render alla volta), normalizza a 0.891 di picco e scrive `<base>_<id>_<nn>.wav` + `.txt` in `data/samples/cdp/`. Risposte: `cdp_status`, `cdp_done <file> <secondi> <durata>`, `cdp_error <testo>` (ultime righe dell'output CDP). `discard <wav>` cancella wav e txt. Le ricette partono verso la v8ui 300 ms dopo l'avvio (`cdp_recipe`, `cdp_param`, `cdp_recipesdone`).
+- Ricette (`data/cdp_recipes.json`): `id, group, name, desc, spectral, pair, params[{key,label,min,max,def,x,int,tv,win}], steps[{ana, args}]`. Nei token degli argomenti: `@in`, `@in2`, `@out`, `@data:<nome>` (file generato: `scale_midi`, `scale_hz`, `varibank`, `freeze`, `slices`, `repeats`, `vdat`), `{chiave}` (valore della manopola; se `tv` e la variante non è sober diventa un file breakpoint con random walk di 24 punti, profondità 0.25 o 0.6 dell'intervallo), `{=espressione}` con `p, dur, bpm, beat, step (1/16), seed, root, mask, Math`. Varianti: sober = `def`, extreme = `x`, unstable = metà strada.
+- `win`: il parametro è in finestre di analisi e CDP accetta al massimo il numero di finestre del file; il motore lo limita a `dur·sr/(points/4) − 1` (Blur extreme su un rullante corto andava fuori range).
+- Correzioni trovate provando: `spectstr` non legge il file → `stretch time`; `quirk` va in crash → Multiply; `repeater` non ha `-s`; `wrappage` vuole 2–16 canali in uscita; il file di accordatura di `superaccu` è in MIDI; `crumble` scrive solo 8/16 canali → Iterate; `stutter` e `scramble` vogliono un'uscita di almeno 1 s (`Math.max(1.01, dur·len)`).
 
 ### Uscite CV: `gp.cv~ N`
 
@@ -227,9 +235,9 @@ node other/genera_patch.js
 | Cartella | Contenuto |
 |---|---|
 | `patchers/` | patch principale e abstraction delle voci (`.maxpat`) |
-| `code/` | motore del sequencer (`gp_engine.js`), allocatore della voce polifonica (`gp_poly.js`), preset (`gp_preset.js`), browser dei campioni (`gp_browse.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
+| `code/` | motore del sequencer (`gp_engine.js`), allocatore della voce polifonica (`gp_poly.js`), preset (`gp_preset.js`), browser dei campioni (`gp_browse.js`), pannello e motore CDP (`gp_cdpui.js`, `gp_cdp.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
 | `media/` | file audio, immagini, video |
-| `data/` | setup del Roto-Control, banco dei preset in `presets/` (`gp_presets.json`; `p<NN>_t<7|8>.wav` solo negli slot salvati prima di `samples/`), campioni dei preset in `samples/`; stato del browser in `browser.json` (escluso da git) |
+| `data/` | setup del Roto-Control, banco dei preset in `presets/` (`gp_presets.json`; `p<NN>_t<7|8>.wav` solo negli slot salvati prima di `samples/`), campioni dei preset in `samples/` (risultati CDP in `samples/cdp/`); ricette CDP in `cdp_recipes.json`; file di lavoro di CDP in `cdp_tmp/` (escluso da git); stato del browser in `browser.json` (escluso da git) |
 | `externals/` | external di terze parti usati solo da questo progetto |
 | `other/` | generatore delle patch (`genera_patch.js`), tabella dei motori (`gp_sounds_def.js`), generatori degli schemi |
 
@@ -237,7 +245,7 @@ node other/genera_patch.js
 
 - Sync con Ableton Live (transport / Max for Live) al posto del metro interno.
 - Uscita MIDI verso Live come alternativa alle voci interne.
-- Integrazione CDP per preparare i campioni dei sampler.
+- CDP, fase 4: catene di ricette e "Render ×8" per preparare un kit (8 varianti in una cartella da caricare in modalità kit).
 
 ## Note e cronologia
 
@@ -269,3 +277,4 @@ node other/genera_patch.js
 - 08/12/2026: campioni dei preset in `data/samples/` (`keepSample`, `copyFile`, `listDir`, `S.srcPath`, `S.dirty` in gp_smp.js; `samplesDir()` in gp_preset.js); `readWav` con PCM 16/24/32 bit e chunk extra; `loadstate` con il `.wav` vecchio come riserva.
 - 08/12/2026: browser dei campioni `gp_browse.js` (v8ui `smpbrowser`, `sampleBrowser()` nel generatore) al posto del bottone replace: Library/Project/Recent, filtro, preview su `buffer~ gp_prev` + `play~`, `[key]` → `kbd`; gp_sound.js lo nasconde al cambio di traccia.
 - 08/12/2026: gp_browse.js controlla con `Folder` che `data/browser.json` esista prima di `import_json` (altrimenti "dictwrap: file not found").
+- 08/12/2026: pannello CDP dei sampler (fasi 0–3): `gp_cdp.js` (node.script), `gp_cdpui.js` (v8ui `smpcdp`), `data/cdp_recipes.json` (36 ricette), `cdpPanel()` nel generatore, `writeto` in gp_smp.js; limite `win` per i parametri in finestre e uscita minima di 1 s per stutter/scramble. Tolto l'external `cdp.distort~` (cartella `X:\Strumenti\cdp-max` e package in Documenti\Max 9).

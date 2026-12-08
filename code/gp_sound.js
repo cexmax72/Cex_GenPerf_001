@@ -21,7 +21,7 @@ const MAXK = 14;
 const PATCHER = this.patcher;
 // controlli del pannello del sampler (varname s<t>_<nome>, vedi samplerPanel() in genera_patch.js)
 const SMP = ["label", "mode", "view", "drop", "A", "B", "C", "D", "tune", "rev", "freeze", "rec", "source",
-	"slices", "cut", "bars", "browse", "kit", "norm"];
+	"slices", "cut", "bars", "browse", "kit", "cdp", "norm"];
 const smpNames = t => SMP.map(n => "s" + t + "_" + n);
 let selT = 1;
 let shown = [];          // controlli visibili ora
@@ -72,7 +72,8 @@ function sel(t) {
 	t = Math.round(t);
 	if (t < 1 || t > 8 || t === selT) return;
 	selT = t;
-	setHidden(obj("smpbrowser"), true);   // il browser dei campioni vale per il sampler da cui è stato aperto
+	setHidden(obj("smpbrowser"), true);   // browser e pannello CDP valgono per il sampler da cui sono stati aperti
+	setHidden(obj("smpcdp"), true);
 	show();
 }
 

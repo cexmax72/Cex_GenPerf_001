@@ -32,7 +32,7 @@ function io(text) {
 		'gen~': [1, 3, [S, S, S]], 'snapshot~': [2, 1], 'selector~': [3, 1, [S]], 'adc~': [1, 1, [S]],
 		'receive~': [1, 1, [S]], 'opendialog': [1, 2],
 		'mc.gen~': [1, 1, ['multichannelsignal']], 'mc.mixdown~': [2, 1, ['multichannelsignal']],
-		'play~': [1, 2, [S, 'bang']], 'key': [0, 4],
+		'play~': [1, 2, [S, 'bang']], 'key': [0, 4], 'node.script': [1, 2],
 		'counter': [5, 4], 'pak': [Math.max(1, nargs), 1], 'sel': [1, nargs + 1], 'thispatcher': [1, 2], 'dac~': [1, 0], '>': [2, 1], 'maximum': [2, 1]
 	};
 	if (c === 'gen~') return text.includes('gp_smp') ? [1, 3, [S, S, S]] : [1, 1, [S]];
@@ -530,6 +530,8 @@ const HINTS = {
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
 	browse: 'Sample browser: pick a file, hear the preview, load it into this sampler (arrows, Enter, type to filter)',
 	browser: 'Sample browser: click = select and preview · double-click / Load / Enter = load into the sampler · arrows = move, open, up · type = filter · Esc = close · alt+click on a Library folder = remove it',
+	cdp: 'CDP: process the sample of this sampler with a CDP8 recipe (spectral, waveset, rhythm, grain, scale, hybrid, space)',
+	cdppanel: 'CDP panel: pick a group and a recipe, set the knobs (drag), choose a variant, Render · A / B = hear original / result · Keep = load the result into the sampler · Discard = delete it · double-click a recipe = Render',
 	preset: 'Presets: click = recall · Store, then a slot (or shift+click) = save sequencer, sounds, samplers, volumes and BPM · alt+click = delete',
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
@@ -643,6 +645,9 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 	const rp = P.hint(P.name(P.msg('browse', px + 380, py + 330, [x0 + 288, y0 + 150, 52, 22]), n + 'browse'), HINTS.browse);
 	const po = P.obj('prepend browse ' + t, px + 380, py + 360);
 	P.link(rp, 0, po, 0);
+	const cb = P.hint(P.name(P.msg('cdp', px + 560, py + 300, [x0 + 252, y0 + 124, 46, 20]), n + 'cdp'), HINTS.cdp);
+	const pc = P.obj('prepend cdp ' + t, px + 560, py + 360);
+	P.link(cb, 0, pc, 0);
 	const kt = P.name(P.msg('kit', px + 450, py + 330, [x0 + 344, y0 + 150, 28, 22]), n + 'kit');
 	const nm = P.name(P.msg('normalize', px + 500, py + 330, [x0 + 375, y0 + 150, 60, 22]), n + 'norm');
 	// all'apertura è selezionata la traccia 1: il pannello parte nascosto (lo mostra gp_sound.js)
@@ -666,7 +671,7 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 	// nomi delle manopole nella modalità corrente: il motore li usa nei menu della matrice
 	const dl = P.obj('prepend dlabels ' + t, px + 560, py + 430);
 	P.link(rt, 5, dl, 0); P.link(dl, 0, eng, 0);
-	return po;   // "browse <t>" verso il browser dei campioni (creato dopo, in main)
+	return [po, pc];   // "browse <t>" e "cdp <t>" verso browser e pannello CDP (creati dopo, in main)
 }
 
 // Browser dei campioni (v8ui gp_browse.js): sopra il pannello del sampler (aggiunto dopo, quindi davanti),
@@ -689,6 +694,23 @@ function sampleBrowser(P, opens, rev, master) {
 	P.link(br, 2, rev, 0);
 	P.link(br, 3, od, 0); P.link(od, 0, af, 0); P.link(af, 0, br, 0);
 	P.link(ky, 0, pk, 0); P.link(pk, 0, br, 0);
+}
+
+// Pannello CDP (v8ui gp_cdpui.js, varname smpcdp) e motore (node.script gp_cdp.js): stesso posto del browser.
+// Preview: buffer~ gp_cdpprev -> play~ -> master.
+function cdpPanel(P, opens, rev, master, eng) {
+	const x = 2200, y = 820;
+	const ui = P.hint(P.name(P.hide(P.v8ui('gp_cdpui.js', 5, [x, y, 435, 238], [SX + 8, MOD_Y + 24, 435, 238])), 'smpcdp'), HINTS.cdppanel);
+	for (const o of opens) P.link(o, 0, ui, 0);
+	const ns = P.obj('node.script gp_cdp.js @autostart 1', x, y + 260);
+	const buf = P.obj('buffer~ gp_cdpprev', x + 260, y + 260);
+	const ply = P.obj('play~ gp_cdpprev', x + 260, y + 290);
+	const amp = P.obj('*~ 0.5', x + 260, y + 320);
+	P.link(ui, 0, ns, 0); P.link(ns, 0, ui, 0);
+	P.link(ui, 1, rev, 0);
+	P.link(ui, 2, eng, 0);
+	P.link(ui, 3, buf, 0); P.link(buf, 1, ui, 0);
+	P.link(ui, 4, ply, 0); P.link(ply, 0, amp, 0); P.link(amp, 0, master, 0); P.link(amp, 0, master, 1);
 }
 
 function main() {
@@ -838,7 +860,7 @@ function main() {
 	P.link(pre, 0, eng, 0); P.link(pre, 1, rev, 0);   // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	// per ogni traccia: voce, volume (live.gain~, accanto alla riga della panoramica), CV con le uscite scelte
-	const voices = [], browseOpen = [];
+	const voices = [], browseOpen = [], cdpOpen = [];
 	TRACKS.forEach(([label, voice], i) => {
 		const x = 20 + i * 150;
 		const ry = 76 + i * 33;   // riga della traccia nella panoramica (8 righe da 33 px)
@@ -855,12 +877,13 @@ function main() {
 			const pp = P.obj('prepend ' + msg, x + k * 46, 490);
 			P.link(m, 0, pp, 0); P.link(pp, 0, c, 0);
 		});
-		if (voice.startsWith('gp.smp~')) browseOpen.push(samplerPanel(P, i, label, v, st, lb, eng));
+		if (voice.startsWith('gp.smp~')) { const [bo, co] = samplerPanel(P, i, label, v, st, lb, eng); browseOpen.push(bo); cdpOpen.push(co); }
 	});
 	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16',
 		20, 580, 640, [910, 342, 480, 20], { textcolor: GREY });
 	soundPanel(P, voices, eng);
 	sampleBrowser(P, browseOpen, rev, master);
+	cdpPanel(P, cdpOpen, rev, master, eng);
 	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use browse / kit', 1100, 370, 600,
 		[10, 636, 600, 20], { textcolor: GREY });
 	P.comment('CV: pick the outputs with P / G / M next to each track (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,

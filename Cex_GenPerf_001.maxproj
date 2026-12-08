@@ -117,6 +117,14 @@
 			"gp_browse.js": {
 				"kind": "javascript",
 				"local": 1
+			},
+			"gp_cdpui.js": {
+				"kind": "javascript",
+				"local": 1
+			},
+			"gp_cdp.js": {
+				"kind": "javascript",
+				"local": 1
 			}
 		}
 	},
