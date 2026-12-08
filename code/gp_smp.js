@@ -17,6 +17,7 @@
 //   rec <0/1> | recsrc <0/1> (ingresso/mix) | recbars <0..2> (1/2/4 battute)
 //   replace [percorso] | kit [cartella] | drop <percorso> | droptype <tipo>
 //   fname <nome> (da info~) | pos <0..1> | recst <0/1> (dal motore) | init
+//   savestate <wav> | loadstate <wav>              preset (gp_preset.js): stato nel dict <t>_gpsmpstate, buffer nel .wav
 // Inlet 1: bang a lettura completata del buffer~ temporaneo (caricamento del kit)
 // Inlet 2: bang a lettura completata del buffer~ principale
 // Outlet 0: parametri del gen~   1: buffer~ principale   2: buffer~ temporaneo
@@ -48,7 +49,8 @@ const S = {
 	nsl: 16, cut: 0, recbars: 1, recording: false, trigc: 0, recc: 0,
 	sliceStarts: [0, 1], kitStarts: null, fileName: "", dropType: "",
 	frames: 1, durms: 1, marksKey: "",
-	lastPos: -2, lastRecSt: 0, kitQ: [], kitData: [], kitDir: ""
+	lastPos: -2, lastRecSt: 0, kitQ: [], kitData: [], kitDir: "",
+	fixedName: null   // nome da mostrare dopo un preset (il buffer arriva da un .wav del banco)
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -207,11 +209,12 @@ function normalize() {
 // ---------- caricamento ----------
 function replace(path) {
 	S.kitStarts = null;
+	S.fixedName = null;
 	if (path === undefined) { outlet(1, "replace"); return; }   // finestra di scelta del file
 	S.fileName = base(path);
 	outlet(1, "replace", path);
 }
-function fname(n) { S.fileName = base(n); }
+function fname(n) { S.fileName = S.fixedName || base(n); }
 function droptype(t) { S.dropType = String(t); }
 function drop(path) {
 	if (S.dropType === "fold") kit(path);
@@ -288,6 +291,7 @@ function kit(dir) {
 	names.sort();
 	if (!names.length) { post("gp_smp: no audio files in " + d + "\n"); return; }
 	S.kitDir = base(d);
+	S.fixedName = null;
 	S.kitQ = names.slice(0, 32).map(n => d + n);
 	S.kitData = [];
 	outlet(2, "replace", S.kitQ[0]);
@@ -340,6 +344,7 @@ function rec(v) {
 function recst(v) {
 	if (S.lastRecSt && !v && S.recording) {
 		S.recording = false;
+		S.fixedName = null;
 		S.fileName = "recording";
 		outlet(1, "normalize", 0.9);   // il mix delle tracce entra a livello basso
 		outlet(3, "recbtn", 0);
@@ -353,6 +358,26 @@ function pos(p) {
 	if (Math.abs(p - S.lastPos) < 0.002) return;
 	S.lastPos = p;
 	view("pos", p);
+}
+
+// ---------- preset (gp_preset.js): stato in JSON nel dict <t>_gpsmpstate, chiave "json" ----------
+// Il buffer va in un .wav (vale per file, kit e registrazioni); il nome mostrato resta quello originale.
+const STATE = new Dict(TRACK + "_gpsmpstate");   // riferimento fisso: un dict senza riferimenti può sparire
+function savestate(path) {
+	S.fixedName = S.fileName;
+	outlet(1, "writewave", String(path));
+	STATE.set("json", JSON.stringify({
+		knobs: knobs.flat(), kit: S.kitStarts || 0, name: S.fileName }));
+}
+function loadstate(path) {
+	const j = STATE.get("json");
+	if (!j) return;
+	const s = JSON.parse(String(j));
+	if (Array.isArray(s.knobs) && s.knobs.length === 20)
+		knobs.forEach((a, m) => a.forEach((_, i) => { a[i] = clamp(+s.knobs[m * 4 + i] || 0, 0, 1); }));
+	S.kitStarts = Array.isArray(s.kit) && s.kit.length > 1 ? s.kit.map(Number) : null;
+	S.fileName = S.fixedName = String(s.name || base(path));
+	outlet(1, "replace", String(path));   // a lettura completata: postload()
 }
 
 function init() {

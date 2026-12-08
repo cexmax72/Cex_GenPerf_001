@@ -1,0 +1,218 @@
+// gp_preset.js - Cex_GenPerf_001
+// Preset (oggetto [v8ui]): 16 slot che salvano e richiamano tutto lo stato della performance:
+//   - sequencer (gp_engine.js): parametri delle 8 tracce, matrice di modulazione, registro Turing
+//     (le note della melodia), tonica, scala e note accese;
+//   - suono: motore e manopole di ogni motore delle tracce 1-6 (pannello Sound), volumi, BPM;
+//   - sampler 7-8: modalità, manopole A-D di ogni modalità, tune, rev, freeze, sorgente, fette, taglio,
+//     battute, e il contenuto del buffer (scritto in un .wav accanto al banco: vale anche per kit e registrazioni).
+// Restano fuori le impostazioni del setup: master, uscite CV, Roto-Control, Launchpad.
+//
+// Banco: data/presets/gp_presets.json (riscritto a ogni store / clear), campioni data/presets/p<NN>_t<7|8>.wav.
+// Scambio con gli altri script attraverso i dict (stringa JSON nella chiave "json"):
+//   gp_engstate          gp_engine.js: savestate / loadstate
+//   <t>_gpsmpstate       gp_smp.js della traccia t: savestate <wav> / loadstate <wav>
+//
+// Clic: slot pieno = recall · Store e poi uno slot (oppure shift+clic) = store · alt+clic = cancella lo slot.
+// Messaggi: store <n> | recall <n> | clear <n> | load (rilegge il banco dal disco)
+// Outlet 0: savestate / loadstate verso gp_engine.js
+// Outlet 1: <t> savestate|loadstate <wav> verso le voci (route 1..8 dopo il motore)
+
+autowatch = 1;
+inlets = 1;
+outlets = 2;
+
+mgraphics.init();
+mgraphics.relative_coords = 0;
+mgraphics.autofill = 0;
+
+const NSLOT = 16, STORE_W = 52;
+const ON = [0.95, 0.66, 0.12];          // giallo dei tab attivi
+const RED = [0.89, 0.29, 0.29];
+const SMP_TRACKS = [7, 8];
+const SMP_UI = ["mode", "tune", "rev", "freeze", "source", "slices", "cut", "bars"];   // mode per primo
+const PATCHER = this.patcher;
+
+let bank = { version: 1, slots: {} };
+let current = 0, armed = false;
+
+// ---- percorsi: <progetto>/data/presets ----
+function dir() {
+	const f = String(PATCHER.filepath || "").replace(/\\/g, "/");
+	const proj = f.replace(/\/[^\/]*$/, "").replace(/\/patchers$/, "");
+	return proj + "/data/presets/";
+}
+const bankPath = () => dir() + "gp_presets.json";
+const wavPath = (n, t) => dir() + "p" + (n < 10 ? "0" : "") + n + "_t" + t + ".wav";
+
+// ---- controlli della patch per nome ----
+function ctl(name) { return PATCHER.getnamed(name) || null; }
+function val(o) {
+	const v = o.getvalueof();
+	return +(Array.isArray(v) ? v[0] : v);
+}
+function uiNames() {
+	const n = ["bpm"];
+	for (let t = 1; t <= 8; t++) n.push("vol" + t);
+	for (let t = 1; t <= 6; t++) {
+		n.push("snd" + t + "_engine");
+		for (let e = 0; e < 4; e++)
+			for (let k = 1; k <= 14; k++) {
+				const nm = "snd" + t + "_" + e + "_" + k;
+				if (!ctl(nm)) break;
+				n.push(nm);
+			}
+	}
+	return n;
+}
+
+// ---- dict di scambio (riferimenti fissi: un dict senza riferimenti può sparire) ----
+const DICTS = {};
+const dict = name => DICTS[name] || (DICTS[name] = new Dict(name));
+function getJSON(name) {
+	const s = dict(name).get("json");
+	return s ? JSON.parse(String(s)) : null;
+}
+function putJSON(name, obj) { dict(name).set("json", JSON.stringify(obj)); }
+
+// ---- banco su disco ----
+function load() {
+	if (!PATCHER.filepath) return;   // patcher non ancora salvato o in caricamento: ci pensa loadbang
+	const d = dict("gp_presets");
+	try {
+		d.import_json(bankPath());
+		const b = JSON.parse(d.stringify());
+		bank = { version: 1, slots: (b && b.slots) || {} };
+	} catch (e) {
+		post("gp_preset: no bank in " + bankPath() + ", starting empty\n");
+		bank = { version: 1, slots: {} };
+	}
+	mgraphics.redraw();
+}
+function saveBank() {
+	const d = dict("gp_presets");
+	d.parse(JSON.stringify(bank));
+	d.export_json(bankPath());
+}
+
+// data e ora locali, AAAA-MM-GG hh:mm
+function stamp() {
+	const d = new Date(), z = v => (v < 10 ? "0" : "") + v;
+	return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+}
+
+// ---- store / recall ----
+function store(n) {
+	n = Math.round(n);
+	if (n < 1 || n > NSLOT) return;
+	outlet(0, "savestate");
+	const smp = {};
+	for (const t of SMP_TRACKS) {
+		outlet(1, t, "savestate", wavPath(n, t));
+		const s = getJSON(t + "_gpsmpstate");
+		if (!s) continue;
+		const ui = {};
+		for (const k of SMP_UI) { const o = ctl("s" + t + "_" + k); if (o) ui[k] = val(o); }
+		s.ui = ui;
+		smp[t] = s;
+	}
+	const ui = {};
+	for (const nm of uiNames()) { const o = ctl(nm); if (o) ui[nm] = val(o); }
+	bank.slots[n] = { saved: stamp(),
+		engine: getJSON("gp_engstate"), ui, smp };
+	saveBank();
+	current = n; armed = false;
+	mgraphics.redraw();
+}
+
+function recall(n) {
+	n = Math.round(n);
+	const pr = bank.slots[n];
+	if (!pr) return;
+	const ui = pr.ui || {};
+	// motori prima delle manopole (il cambio di motore aggiorna menu e matrice)
+	const names = Object.keys(ui).sort((a, b) => (/_engine$/.test(b) ? 1 : 0) - (/_engine$/.test(a) ? 1 : 0));
+	for (const nm of names) { const o = ctl(nm); if (o) o.setvalueof(ui[nm]); }
+	// sampler: stato e buffer, poi la modalità (che rimanda le manopole al pannello) e gli altri controlli
+	for (const t of SMP_TRACKS) {
+		const s = pr.smp && pr.smp[t];
+		if (!s) continue;
+		putJSON(t + "_gpsmpstate", s);
+		outlet(1, t, "loadstate", wavPath(n, t));
+		for (const k of SMP_UI) {
+			const o = ctl("s" + t + "_" + k);
+			if (o && s.ui && s.ui[k] !== undefined) o.setvalueof(s.ui[k]);
+		}
+	}
+	// sequencer per ultimo: le destinazioni della matrice dipendono dal motore appena scelto
+	if (pr.engine) { putJSON("gp_engstate", pr.engine); outlet(0, "loadstate"); }
+	current = n; armed = false;
+	mgraphics.redraw();
+}
+
+function clear(n) {
+	n = Math.round(n);
+	if (!bank.slots[n]) return;
+	delete bank.slots[n];
+	saveBank();
+	if (current === n) current = 0;
+	mgraphics.redraw();
+}
+
+// ---- disegno ----
+function geom() {
+	const [w, h] = mgraphics.size;
+	return { w, h, cw: (w - STORE_W - 4) / NSLOT };
+}
+function paint() {
+	const g = mgraphics;
+	const { w, h, cw } = geom();
+	g.set_source_rgba(0.13, 0.13, 0.14, 1);
+	g.rectangle(0, 0, w, h);
+	g.fill();
+	g.select_font_face("Arial");
+	// pulsante Store
+	g.set_source_rgba(...(armed ? RED : [0.3, 0.3, 0.32]), 1);
+	g.rectangle(0, 0, STORE_W, h);
+	g.fill();
+	g.set_font_size(11);
+	g.set_source_rgba(armed ? 1 : 0.85, armed ? 1 : 0.85, armed ? 1 : 0.85, 1);
+	const tw = g.text_measure("Store")[0];
+	g.move_to((STORE_W - tw) / 2, h / 2 + 4);
+	g.show_text("Store");
+	// slot
+	for (let i = 0; i < NSLOT; i++) {
+		const n = i + 1, x = STORE_W + 4 + i * cw;
+		const full = !!bank.slots[n];
+		if (n === current && full) g.set_source_rgba(...ON, 1);
+		else if (full) g.set_source_rgba(0.45, 0.45, 0.48, 1);
+		else g.set_source_rgba(0.22, 0.22, 0.24, 1);
+		g.rectangle(x + 1, 0, cw - 2, h);
+		g.fill();
+		if (armed) {
+			g.set_source_rgba(...RED, 1);
+			g.set_line_width(1.5);
+			g.rectangle(x + 1.75, 0.75, cw - 3.5, h - 1.5);
+			g.stroke();
+		}
+		g.set_font_size(10);
+		if (n === current && full) g.set_source_rgba(0.1, 0.1, 0.1, 1);
+		else g.set_source_rgba(full ? 0.95 : 0.5, full ? 0.95 : 0.5, full ? 0.95 : 0.5, 1);
+		const s = String(n), sw = g.text_measure(s)[0];
+		g.move_to(x + (cw - sw) / 2, h / 2 + 4);
+		g.show_text(s);
+	}
+}
+
+function onclick(x, y, but, cmd, shift, caps, alt) {
+	const { cw } = geom();
+	if (x < STORE_W) { armed = !armed; mgraphics.redraw(); return; }
+	const n = Math.floor((x - STORE_W - 4) / cw) + 1;
+	if (n < 1 || n > NSLOT) return;
+	if (alt) clear(n);
+	else if (armed || shift) store(n);
+	else recall(n);
+}
+
+function onresize() { mgraphics.redraw(); }
+function loadbang() { load(); }
+load();

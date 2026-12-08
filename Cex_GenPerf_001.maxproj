@@ -109,6 +109,10 @@
 			"gp_poly.js": {
 				"kind": "javascript",
 				"local": 1
+			},
+			"gp_preset.js": {
+				"kind": "javascript",
+				"local": 1
 			}
 		}
 	},

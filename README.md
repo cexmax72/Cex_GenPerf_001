@@ -45,7 +45,7 @@ Dall'alto in basso:
 
 | Zona | Contenuto |
 |---|---|
-| barra in alto | **Play**, **BPM**, **reset**; **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -12 dB, circa 0.25) e audio on/off |
+| barra in alto | **Play**, **BPM**, **reset**; **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -12 dB, circa 0.25) e audio on/off |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo traccia 3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
@@ -72,6 +72,27 @@ Il pannello è diviso in tre zone.
 - **Master**: `live.gain~` stereo (da -70 a +6 dB, iniziale -12 dB), come i volumi delle tracce.
 - **Controlli**: `live.dial` di ritmo e melodia nel modulo Rhythm, più `live.tab` per root e scala e la tastiera **Notes**. I tre moduli agiscono sulla traccia selezionata.
 - Tutta l'interfaccia (etichette, menu, testi grafici) è in **inglese**; la documentazione resta in italiano.
+
+### Preset: `code/gp_preset.js`
+
+Nella barra in alto, accanto a **reset**, ci sono il pulsante **Store** e **16 slot**. Un preset salva tutto quello che serve per ritrovare la performance:
+
+| Parte | Cosa salva |
+|---|---|
+| sequencer | per ogni traccia steps, hits, rotate, prob, div, gate, octave, range, loop, lock, chord, sorgente e rate della mod, mute e solo; i 5 slot della matrice; il **registro Turing**, cioè la frase melodica in corso. Più Root, Scale e le note accese sulla tastiera |
+| synth e drum (tracce 1–6) | motore scelto e manopole di **tutti** i motori, così cambiando motore dopo il richiamo ritrovi anche gli altri suoni |
+| sampler (tracce 7–8) | modalità, manopole A–D di ogni modalità, Tune, Rev, Freeze, sorgente, fette, taglio, battute, e il **contenuto del buffer**: file caricato, kit o registrazione |
+| mix | volumi delle 8 tracce e BPM |
+
+Restano fuori le impostazioni del setup: Master, uscite CV, Roto-Control e Launchpad.
+
+| Azione | Come |
+|---|---|
+| **salvare** | clic su **Store** (diventa rosso), poi sullo slot. Scorciatoia: **shift + clic** sullo slot |
+| **richiamare** | clic su uno slot pieno (grigio chiaro); lo slot richiamato è giallo |
+| **cancellare** | **alt + clic** sullo slot |
+
+Gli slot sono salvati subito su disco in `data/presets/gp_presets.json` e ricaricati all'apertura della patch. Il buffer di ogni sampler va in un file `data/presets/p<slot>_t<traccia>.wav`: nel sampler resta il nome del file originale. Con **lock** a 100 la melodia richiamata è identica a quella salvata; con lock più basso riparte da lì e cambia come sempre.
 
 ### Matrice di modulazione
 
@@ -257,7 +278,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `other/genera_roto_setup.js` | generatore del setup del Roto-Control (`data/roto_setup.json`, da importare in ROTO-SETUP) |
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
 | `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), pannello Sound dei synth e delle drum (`sound_synth.png`, `sound_drum.png`), schemi del Launchpad e del Roto-Control |
-| `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco) |
+| `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco); banco dei preset in `presets/` (`gp_presets.json` e i `.wav` dei sampler) |
 | `externals/` | external (per ora vuoto) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
@@ -274,7 +295,7 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 ## Roadmap
 
 - [ ] Sync con Ableton Live (transport / Max for Live)
-- [ ] Preset dei parametri (dict/JSON)
+- [x] Preset dei parametri (16 slot, `data/presets/`)
 - [ ] Uscita MIDI verso Live
 - [ ] Campioni preparati con CDP8 per i sampler
 
@@ -433,3 +454,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **07/12/2026**: README: la cronologia è spostata in fondo al file, dopo i controller hardware.
 - **07/12/2026**: cerchio del dettaglio più grande (occupa tutto il riquadro, punti e numeri più grandi); l'anteprima della modulazione passa nel pannello Modulation, sopra la matrice. Verificato in Max: console pulita, cerchio e forma dell'LFO. Lo screenshot dell'interfaccia non è ancora aggiornato.
 - **07/12/2026**: nuovo layout a **tre moduli** (Rhythm, Sound, Modulation), come le pagine del Roto-Control: la panoramica occupa tutta la larghezza con volumi e uscite CV a destra; il modulo Rhythm riunisce cerchio, manopole di ritmo e melodia e tastiera; il modulo Sound mostra il motore (7 manopole per riga) o il pannello del sampler della traccia selezionata; il modulo Modulation ha anteprima e matrice più larghe. Nuovi screenshot dell'interfaccia e del pannello Sound. Verificato in Max: console pulita, modulo Sound che passa da motore a sampler A / B con la selezione.
+- **08/12/2026**: **preset** a 16 slot nella barra in alto (`code/gp_preset.js`): salvano sequencer (parametri, matrice, melodia del registro Turing, scala), motori e manopole delle tracce 1–6, sampler con il contenuto del buffer, volumi e BPM, nel banco `data/presets/gp_presets.json`. Verificato in Max: store e recall di sequencer, motore, scala e sampler, banco ricaricato dopo la riapertura, console pulita.

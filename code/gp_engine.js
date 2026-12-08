@@ -19,6 +19,7 @@
 //                        (ratei <0..11> = rate della mod come indice di RATES: 1/16 ... 4/1)
 //   reset                riporta tutte le tracce al passo 0
 //   dump                 rimanda all'interfaccia tutti i valori correnti
+//   savestate | loadstate   preset (gp_preset.js): scrive / legge lo stato nel dict gp_engstate
 //
 // Uscite:
 //   outlet 0  <t> note <0..127>
@@ -391,6 +392,42 @@ function dlabels(t, ...labels) {
 	if (!tr || KIND[t - 1] !== "smp") return;
 	tr.dlab = labels.map(String);
 	if (t === selected) sendDestMenus();
+}
+
+// ---- preset (gp_preset.js): stato in JSON nel dict gp_engstate, chiave "json" ----
+// parametri e matrice delle tracce, registro Turing (la melodia), tonica, scala e note accese
+// (riferimento tenuto per tutta la vita dello script: un dict senza riferimenti può sparire)
+const STATE = new Dict("gp_engstate");
+function savestate() {
+	const s = {
+		glob: { root: glob.root, scale: glob.scale, mask: glob.mask.slice() },
+		tracks: tracks.map(tr => ({ p: Object.assign({}, tr.p), slots: tr.slots.flatMap(sl => [sl.d, sl.a]), reg: tr.reg }))
+	};
+	STATE.set("json", JSON.stringify(s));
+}
+function loadstate() {
+	const j = STATE.get("json");
+	if (!j) return;
+	const s = JSON.parse(String(j));
+	if (s.glob) {
+		glob.root = clamp(Math.round(s.glob.root) || 0, 0, 11);
+		glob.scale = clamp(Math.round(s.glob.scale) || 0, 0, CUSTOM);
+		if (Array.isArray(s.glob.mask) && s.glob.mask.length === 12) glob.mask = s.glob.mask.map(v => (v ? 1 : 0));
+	}
+	(s.tracks || []).forEach((st, i) => {
+		const tr = tracks[i];
+		if (!tr || !st) return;
+		for (const name of PARAMS)
+			if (st.p && st.p[name] !== undefined) tr.p[name] = clamp(Math.round(st.p[name]), LIMITS[name][0], LIMITS[name][1]);
+		const nd = dests(i).length;
+		tr.slots.forEach((sl, k) => {
+			const d = st.slots ? +st.slots[2 * k] : 0, a = st.slots ? +st.slots[2 * k + 1] : 0;
+			sl.d = clamp(Math.round(d) || 0, 0, nd - 1);
+			sl.a = clamp(Math.round(a) || 0, -100, 100);
+		});
+		if (st.reg !== undefined) tr.reg = Math.round(st.reg) & 0xFFFF;
+	});
+	dump();
 }
 
 function dump() {

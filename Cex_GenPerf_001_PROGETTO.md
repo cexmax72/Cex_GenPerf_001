@@ -137,6 +137,20 @@ MIDI mode, CC a 7 bit. Il setup (`data/roto_setup.json`, generato da `other/gene
 - Scrittura: CC della manopola -> `setvalueof()` sul controllo, che lo manda al motore come l'interfaccia; CC del pulsante > 0 -> `sel <t>` al motore.
 - Inlet 0: messaggi del motore (usa `sel`), `page`, `channel`, `knobcc`, `btncc`, `release` (closebang: spegne i LED). Inlet 1: byte di `[midiin]`. Outlet 0: byte verso `[midiout]`; 1: messaggi verso il motore.
 
+### Preset: `code/gp_preset.js`
+
+`v8ui` nella barra in alto ([455, 8, 445, 30]): pulsante Store e 16 slot disegnati con mgraphics. Clic = recall, Store + clic o shift + clic = store, alt + clic = clear; messaggi `store|recall|clear <n>` e `load`.
+
+| Parte dello stato | Dove la prende | Come la rimette |
+|---|---|---|
+| sequencer | `savestate` a gp_engine.js (outlet 0): JSON nel dict `gp_engstate`, chiave `json` (`glob` root/scale/mask, per traccia `p`, `slots` piatti [d1, a1, …], `reg`) | `loadstate`: clamp ai LIMITS, destinazioni limitate a `dests(i)`, poi `dump()` |
+| controlli della patch | per varname: `bpm`, `vol1..8`, `snd<t>_engine`, `snd<t>_<e>_<k>` di tutti i motori | `setvalueof`, prima i `_engine` |
+| sampler | `<t> savestate <wav>` alle voci (outlet 1 → route 1..8): gp_smp.js fa `writewave` del buffer e scrive nel dict `<t>_gpsmpstate` knobs (5 modalità × 4, piatti), `kit` (inizi delle fette o 0), `name` | dict, poi `<t> loadstate <wav>` (knobs, kitStarts, `replace` del wav, `fixedName` per tenere il nome originale), poi i controlli `s<t>_mode` (per primo), tune, rev, freeze, source, slices, cut, bars |
+
+Il banco è `data/presets/gp_presets.json` (`{version, slots: {"<n>": {saved, engine, ui, smp}}}`), scritto con `Dict.export_json` a ogni store e clear e letto con `import_json` al caricamento. Il percorso viene da `this.patcher.filepath` (cartella del progetto). Gli array salvati hanno sempre più di un elemento: un dict di Max trasforma un array di un elemento in un valore singolo.
+
+Da sapere: ogni script tiene un riferimento fisso ai suoi `Dict` (`STATE`, `DICTS`). Un dict creato con `new Dict(nome)` e non più referenziato può sparire prima che l'altro script lo legga: è successo al primo test, con lo stato del sequencer vuoto.
+
 ### Voci: abstraction in `patchers/`
 
 | Traccia | Voce | note | gate | matrice (m_*) |
@@ -207,16 +221,15 @@ node other/genera_patch.js
 | Cartella | Contenuto |
 |---|---|
 | `patchers/` | patch principale e abstraction delle voci (`.maxpat`) |
-| `code/` | motore del sequencer (`gp_engine.js`), allocatore della voce polifonica (`gp_poly.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
+| `code/` | motore del sequencer (`gp_engine.js`), allocatore della voce polifonica (`gp_poly.js`), preset (`gp_preset.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
 | `media/` | file audio, immagini, video |
-| `data/` | preset, tabelle, file di testo e dati (`.json`, `.txt`, `.coll`) |
+| `data/` | setup del Roto-Control, banco dei preset in `presets/` (`gp_presets.json`, `p<NN>_t<7|8>.wav`) |
 | `externals/` | external di terze parti usati solo da questo progetto |
 | `other/` | generatore delle patch (`genera_patch.js`), tabella dei motori (`gp_sounds_def.js`), generatori degli schemi |
 
 ## Prossimi passi
 
 - Sync con Ableton Live (transport / Max for Live) al posto del metro interno.
-- Preset dei parametri (dict/JSON in `data/`).
 - Uscita MIDI verso Live come alternativa alle voci interne.
 - Integrazione CDP per preparare i campioni dei sampler.
 
@@ -245,3 +258,4 @@ node other/genera_patch.js
 - 07/12/2026: Roto-Control a 4 banchi: le frecce < > scelgono la pagina; setup in `data/roto_setup.json` (canali 16–13, stessi CC), `gp_roto.js` con pagina dal canale e feedback su tutti i banchi; schema SVG aggiornato.
 - 07/12/2026: `gp_ring.js` con due viste (`view ring|mod`): cerchio più grande (raggio da tutta l'altezza meno la riga del nome, punti in proporzione) e anteprima della modulazione in una seconda v8ui a [1148, 122, 230, 64]; slot della matrice spostati a `MY + 96 + k·22`.
 - 07/12/2026: layout B a tre moduli (Rhythm · melody, Sound, Modulation) sotto la panoramica, con sfondi `panel`; anteprima della modulazione sopra la matrice; i pannelli dei sampler 7–8 stanno nel modulo Sound e sono mostrati da gp_sound.js (`SMP`, varname `s<t>_<nome>`), tolto il commento `snd_smpnote`; nuovi screenshot (`patch_ui.png`, `sound_synth.png`, `sound_drum.png`).
+- 08/12/2026: preset a 16 slot (`gp_preset.js`, v8ui nella barra in alto): `savestate`/`loadstate` in gp_engine.js (dict `gp_engstate`) e gp_smp.js (dict `<t>_gpsmpstate`, buffer in `writewave`, `fixedName`), controlli della patch per varname (numero BPM con varname `bpm`), banco `data/presets/gp_presets.json`.

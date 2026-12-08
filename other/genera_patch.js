@@ -527,6 +527,7 @@ const HINTS = {
 	rotopage: 'Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
 	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
+	preset: 'Presets: click = recall · Store, then a slot (or shift+click) = save sequencer, sounds, samplers, volumes and BPM · alt+click = delete',
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
@@ -669,7 +670,7 @@ function main() {
 	P.comment('Cex_GenPerf_001', 20, 10, 300, [10, 6, 220, 29], { fontsize: 20.0 });
 	const play = P.toggle(20, 90, [240, 10, 24, 24]);
 	P.comment('Play', 20, 68, 40, [266, 12, 40, 20]);
-	const tempo = P.num(60, 90, 20, 300, [306, 10, 50, 22]);
+	const tempo = P.name(P.num(60, 90, 20, 300, [306, 10, 50, 22]), 'bpm');
 	P.comment('BPM', 112, 90, 40, [358, 12, 40, 20]);
 	const reset = P.msg('reset', 160, 90, [400, 10, 45, 22]);
 	const dump = P.msg('dump', 220, 90);
@@ -802,7 +803,11 @@ function main() {
 	const dac = P.ezdac(20, 640, [1094, 8, 40, 40]);
 	P.comment('Audio on/off', 70, 652, 100);
 	P.link(master, 0, dac, 0); P.link(master, 1, dac, 1);
-	const mixs = P.obj('send~ gp_mix', 120, 600);   // mix delle tracce: sorgente "mix" della registrazione del sampler
+	const mixs = P.obj('send~ gp_mix', 120, 600);
+
+	// ---- preset: 16 slot nella barra in alto (v8ui gp_preset.js, banco in data/presets/) ----
+	const pre = P.hint(P.v8ui('gp_preset.js', 2, [1200, 20, 445, 30], [455, 8, 445, 30]), HINTS.preset);
+	P.link(pre, 0, eng, 0); P.link(pre, 1, rev, 0);   // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	// per ogni traccia: voce, volume (live.gain~, accanto alla riga della panoramica), CV con le uscite scelte
 	const voices = [];
