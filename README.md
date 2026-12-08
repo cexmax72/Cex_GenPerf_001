@@ -49,7 +49,7 @@ Dall'alto in basso:
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo traccia 3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
-| modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, bar di registrazione, replace, kit, normalize). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
+| modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, bar di registrazione, browse, kit, normalize). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
 | modulo **Modulation** | sorgente e rate del terzo CV della traccia selezionata, anteprima della forma d'onda, matrice a 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
 
@@ -92,9 +92,16 @@ Restano fuori le impostazioni del setup: Master, uscite CV, Roto-Control e Launc
 | **richiamare** | clic su uno slot pieno (grigio chiaro); lo slot richiamato è giallo |
 | **cancellare** | **alt + clic** sullo slot |
 
-Gli slot sono salvati subito su disco in `data/presets/gp_presets.json` e ricaricati all'apertura della patch. Il buffer di ogni sampler va in un file `data/presets/p<slot>_t<traccia>.wav` (32 bit float): nel sampler resta il nome del file originale.
+Gli slot sono salvati subito su disco in `data/presets/gp_presets.json` e ricaricati all'apertura della patch. Il campione di ogni sampler viene copiato nella cartella dei campioni del progetto, `data/samples/`, e il preset ne tiene il nome: al recall il campione si rilegge sempre da lì, anche se il file originale viene spostato o cancellato.
 
-Apri il progetto **da `X:\`**, non dal percorso di rete `\\CexStation\WorkAI\...`. Da quel percorso Max apre due copie della patch, e il `buffer~` non legge né scrive i file audio del progetto (i preset funzionano lo stesso, perché lo script scrive e legge da sé i propri `.wav`, ma i file trascinati nel sampler da percorsi di rete no).
+| Contenuto del sampler | Cosa finisce in `data/samples/` |
+|---|---|
+| file caricato (drop o browser) e non modificato | una copia del file così com'è (stesso nome e formato); se c'è già un file con lo stesso nome e la stessa grandezza si riusa quello, se il nome è occupato da un altro file si aggiunge `_2`, `_3`... |
+| buffer normalizzato, kit, registrazione | il buffer in un `.wav` 32 bit float (`<nome>.wav`, `kit_<cartella>.wav`, `rec_<data>_<ora>.wav`) |
+
+Slot salvati prima di questa versione: il campione resta in `data/presets/p<slot>_t<traccia>.wav` finché lo slot non viene salvato di nuovo.
+
+Apri il progetto **da `X:\`**, non dal percorso di rete `\\CexStation\WorkAI\...`. Da quel percorso Max apre due copie della patch, e il `buffer~` non legge né scrive i file audio del progetto (i preset funzionano lo stesso per i `.wav`, che lo script legge da sé, ma `.aiff`, `.flac`, `.mp3` e i file trascinati nel sampler da percorsi di rete no).
 
 Con **lock** a 100 la melodia richiamata è identica a quella salvata; con lock più basso riparte da lì e cambia come sempre.
 
@@ -133,7 +140,7 @@ Controlli comuni:
 - **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nella modalità grain congela la posizione dei grani.
 - **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bar / 2 bar / 4 bar**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
 - **4 / 8 / 16 / 32** e **equal / transient**: numero di fette e come tagliarle (uguali o sugli attacchi). Con *transient* le fette partono dagli attacchi più forti, quindi possono essere meno di quelle richieste.
-- **replace**: sceglie un file. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
+- **browse**: apre il [browser dei campioni](#browser-dei-campioni-codegp_browsejs) per scegliere un file con il preview. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
 - **normalize**: porta il picco del campione a 0.95 (circa -0.4 dB), utile quando un file o una registrazione suona troppo basso.
 - **Trascinare** sulla forma d'onda un file lo carica; una cartella la carica come kit.
 
@@ -147,6 +154,29 @@ La vista mostra la forma d'onda, le fette, la testina di lettura, gli stati FREE
 | wave | regione **window** (la finestra letta dall'oscillatore, con la sua lunghezza in campioni) e linea **pos** |
 
 I marker seguono le manopole e la modulazione.
+
+#### Browser dei campioni: `code/gp_browse.js`
+
+Il bottone **browse** del pannello del sampler apre il browser al posto del pannello; **✕** (o Esc) lo chiude. Il file scelto si carica nel sampler da cui è stato aperto, e il browser resta aperto per provarne subito un altro.
+
+![Browser dei campioni](media/sample_browser.jpg)
+
+| Parte | Cosa fa |
+|---|---|
+| **Library** | le tue cartelle di campioni, aggiunte con **+ folder**; alt+clic su una cartella al primo livello la toglie dalla Library |
+| **Project** | la cartella dei campioni del progetto, `data/samples/` (dove i preset copiano i campioni) |
+| **Recent** | gli ultimi 20 file caricati, con la cartella da cui vengono |
+| **‹ up** e percorso | sale di una cartella; il percorso mostra dove sei |
+| filtro | scrivi con la tastiera per filtrare i nomi; Backspace cancella, Esc azzera |
+| lista | cartelle (▸) e file audio (wav, aiff, flac, mp3, m4a) |
+| forma d'onda | il file del preview, con durata e mono/stereo |
+| **Auto** | se acceso, ogni file selezionato suona subito |
+| **▶ / ■** e **vol** | risuona o ferma il preview, volume del preview |
+| **Load** | carica il file selezionato nel sampler (anche doppio clic o Invio) |
+
+Tastiera: ↑ ↓ scorrono la lista e fanno sentire il preview, → apre la cartella, ← sale, Invio carica, spazio suona o ferma il preview.
+
+Il preview usa un buffer separato (`gp_prev`) e va al master, in mono: il sampler continua a suonare il suo campione mentre ascolti. Le cartelle della Library, i file recenti e l'ultima cartella aperta sono salvati in `data/browser.json` (non è nel repository: dipende dal computer).
 
 Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di lettura per le modalità a testina, 16 grani per granulare e freeze, un oscillatore per la wavetable e la scrittura per la registrazione. Lo script `code/gp_smp.js` traduce note, gate, mod e pannello nei parametri del motore, calcola le fette, carica i kit (con un `buffer~` temporaneo) e gestisce la registrazione.
 
@@ -277,12 +307,13 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
+| `code/gp_browse.js` | browser dei campioni dei sampler con preview (v8ui) |
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
 | `other/genera_roto_setup.js` | generatore del setup del Roto-Control (`data/roto_setup.json`, da importare in ROTO-SETUP) |
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
 | `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), pannello Sound dei synth e delle drum (`sound_synth.png`, `sound_drum.png`), schemi del Launchpad e del Roto-Control |
-| `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco); banco dei preset in `presets/` (`gp_presets.json` e i `.wav` dei sampler) |
+| `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco); banco dei preset in `presets/` (`gp_presets.json`); campioni dei preset in `samples/` |
 | `externals/` | external (per ora vuoto) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
@@ -460,3 +491,5 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **07/12/2026**: nuovo layout a **tre moduli** (Rhythm, Sound, Modulation), come le pagine del Roto-Control: la panoramica occupa tutta la larghezza con volumi e uscite CV a destra; il modulo Rhythm riunisce cerchio, manopole di ritmo e melodia e tastiera; il modulo Sound mostra il motore (7 manopole per riga) o il pannello del sampler della traccia selezionata; il modulo Modulation ha anteprima e matrice più larghe. Nuovi screenshot dell'interfaccia e del pannello Sound. Verificato in Max: console pulita, modulo Sound che passa da motore a sampler A / B con la selezione.
 - **08/12/2026**: **preset** a 16 slot nella barra in alto (`code/gp_preset.js`): salvano sequencer (parametri, matrice, melodia del registro Turing, scala), motori e manopole delle tracce 1–6, sampler con il contenuto del buffer, volumi e BPM, nel banco `data/presets/gp_presets.json`. Verificato in Max: store e recall di sequencer, motore, scala e sampler, banco ricaricato dopo la riapertura, console pulita.
 - **08/12/2026**: preset con il progetto aperto dal percorso di rete: i `.wav` dei sampler non venivano scritti (`jsoundfile_writefloats: could not create output stream`). Ora `gp_smp.js` scrive e rilegge da sé i propri `.wav` (32 bit float), e prima di ogni store il banco viene riletto dal disco, così due copie aperte della patch non si cancellano gli slot a vicenda. Verificato in Max aprendo il progetto sia da `X:` sia da `\\CexStation\WorkAI`: store e recall senza errori.
+- **08/12/2026**: i preset copiano i campioni dei sampler nella cartella del progetto `data/samples/` (il file originale se non è stato modificato, altrimenti il buffer in un `.wav`) e al recall li rileggono da lì; la lettura dei `.wav` da script accetta anche PCM 16/24/32 bit. Verificato in Max: copia di `snare.aiff` e `cym.aiff`, normalize → `snare.wav`, nessun duplicato salvando di nuovo, recall di entrambi gli slot, console pulita.
+- **08/12/2026**: **browser dei campioni** (`code/gp_browse.js`) al posto di replace: sorgenti Library, Project e Recent, filtro da tastiera, preview automatico su un buffer separato, caricamento con doppio clic, Load o Invio. Verificato in Max: navigazione con mouse e frecce, filtro, preview con forma d'onda, caricamento nel sampler A, Recent e Project aggiornati, copia del file in `data/samples/` salvando un preset, console pulita.

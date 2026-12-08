@@ -17,7 +17,9 @@
 //   rec <0/1> | recsrc <0/1> (ingresso/mix) | recbars <0..2> (1/2/4 battute)
 //   replace [percorso] | kit [cartella] | drop <percorso> | droptype <tipo>
 //   fname <nome> (da info~) | pos <0..1> | recst <0/1> (dal motore) | init
-//   savestate <wav> | loadstate <wav>              preset (gp_preset.js): stato nel dict <t>_gpsmpstate, buffer nel .wav
+//   savestate <cartella>                           preset (gp_preset.js): stato nel dict <t>_gpsmpstate; il campione
+//                                                  va nella cartella dei campioni del progetto (data/samples/)
+//   loadstate <cartella> [wav vecchio]             rilegge stato e campione (wav vecchio: banchi salvati prima di data/samples)
 // Inlet 1: bang a lettura completata del buffer~ temporaneo (caricamento del kit)
 // Inlet 2: bang a lettura completata del buffer~ principale
 // Outlet 0: parametri del gen~   1: buffer~ principale   2: buffer~ temporaneo
@@ -50,7 +52,9 @@ const S = {
 	sliceStarts: [0, 1], kitStarts: null, fileName: "", dropType: "",
 	frames: 1, durms: 1, marksKey: "",
 	lastPos: -2, lastRecSt: 0, kitQ: [], kitData: [], kitDir: "",
-	fixedName: null   // nome da mostrare dopo un preset (il buffer arriva da un .wav del banco)
+	fixedName: null,  // nome da mostrare dopo un preset (il buffer arriva da un .wav del banco)
+	srcPath: "",      // file da cui arriva il buffer ("" = sconosciuto, kit o registrazione)
+	dirty: false      // buffer cambiato dopo la lettura (normalize): al salvataggio va riscritto
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -203,6 +207,7 @@ function recbars(i) { S.recbars = BARS[clamp(i, 0, 2)]; }
 function recsrc(v) { outlet(4, v ? 2 : 1); }
 function normalize() {
 	outlet(1, "normalize", 0.95);   // picco a -0.4 dB
+	S.dirty = true;
 	view("reload");
 }
 
@@ -210,6 +215,8 @@ function normalize() {
 function replace(path) {
 	S.kitStarts = null;
 	S.fixedName = null;
+	S.dirty = false;
+	S.srcPath = path === undefined ? "" : String(path);   // dalla finestra di scelta il percorso non arriva
 	if (path === undefined) { outlet(1, "replace"); return; }   // finestra di scelta del file
 	S.fileName = base(path);
 	outlet(1, "replace", path);
@@ -292,6 +299,7 @@ function kit(dir) {
 	if (!names.length) { post("gp_smp: no audio files in " + d + "\n"); return; }
 	S.kitDir = base(d);
 	S.fixedName = null;
+	S.srcPath = "";
 	S.kitQ = names.slice(0, 32).map(n => d + n);
 	S.kitData = [];
 	outlet(2, "replace", S.kitQ[0]);
@@ -345,6 +353,7 @@ function recst(v) {
 	if (S.lastRecSt && !v && S.recording) {
 		S.recording = false;
 		S.fixedName = null;
+		S.srcPath = "";
 		S.fileName = "recording";
 		outlet(1, "normalize", 0.9);   // il mix delle tracce entra a livello basso
 		outlet(3, "recbtn", 0);
@@ -361,14 +370,89 @@ function pos(p) {
 }
 
 // ---------- preset (gp_preset.js): stato in JSON nel dict <t>_gpsmpstate, chiave "json" ----------
-// Il buffer va in un .wav (vale per file, kit e registrazioni); il nome mostrato resta quello originale.
+// Il campione finisce nella cartella dei campioni del progetto (data/samples/) e il preset ne tiene il nome:
+//   - file letto da disco e non modificato: copiato così com'è (se c'è già un file uguale si riusa);
+//   - kit, registrazione, buffer normalizzato o file di origine sconosciuto: il buffer scritto in un .wav.
+// Al recall il campione si rilegge sempre da data/samples/.
 const STATE = new Dict(TRACK + "_gpsmpstate");   // riferimento fisso: un dict senza riferimenti può sparire
-function savestate(path) {
+function savestate(dir) {
 	S.fixedName = S.fileName;
-	if (!writeWav(String(path))) outlet(1, "writewave", String(path));   // riserva: scrittura di buffer~
+	const file = keepSample(String(dir));
 	STATE.set("json", JSON.stringify({
-		knobs: knobs.flat(), kit: S.kitStarts || 0, name: S.fileName }));
+		knobs: knobs.flat(), kit: S.kitStarts || 0, name: S.fileName, file }));
 }
+
+const AUDIO = /\.(wav|wave|aif|aiff|flac|mp3|m4a)$/i;
+const slash = p => String(p).replace(/\\/g, "/").toLowerCase();
+function fsize(path) {
+	let f;
+	try { f = new File(path, "read"); } catch (e) { return -1; }
+	if (!f || !f.isopen) return -1;
+	const n = f.eof;
+	f.close();
+	return n;
+}
+// nomi dei file nella cartella (minuscoli). Serve Folder: File, se il percorso non esiste, cerca il solo
+// nome nel search path di Max e troverebbe un altro file.
+function listDir(dir) {
+	const s = new Set();
+	const f = new Folder(dir);
+	f.reset();
+	while (!f.end) { if (f.filename) s.add(String(f.filename).toLowerCase()); f.next(); }
+	f.close();
+	return s;
+}
+// nome libero nella cartella: se esiste già un file con lo stesso nome e la stessa grandezza è lo stesso campione
+function freeName(dir, name, size) {
+	const have = listDir(dir);
+	const m = name.match(/^(.*?)(\.[^.]*)?$/), stem = m[1], ext = m[2] || "";
+	for (let i = 1; i < 1000; i++) {
+		const nm = i === 1 ? name : stem + "_" + i + ext;
+		if (!have.has(nm.toLowerCase())) return nm;
+		if (size >= 0 && fsize(dir + nm) === size) return nm;
+	}
+	return stem + "_" + Date.now() + ext;
+}
+function copyFile(src, dst) {
+	let a, b;
+	try { a = new File(src, "read"); } catch (e) { return false; }
+	if (!a || !a.isopen) return false;
+	try { b = new File(dst, "write", "WAVE"); } catch (e) { b = null; }
+	if (!b || !b.isopen) { a.close(); post("gp_smp: cannot write " + dst + "\n"); return false; }
+	const n = a.eof, CH = 65536;
+	b.position = 0;
+	for (let i = 0; i < n; i += CH) {
+		const x = a.readbytes(Math.min(CH, n - i));
+		if (!x || !x.length) break;
+		b.writebytes(Array.from(x));
+	}
+	b.eof = b.position;
+	a.close();
+	b.close();
+	return true;
+}
+// mette il campione in dir e ne restituisce il nome ("" se non ci riesce)
+function keepSample(dir) {
+	const p = S.srcPath;
+	if (p && !S.dirty && AUDIO.test(p)) {
+		if (slash(p).startsWith(slash(dir)) && fsize(p) >= 0) return p.slice(dir.length);   // già nella cartella
+		const size = fsize(p);
+		if (size >= 0) {
+			const nm = freeName(dir, base(p), size);
+			if ((listDir(dir).has(nm.toLowerCase()) && fsize(dir + nm) === size) || copyFile(p, dir + nm)) { S.srcPath = dir + nm; return nm; }
+		}
+	}
+	// buffer senza file di origine: lo si scrive
+	const d = new Date(), z = v => (v < 10 ? "0" : "") + v;
+	const when = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+	const stem = S.kitStarts ? "kit_" + S.kitDir : S.fileName === "recording" ? "rec_" + when
+		: (S.fileName || "sample").replace(AUDIO, "");
+	const nm = freeName(dir, stem.replace(/[\\/:*?"<>|]/g, "_") + ".wav", -1);
+	if (writeWav(dir + nm)) { S.srcPath = dir + nm; S.dirty = false; return nm; }
+	outlet(1, "writewave", dir + nm);   // riserva: scrittura di buffer~
+	return nm;
+}
+
 // .wav a 32 bit float scritto dallo script con File: buffer~ writewave non sa scrivere su un percorso
 // di rete (progetto aperto da \\server\cartella, che Max chiama "server:/cartella/..."), File sì.
 function writeWav(path) {
@@ -404,44 +488,67 @@ function writeWav(path) {
 	return true;
 }
 
-function loadstate(path) {
+function loadstate(dir, legacy) {
 	const j = STATE.get("json");
 	if (!j) return;
 	const s = JSON.parse(String(j));
 	if (Array.isArray(s.knobs) && s.knobs.length === 20)
 		knobs.forEach((a, m) => a.forEach((_, i) => { a[i] = clamp(+s.knobs[m * 4 + i] || 0, 0, 1); }));
 	S.kitStarts = Array.isArray(s.kit) && s.kit.length > 1 ? s.kit.map(Number) : null;
+	const path = s.file ? String(dir) + s.file : String(legacy || "");
+	if (!path) return;
 	S.fileName = S.fixedName = String(s.name || base(path));
-	if (readWav(String(path))) return;
-	outlet(1, "replace", String(path));   // riserva (wav non scritto da writeWav): a lettura completata postload()
+	S.srcPath = path;
+	S.dirty = false;
+	if (readWav(path)) return;
+	outlet(1, "replace", path);   // riserva (aiff, flac, mp3...): a lettura completata postload()
 }
 
-// legge con File un .wav scritto da writeWav (float 32 bit) e lo mette nel buffer: buffer~ replace non sa
-// leggere da un percorso di rete. Altri formati: false, e si usa buffer~ replace.
+// legge con File un .wav (PCM 16/24/32 bit o float 32 bit, anche con chunk in più) e lo mette nel buffer:
+// buffer~ replace non sa leggere da un percorso di rete. Altri formati: false, e si usa buffer~ replace.
 function readWav(path) {
 	let f;
 	try { f = new File(path, "read"); } catch (e) { f = null; }
 	if (!f || !f.isopen) return false;
-	const hb = f.readbytes(44);
-	if (!hb || hb.length < 44) { f.close(); return false; }
-	const h = new DataView(Uint8Array.from(hb).buffer);
-	const tag = o => String.fromCharCode(h.getUint8(o), h.getUint8(o + 1), h.getUint8(o + 2), h.getUint8(o + 3));
-	if (tag(0) !== "RIFF" || tag(8) !== "WAVE" || tag(12) !== "fmt " || h.getUint16(20, true) !== 3 ||
-		h.getUint16(34, true) !== 32 || tag(36) !== "data") { f.close(); return false; }
-	const ch = h.getUint16(22, true), sr = h.getUint32(24, true);
-	const n = Math.floor(h.getUint32(40, true) / (4 * ch));
+	const rd = k => { const x = f.readbytes(k); return x && x.length === k ? new DataView(Uint8Array.from(x).buffer) : null; };
+	const tag = (v, o) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+	const fail = () => { f.close(); return false; };
+	const end = f.eof;
+	const r = rd(12);
+	if (!r || tag(r, 0) !== "RIFF" || tag(r, 8) !== "WAVE") return fail();
+	let fmt = 0, ch = 0, sr = 0, bits = 0, size = -1;
+	while (f.position + 8 <= end) {
+		const c = rd(8);
+		if (!c) break;
+		const id = tag(c, 0), len = c.getUint32(4, true);
+		if (id === "data") { size = len; break; }
+		if (id === "fmt " && len >= 16) {
+			const v = rd(len);
+			if (!v) return fail();
+			fmt = v.getUint16(0, true); ch = v.getUint16(2, true); sr = v.getUint32(4, true); bits = v.getUint16(14, true);
+			if (fmt === 0xFFFE && len >= 26) fmt = v.getUint16(24, true);   // WAVE_FORMAT_EXTENSIBLE
+			if (len & 1) f.position = f.position + 1;
+		} else f.position = f.position + len + (len & 1);
+	}
+	if (ch < 1 || size < 0 || !((fmt === 3 && bits === 32) || (fmt === 1 && (bits === 16 || bits === 24 || bits === 32))))
+		return fail();
+	const bps = bits / 8, fr = ch * bps;
+	const n = Math.floor(Math.min(size, end - f.position) / fr);
+	const get = fmt === 3 ? (v, o) => v.getFloat32(o, true)
+		: bits === 16 ? (v, o) => v.getInt16(o, true) / 32768
+		: bits === 24 ? (v, o) => (v.getUint8(o) | (v.getUint8(o + 1) << 8) | (v.getInt8(o + 2) << 16)) / 8388608
+		: (v, o) => v.getInt32(o, true) / 2147483648;
 	const m = new Buffer(BUF);
 	m.send("sizeinsamps", n, ch);
 	m.send("sr", sr);
 	const CH = 8192;
 	for (let i = 0; i < n; i += CH) {
 		const k = Math.min(CH, n - i);
-		const bytes = f.readbytes(k * ch * 4);
-		if (!bytes || bytes.length < k * ch * 4) break;
-		const fa = new Float32Array(Uint8Array.from(bytes).buffer);
+		const v = rd(k * fr);
+		if (!v) break;
 		for (let c = 0; c < ch; c++) {
 			const x = new Array(k);
-			for (let j = 0; j < k; j++) x[j] = fa[j * ch + c];
+			for (let j = 0; j < k; j++) x[j] = get(v, j * fr + c * bps);
 			m.poke(c + 1, i, x);
 		}
 	}

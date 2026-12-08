@@ -4,18 +4,20 @@
 //     (le note della melodia), tonica, scala e note accese;
 //   - suono: motore e manopole di ogni motore delle tracce 1-6 (pannello Sound), volumi, BPM;
 //   - sampler 7-8: modalità, manopole A-D di ogni modalità, tune, rev, freeze, sorgente, fette, taglio,
-//     battute, e il contenuto del buffer (scritto in un .wav accanto al banco: vale anche per kit e registrazioni).
+//     battute, e il campione, copiato nella cartella dei campioni del progetto (data/samples/): il file
+//     originale se il buffer arriva da un file non modificato, altrimenti (kit, registrazione, normalize) il buffer in un .wav.
 // Restano fuori le impostazioni del setup: master, uscite CV, Roto-Control, Launchpad.
 //
-// Banco: data/presets/gp_presets.json (riscritto a ogni store / clear), campioni data/presets/p<NN>_t<7|8>.wav.
+// Banco: data/presets/gp_presets.json (riscritto a ogni store / clear), campioni in data/samples/ (il preset ne tiene il nome).
+// I banchi salvati prima usano ancora data/presets/p<NN>_t<7|8>.wav, finché lo slot non viene salvato di nuovo.
 // Scambio con gli altri script attraverso i dict (stringa JSON nella chiave "json"):
 //   gp_engstate          gp_engine.js: savestate / loadstate
-//   <t>_gpsmpstate       gp_smp.js della traccia t: savestate <wav> / loadstate <wav>
+//   <t>_gpsmpstate       gp_smp.js della traccia t: savestate <cartella campioni> / loadstate <cartella campioni> <wav vecchio>
 //
 // Clic: slot pieno = recall · Store e poi uno slot (oppure shift+clic) = store · alt+clic = cancella lo slot.
 // Messaggi: store <n> | recall <n> | clear <n> | load (rilegge il banco dal disco)
 // Outlet 0: savestate / loadstate verso gp_engine.js
-// Outlet 1: <t> savestate|loadstate <wav> verso le voci (route 1..8 dopo il motore)
+// Outlet 1: <t> savestate|loadstate ... verso le voci (route 1..8 dopo il motore)
 
 autowatch = 1;
 inlets = 1;
@@ -35,12 +37,13 @@ const PATCHER = this.patcher;
 let bank = { version: 1, slots: {} };
 let current = 0, armed = false;
 
-// ---- percorsi: <progetto>/data/presets ----
-function dir() {
+// ---- percorsi: <progetto>/data/presets e <progetto>/data/samples ----
+function proj() {
 	const f = String(PATCHER.filepath || "").replace(/\\/g, "/");
-	const proj = f.replace(/\/[^\/]*$/, "").replace(/\/patchers$/, "");
-	return proj + "/data/presets/";
+	return f.replace(/\/[^\/]*$/, "").replace(/\/patchers$/, "");
 }
+const dir = () => proj() + "/data/presets/";
+const samplesDir = () => proj() + "/data/samples/";
 const bankPath = () => dir() + "gp_presets.json";
 const wavPath = (n, t) => dir() + "p" + (n < 10 ? "0" : "") + n + "_t" + t + ".wav";
 
@@ -108,7 +111,7 @@ function store(n) {
 	outlet(0, "savestate");
 	const smp = {};
 	for (const t of SMP_TRACKS) {
-		outlet(1, t, "savestate", wavPath(n, t));
+		outlet(1, t, "savestate", samplesDir());
 		const s = getJSON(t + "_gpsmpstate");
 		if (!s) continue;
 		const ui = {};
@@ -138,7 +141,7 @@ function recall(n) {
 		const s = pr.smp && pr.smp[t];
 		if (!s) continue;
 		putJSON(t + "_gpsmpstate", s);
-		outlet(1, t, "loadstate", wavPath(n, t));
+		outlet(1, t, "loadstate", samplesDir(), wavPath(n, t));
 		for (const k of SMP_UI) {
 			const o = ctl("s" + t + "_" + k);
 			if (o && s.ui && s.ui[k] !== undefined) o.setvalueof(s.ui[k]);

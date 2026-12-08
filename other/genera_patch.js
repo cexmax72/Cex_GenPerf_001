@@ -32,6 +32,7 @@ function io(text) {
 		'gen~': [1, 3, [S, S, S]], 'snapshot~': [2, 1], 'selector~': [3, 1, [S]], 'adc~': [1, 1, [S]],
 		'receive~': [1, 1, [S]], 'opendialog': [1, 2],
 		'mc.gen~': [1, 1, ['multichannelsignal']], 'mc.mixdown~': [2, 1, ['multichannelsignal']],
+		'play~': [1, 2, [S, 'bang']], 'key': [0, 4],
 		'counter': [5, 4], 'pak': [Math.max(1, nargs), 1], 'sel': [1, nargs + 1], 'thispatcher': [1, 2], 'dac~': [1, 0], '>': [2, 1], 'maximum': [2, 1]
 	};
 	if (c === 'gen~') return text.includes('gp_smp') ? [1, 3, [S, S, S]] : [1, 1, [S]];
@@ -527,6 +528,8 @@ const HINTS = {
 	rotopage: 'Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
 	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
+	browse: 'Sample browser: pick a file, hear the preview, load it into this sampler (arrows, Enter, type to filter)',
+	browser: 'Sample browser: click = select and preview · double-click / Load / Enter = load into the sampler · arrows = move, open, up · type = filter · Esc = close · alt+click on a Library folder = remove it',
 	preset: 'Presets: click = recall · Store, then a slot (or shift+click) = save sequencer, sounds, samplers, volumes and BPM · alt+click = delete',
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
@@ -637,12 +640,14 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 		const pp = P.obj('prepend ' + m, px + j * 130, py + 360);
 		P.link(o, 0, pp, 0); P.link(pp, 0, v, 0);
 	}
-	const rp = P.name(P.msg('replace', px + 380, py + 330, [x0 + 288, y0 + 150, 52, 22]), n + 'replace');
+	const rp = P.hint(P.name(P.msg('browse', px + 380, py + 330, [x0 + 288, y0 + 150, 52, 22]), n + 'browse'), HINTS.browse);
+	const po = P.obj('prepend browse ' + t, px + 380, py + 360);
+	P.link(rp, 0, po, 0);
 	const kt = P.name(P.msg('kit', px + 450, py + 330, [x0 + 344, y0 + 150, 28, 22]), n + 'kit');
 	const nm = P.name(P.msg('normalize', px + 500, py + 330, [x0 + 375, y0 + 150, 60, 22]), n + 'norm');
 	// all'apertura è selezionata la traccia 1: il pannello parte nascosto (lo mostra gp_sound.js)
 	for (const b of P.boxes.slice(first)) if (b.box.presentation) b.box.hidden = 1;
-	P.link(rp, 0, v, 0); P.link(kt, 0, v, 0); P.link(nm, 0, v, 0);
+	P.link(kt, 0, v, 0); P.link(nm, 0, v, 0);
 	// ritorno dal sampler: etichette e valori delle manopole, rec, modalità, vista
 	const rt = P.obj('route label knob recbtn setmode view dests', px, py + 400);
 	P.link(v, 1, rt, 0);
@@ -661,6 +666,29 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 	// nomi delle manopole nella modalità corrente: il motore li usa nei menu della matrice
 	const dl = P.obj('prepend dlabels ' + t, px + 560, py + 430);
 	P.link(rt, 5, dl, 0); P.link(dl, 0, eng, 0);
+	return po;   // "browse <t>" verso il browser dei campioni (creato dopo, in main)
+}
+
+// Browser dei campioni (v8ui gp_browse.js): sopra il pannello del sampler (aggiunto dopo, quindi davanti),
+// nascosto finché non si preme browse. Preview: buffer~ gp_prev -> play~ -> volume -> master.
+function sampleBrowser(P, opens, rev, master) {
+	const x = 1700, y = 820;
+	const br = P.hint(P.name(P.hide(P.v8ui('gp_browse.js', 5, [x, y, 435, 238], [SX + 8, MOD_Y + 24, 435, 238])), 'smpbrowser'), HINTS.browser);
+	for (const o of opens) P.link(o, 0, br, 0);
+	const buf = P.obj('buffer~ gp_prev', x, y + 260);
+	const ply = P.obj('play~ gp_prev', x + 140, y + 260);
+	const amp = P.obj('*~ 0.5', x + 140, y + 290);
+	const dn = P.obj('prepend done', x + 260, y + 290);
+	const od = P.obj('opendialog fold', x + 300, y + 260);
+	const af = P.obj('prepend addfolder', x + 300, y + 320);
+	const ky = P.obj('key', x, y + 330);
+	const pk = P.obj('prepend kbd', x, y + 360);
+	P.link(br, 0, buf, 0); P.link(buf, 1, br, 0);
+	P.link(br, 1, ply, 0); P.link(ply, 0, amp, 0); P.link(ply, 1, dn, 0); P.link(dn, 0, br, 0);
+	P.link(br, 4, amp, 1); P.link(amp, 0, master, 0); P.link(amp, 0, master, 1);
+	P.link(br, 2, rev, 0);
+	P.link(br, 3, od, 0); P.link(od, 0, af, 0); P.link(af, 0, br, 0);
+	P.link(ky, 0, pk, 0); P.link(pk, 0, br, 0);
 }
 
 function main() {
@@ -810,7 +838,7 @@ function main() {
 	P.link(pre, 0, eng, 0); P.link(pre, 1, rev, 0);   // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	// per ogni traccia: voce, volume (live.gain~, accanto alla riga della panoramica), CV con le uscite scelte
-	const voices = [];
+	const voices = [], browseOpen = [];
 	TRACKS.forEach(([label, voice], i) => {
 		const x = 20 + i * 150;
 		const ry = 76 + i * 33;   // riga della traccia nella panoramica (8 righe da 33 px)
@@ -827,12 +855,13 @@ function main() {
 			const pp = P.obj('prepend ' + msg, x + k * 46, 490);
 			P.link(m, 0, pp, 0); P.link(pp, 0, c, 0);
 		});
-		if (voice.startsWith('gp.smp~')) samplerPanel(P, i, label, v, st, lb, eng);
+		if (voice.startsWith('gp.smp~')) browseOpen.push(samplerPanel(P, i, label, v, st, lb, eng));
 	});
 	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16',
 		20, 580, 640, [910, 342, 480, 20], { textcolor: GREY });
 	soundPanel(P, voices, eng);
-	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use replace / kit', 1100, 370, 600,
+	sampleBrowser(P, browseOpen, rev, master);
+	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use browse / kit', 1100, 370, 600,
 		[10, 636, 600, 20], { textcolor: GREY });
 	P.comment('CV: pick the outputs with P / G / M next to each track (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,
 		[10, 652, 600, 20], { textcolor: GREY });

@@ -113,6 +113,10 @@
 			"gp_preset.js": {
 				"kind": "javascript",
 				"local": 1
+			},
+			"gp_browse.js": {
+				"kind": "javascript",
+				"local": 1
 			}
 		}
 	},
