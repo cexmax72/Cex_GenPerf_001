@@ -47,7 +47,7 @@ Funziona solo su Windows: i programmi sono `.exe`. Evita percorsi con spazi per 
 - Ritmi **euclidei** per traccia (`len`, `hits`, `rot`). Lunghezze diverse fra le tracce danno polimetria.
 - **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
 - Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata sulle **note accese della tastiera** (globale): le 9 scale preset (Scale) accendono i tasti partendo da Root, poi puoi aggiungere o togliere note e la scala diventa **custom**.
-- **Accordi** sulla traccia polifonica (3, Poly synth): `chord` = note per colpo (1–4), impilate per terze della scala a partire dalla nota della melodia (1 = nota singola, 3 = triade, 4 = settima). Con la scala chrom le "terze" sono toni interi: per accordi veri scegli una scala.
+- **Accordi** sulle tre tracce synth (1 Bass, 2 Lead, 3 Poly): `chord` = note per colpo (1–4), impilate per terze della scala a partire dalla nota della melodia (1 = nota singola, 3 = triade, 4 = settima). Con la scala chrom le "terze" sono toni interi: per accordi veri scegli una scala.
 - Terzo CV di **modulazione** con 5 sorgenti (S&H, random lento, LFO, rampa, inviluppo) e una **matrice** a 5 slot per traccia che la manda sui parametri del suono o del sequencer.
 - Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, chord 1, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
 - Per ogni traccia: `mute`, `solo` e `rnd` per rimescolare ritmo e melodia. Il solo si può attivare su più tracce: suonano solo quelle in solo, e il mute ha comunque la precedenza. `reset` globale.
@@ -63,7 +63,7 @@ Dall'alto in basso:
 | barra in alto | **Play**, **BPM**, **reset**; **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
-| modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo traccia 3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
+| modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
 | modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, bar di registrazione, browse, kit, normalize). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
 | modulo **Modulation** | sorgente e rate del terzo CV della traccia selezionata, anteprima della forma d'onda, matrice a 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
@@ -236,7 +236,7 @@ Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di 
 
 | Traccia | Abstraction | Suono |
 |---|---|---|
-| 1–2 | `gp.synth~` | `gen~ gp_synth`: synth mono con glide, 4 motori (VA, FM, Pluck, Macro) |
+| 1–2 | `gp.poly~ mono` | synth a 8 voci (MC) con 4 motori (VA, FM, Pluck, Macro): la nota singola suona sempre sulla stessa voce, come un synth mono con glide; con `chord` > 1 suona accordi |
 | 3 | `gp.poly~` | synth **polifonico** a 8 voci (MC): `mc.gen~ gp_synth`, stessi 4 motori; accordi con `chord` |
 | 4 | `gp.kick~` | `gen~ gp_kick`: 3 motori (808, 909, FM) |
 | 5 | `gp.snare~` | `gen~ gp_snare`: 3 motori (808, 909, Clap) |
@@ -247,11 +247,12 @@ Cosa fa la modulazione di ogni voce lo decidi nella [matrice](#matrice-di-modula
 
 #### Traccia polifonica (MC): `gp.poly~`
 
-La traccia 3 usa **MC** (multicanale di Max): un `mc.gen~ gp_synth @chans 8` contiene 8 copie del synth mono, una per voce.
+Le tre tracce synth usano **MC** (multicanale di Max): un `mc.gen~ gp_synth @chans 8` contiene 8 copie del synth mono, una per voce.
 
 - `code/gp_poly.js` (v8) assegna ogni nota a una voce con `setvalue <voce> note / vel / glen / trig`: sceglie la voce libera da più tempo, così le code di release delle note precedenti continuano a suonare; se sono tutte occupate ruba quella che finisce prima.
 - Engine, manopole del pannello Sound, amount della matrice e mod vanno a tutte e 8 le voci: il pannello e il Roto-Control funzionano come per le altre tracce synth.
-- Le voci sono sommate in mono (`mc.mixdown~ 1`) e scalate a 0.5 per lasciare margine agli accordi.
+- Con l'argomento **mono** (tracce 1–2) la nota singola (chord 1) va sempre sulla voce 1: il synth si comporta come un mono, con il glide da una nota all'altra; gli accordi usano le voci libere. Sulla traccia 3 anche le note singole ruotano sulle voci, così le code di release si sovrappongono.
+- Le voci sono sommate in mono (`mc.mixdown~ 1`). Il guadagno dopo la somma è 1 sulle tracce 1–2 (stesso livello di prima) e 0.5 sulla traccia 3, per lasciare margine agli accordi: sulle tracce 1–2 con accordi di 3–4 note abbassa il volume.
 - Il CV pitch della traccia segue la nota più bassa dell'accordo.
 
 ### Pannello Sound e motori
@@ -271,7 +272,7 @@ I motori sono scritti in GenExpr (`code/gp_synth.genexpr`, `gp_kick.genexpr`, `g
 
 ![Pannello Sound dei synth: motori VA, FM, Pluck e Macro](media/sound_synth.png)
 
-Mono (tracce 1–2) o polifonico (traccia 3), con **glide** (portamento; sulla traccia 3 ogni voce scivola dalla sua nota precedente). Le ultime cinque manopole sono uguali per tutti i motori:
+Tracce 1–2 mono con le note singole e polifoniche con gli accordi; traccia 3 sempre polifonica. Con **glide** (portamento; con gli accordi e sulla traccia 3 ogni voce scivola dalla sua nota precedente). Le ultime cinque manopole sono uguali per tutti i motori:
 
 - **Glide** (0–1000 ms, 0 = spento);
 - **Attack** (0.5–2000 ms), **Decay** (5–5000 ms), **Sustain** (0–1), **Release** (5–5000 ms): inviluppo d'ampiezza, aperto per la durata del gate.
@@ -355,7 +356,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_roto.js` | controller Roto-Control (MIDI mode, CC) |
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
 | `code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori di synth e drum sintetiche, 3–4 per voce (inseriti in `patchers/gp_synth.gendsp`, …) |
-| `code/gp_poly.js` | allocatore di voci della traccia polifonica `gp.poly~` (v8, MC) |
+| `code/gp_poly.js` | allocatore di voci delle tracce synth `gp.poly~` (v8, MC) |
 | `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
@@ -500,7 +501,7 @@ Il file lo crea `node other/genera_roto_setup.js`. Il setup usa i **4 banchi** d
 |---|---|---|---|---|
 | 1-8 | rhythm | 16 | CC 70–77: Steps · Hits · Rotate · Prob · Div · Gate · Octave · Range | CC 80–87: Trk 1 … Trk 8 |
 | 9-16 | sound 1 | 15 | CC 70–77: Snd 1 … Snd 8 | CC 80–87 |
-| 17-24 | sound 2 | 14 | CC 70–77: Snd 9 … Snd 14 · Loop · Lock/Chd (lock; chord sulla traccia 3) | CC 80–87 |
+| 17-24 | sound 2 | 14 | CC 70–77: Snd 9 … Snd 14 · Loop · Lock/Chd (chord sulle tracce synth 1–3, lock sulle altre) | CC 80–87 |
 | 25-32 | mod | 13 | CC 70–77: Amt 1 … Amt 5 · Source · Rate · Volume | CC 80–87 |
 
 Manopole: knob 0–127, coarse. Pulsanti: push 0/127. Se preferisci altri valori, cambiali nella riga **Roto-Control** in fondo alla patch: **ch** è il canale del banco 1 (i banchi 2–4 usano i tre canali sotto), **knobs CC** il CC della manopola 1, **buttons CC** il CC del pulsante 1. Poi metti gli stessi valori nelle costanti di `other/genera_roto_setup.js`, rigenera il setup e reimportalo. La patch usa le porte MIDI `Roto-Control`. Il setup a un solo banco usato prima è in `data/roto_setup_originale.json`.
@@ -511,7 +512,7 @@ Le **pagine** si scelgono con le **frecce < >** del Roto-Control, che cambiano b
 |---|---|
 | **rhythm** | steps · hits · rotate · prob % · div · gate % · octave · range |
 | **sound 1** | manopole 1–8 del pannello Sound (motore della traccia); sampler = A, B, C, D, Tune |
-| **sound 2** | manopole 9–14 del pannello Sound · loop · lock; sulla traccia 3 (synth polifonico) la manopola 8 è **chord** al posto di lock |
+| **sound 2** | manopole 9–14 del pannello Sound · loop · lock; sulle tracce synth 1–3 la manopola 8 è **chord** al posto di lock (lock dei synth resta sul pannello e sul Launchpad) |
 | **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
 
 La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così quando cambi banco le manopole vanno subito sul valore giusto. Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli delle 4 pagine e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
@@ -552,3 +553,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: copia locale dei programmi CDP8 in `externals/cdp/` (28 `.exe` usati dalle ricette, DLL e licenza; esclusa da git): il pannello CDP la usa prima dell'installazione su `X:`, così il progetto copiato su un altro PC Windows funziona anche senza CDP installato.
 - **08/12/2026**: Roto-Control: sulla traccia 3 (synth polifonico) la manopola 8 della pagina sound 2 controlla **chord** al posto di lock; sulle altre tracce resta lock. Il nome sul display diventa `Lock/Chd`: per vederlo reimporta `data/roto_setup.json` in ROTO-SETUP (la mappatura funziona anche senza reimportare). Schema `media/roto_mappatura.svg` aggiornato.
 - **08/12/2026**: volumi delle 8 tracce e Master partono da **-6 dB** (prima -12 dB). I preset salvati prima mantengono i volumi che avevano.
+- **08/12/2026**: anche i synth delle tracce **1 e 2** possono suonare **accordi** con `chord`: usano la voce polifonica `gp.poly~` in modalità `mono` (con chord 1 suonano come prima, mono con glide). Sul Roto-Control la manopola 8 della pagina sound 2 è chord su tutte e tre le tracce synth. Verificato in Max: console pulita, traccia 1 con chord 2 suona. Da verificare a orecchio: glide con chord 1 sulle tracce 1–2, livello degli accordi.

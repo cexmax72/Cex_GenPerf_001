@@ -63,7 +63,7 @@ PAGES.forEach(([name, col], p) => {
 
 // pagine sound: cosa sono "snd 1..14" per ogni motore
 let SY = 400;
-[['Sound 1 page: knobs 1-8', 0, 8], ['Sound 2 page: knobs 9-14 (knobs 7-8 = loop, lock; on track 3 Poly knob 8 = chord)', 8, 6]].forEach(([title, from, n]) => {
+[['Sound 1 page: knobs 1-8', 0, 8], ['Sound 2 page: knobs 9-14 (knobs 7-8 = loop, lock; on synth tracks 1-3 knob 8 = chord)', 8, 6]].forEach(([title, from, n]) => {
 	s += `<text x="20" y="${SY}" class="t2">${title}</text>`;
 	SOUND.forEach(([name, col, names], r) => {
 		const y = SY + 14 + r * 24;

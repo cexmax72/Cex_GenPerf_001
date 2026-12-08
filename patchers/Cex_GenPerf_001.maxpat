@@ -1924,7 +1924,7 @@
 						44,
 						48
 					],
-					"hint": "Chord: notes per hit, stacked in thirds of the scale (1 = single note). Poly synth (track 3) only"
+					"hint": "Chord: notes per hit, stacked in thirds of the scale (1 = single note). Synth tracks 1-3 only"
 				}
 			},
 			{
@@ -3195,7 +3195,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "gp.synth~",
+					"text": "gp.poly~ mono",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3204,7 +3204,7 @@
 					"patching_rect": [
 						20,
 						400,
-						75,
+						103,
 						22
 					],
 					"id": "obj-123"
@@ -3518,7 +3518,7 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "gp.synth~",
+					"text": "gp.poly~ mono",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"outlettype": [
@@ -3527,7 +3527,7 @@
 					"patching_rect": [
 						170,
 						400,
-						75,
+						103,
 						22
 					],
 					"id": "obj-132"

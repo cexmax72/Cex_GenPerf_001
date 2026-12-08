@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Polyphonic synth (MC): 8 voices of gen~ gp_synth (engines VA, FM, Pluck, Macro) in mc.gen~, voice allocation in gp_poly.js.",
+					"text": "Polyphonic synth (MC): 8 voices of gen~ gp_synth (engines VA, FM, Pluck, Macro) in mc.gen~, voice allocation in gp_poly.js. Argument mono: single notes always on voice 1 (glide), chords on free voices.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [
@@ -73,16 +73,17 @@
 			{
 				"box": {
 					"maxclass": "newobj",
-					"text": "v8 gp_poly.js",
+					"text": "v8 gp_poly.js #1",
 					"numinlets": 1,
-					"numoutlets": 1,
+					"numoutlets": 2,
 					"outlettype": [
+						"",
 						""
 					],
 					"patching_rect": [
 						20,
 						120,
-						103,
+						124,
 						22
 					],
 					"id": "obj-4"
@@ -219,6 +220,18 @@
 					"destination": [
 						"obj-7",
 						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						1
+					],
+					"destination": [
+						"obj-7",
+						1
 					]
 				}
 			},

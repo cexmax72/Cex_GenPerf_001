@@ -44,7 +44,7 @@ function io(text) {
 	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_roto')) return [2, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_sound')) return [1, 2, ['', '']];
-	if (c === 'v8' && text.includes('gp_poly')) return [1, 1, ['']];
+	if (c === 'v8' && text.includes('gp_poly')) return [1, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
@@ -285,9 +285,9 @@ function voice(name, title, desc) {
 const NPOLY = 8;
 function polyVoice() {
 	const P = new Patcher([140, 140, 700, 420]);
-	header(P, 'gp.poly~', 'Polyphonic synth (MC): ' + NPOLY + ' voices of gen~ gp_synth (engines VA, FM, Pluck, Macro) in mc.gen~, voice allocation in gp_poly.js.');
+	header(P, 'gp.poly~', 'Polyphonic synth (MC): ' + NPOLY + ' voices of gen~ gp_synth (engines VA, FM, Pluck, Macro) in mc.gen~, voice allocation in gp_poly.js. Argument mono: single notes always on voice 1 (glide), chords on free voices.');
 	const inl = P.inlet(20, 60, 'note / notes / gate / mod / engine / sound parameters / m_*');
-	const al = P.obj('v8 gp_poly.js', 20, 120);
+	const al = P.obj('v8 gp_poly.js #1', 20, 120);
 	P.link(inl, 0, al, 0);
 	const gen = P.obj('mc.gen~ gp_synth @chans ' + NPOLY, 20, 180);
 	P.link(al, 0, gen, 0);
@@ -295,6 +295,7 @@ function polyVoice() {
 	P.link(gen, 0, mix, 0);
 	const g = P.obj('*~ 0.5', 20, 280);
 	P.link(mix, 0, g, 0);
+	P.link(al, 1, g, 1);   // guadagno da gp_poly.js al caricamento: 1 (mono) o 0.5
 	P.comment('setvalue <voice> note / vel / glen / trig = one note per voice; other messages go to every voice', 200, 120, 420);
 	const out = P.outlet(20, 340, 'audio');
 	P.link(g, 0, out, 0);
@@ -464,8 +465,8 @@ function cv() {
 
 // ---------- patch principale ----------
 const TRACKS = [
-	['1 bass synth', 'gp.synth~'],
-	['2 lead synth', 'gp.synth~'],
+	['1 bass synth', 'gp.poly~ mono'],
+	['2 lead synth', 'gp.poly~ mono'],
 	['3 poly synth', 'gp.poly~'],
 	['4 kick', 'gp.kick~'],
 	['5 snare', 'gp.snare~'],
@@ -506,7 +507,7 @@ const HINTS = {
 	range: 'Melodic range in scale degrees (0 = fixed note)',
 	loop: 'Length of the melodic phrase in notes (bits of the Turing register)',
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
-	chord: 'Chord: notes per hit, stacked in thirds of the scale (1 = single note). Poly synth (track 3) only',
+	chord: 'Chord: notes per hit, stacked in thirds of the scale (1 = single note). Synth tracks 1-3 only',
 	A: 'Start (one-shot) · Shift, first slice (slice, kit) · Position (grain, wave)',
 	B: 'Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)',
 	C: 'Attack · Density 1-100 grains/s (grain)',
