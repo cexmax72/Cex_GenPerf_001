@@ -387,7 +387,9 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - [ ] Sync con Ableton Live (transport / Max for Live)
 - [x] Preset dei parametri (16 slot, `data/presets/`)
 - [ ] Uscita MIDI verso Live
-- [ ] Campioni preparati con CDP8 per i sampler
+- [x] Campioni preparati con CDP8 per i sampler (pannello CDP: 36 ricette, Keep nel sampler, salvati nei preset)
+- [x] Accordi sui tre synth (`chord`, anche dal Roto-Control)
+- [ ] CDP: catene di ricette e "Render ×8" per preparare un kit
 
 ## Controller hardware
 
@@ -554,3 +556,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: Roto-Control: sulla traccia 3 (synth polifonico) la manopola 8 della pagina sound 2 controlla **chord** al posto di lock; sulle altre tracce resta lock. Il nome sul display diventa `Lock/Chd`: per vederlo reimporta `data/roto_setup.json` in ROTO-SETUP (la mappatura funziona anche senza reimportare). Schema `media/roto_mappatura.svg` aggiornato.
 - **08/12/2026**: volumi delle 8 tracce e Master partono da **-6 dB** (prima -12 dB). I preset salvati prima mantengono i volumi che avevano.
 - **08/12/2026**: anche i synth delle tracce **1 e 2** possono suonare **accordi** con `chord`: usano la voce polifonica `gp.poly~` in modalità `mono` (con chord 1 suonano come prima, mono con glide). Sul Roto-Control la manopola 8 della pagina sound 2 è chord su tutte e tre le tracce synth. Verificato in Max: console pulita, accordi sulle tracce 1–2, glide con chord 1, livello degli accordi e chord sulla manopola 8 del Roto-Control.
+- **08/12/2026**: verificati i campioni elaborati con il pannello CDP (render, Keep nel sampler, uso nella patch); roadmap aggiornata.

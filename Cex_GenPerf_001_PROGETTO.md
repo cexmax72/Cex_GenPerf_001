@@ -282,3 +282,4 @@ node other/genera_patch.js
 - 08/12/2026: gp_roto.js: costante `POLY` (come in gp_engine.js); pagina sound 2, manopola 8 = `chord` sulle tracce polifoniche, `lock` sulle altre. Setup (`Lock/Chd`) e schema rigenerati.
 - 08/12/2026: `gain()` in genera_patch.js con `init = -6`; Master a -6 dB.
 - 08/12/2026: tracce 1–2 su `gp.poly~ mono` (al posto di `gp.synth~`); `POLY = [1,1,1,0,0,0,0,0]` in gp_engine.js e gp_roto.js; gp_poly.js: argomento `mono` (nota singola sulla voce 1) e uscita 1 con il guadagno (1 o 0.5) al `loadbang`.
+- 08/12/2026: campioni CDP verificati; roadmap del README aggiornata (CDP e accordi fatti, fase 4 CDP aperta).
