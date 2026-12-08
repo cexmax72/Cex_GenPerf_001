@@ -54,8 +54,18 @@ const withSlash = p => String(p).replace(/[\\\/]*$/, "/");
 
 // ---- stato su disco (JSON in una stringa: i dict di Max trasformano gli array di un elemento) ----
 const DICT = new Dict("gp_browser");
+// c'è il file? (con Folder: import_json su un file che non c'è scrive un errore in console)
+function stateExists() {
+	const f = new Folder(proj() + "/data/");
+	let found = false;
+	f.reset();
+	while (!f.end) { if (String(f.filename).toLowerCase() === "browser.json") { found = true; break; } f.next(); }
+	f.close();
+	return found;
+}
 function loadState() {
 	if (!PATCHER.filepath) return;
+	if (!stateExists()) { state = { roots: [], recent: [], last: "" }; return; }
 	try {
 		DICT.import_json(statePath());
 		const s = JSON.parse(String(DICT.get("json")));

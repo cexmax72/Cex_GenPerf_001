@@ -268,3 +268,4 @@ node other/genera_patch.js
 - 08/12/2026: preset con il progetto aperto dal percorso di rete: `writeWav` / `readWav` con `File` in gp_smp.js al posto di `writewave` / `replace` di buffer~; `store` e `clear` rileggono il banco; `fname` tiene il nome se la lettura fallisce (nome vuoto).
 - 08/12/2026: campioni dei preset in `data/samples/` (`keepSample`, `copyFile`, `listDir`, `S.srcPath`, `S.dirty` in gp_smp.js; `samplesDir()` in gp_preset.js); `readWav` con PCM 16/24/32 bit e chunk extra; `loadstate` con il `.wav` vecchio come riserva.
 - 08/12/2026: browser dei campioni `gp_browse.js` (v8ui `smpbrowser`, `sampleBrowser()` nel generatore) al posto del bottone replace: Library/Project/Recent, filtro, preview su `buffer~ gp_prev` + `play~`, `[key]` → `kbd`; gp_sound.js lo nasconde al cambio di traccia.
+- 08/12/2026: gp_browse.js controlla con `Folder` che `data/browser.json` esista prima di `import_json` (altrimenti "dictwrap: file not found").
