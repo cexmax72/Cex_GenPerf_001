@@ -20,7 +20,9 @@ const { execFile } = require('child_process');
 let maxApi = null;
 try { maxApi = require('max-api'); } catch (e) { maxApi = null; }
 
-const DEFAULT_CDP = 'X:/Strumenti/CDP8/CDPR8/_cdp/_cdprogs';
+// CDP: prima la copia locale nel progetto (externals/cdp, esclusa da git), poi l'installazione su X:
+const CDP_DIRS = [path.resolve(__dirname, '..', 'externals', 'cdp'), 'X:/Strumenti/CDP8/CDPR8/_cdp/_cdprogs'];
+const DEFAULT_CDP = CDP_DIRS.find(d => fs.existsSync(path.join(d, 'pvoc.exe'))) || CDP_DIRS[0];
 
 // ---------- percorsi: Max chiama "server:/cartella/..." i percorsi di rete ----------
 function nodePath(p) {

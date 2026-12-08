@@ -238,7 +238,7 @@ node other/genera_patch.js
 | `code/` | motore del sequencer (`gp_engine.js`), allocatore della voce polifonica (`gp_poly.js`), preset (`gp_preset.js`), browser dei campioni (`gp_browse.js`), pannello e motore CDP (`gp_cdpui.js`, `gp_cdp.js`), script v8/v8ui dell'interfaccia e dei controller, codice GenExpr delle voci (`*.genexpr`) |
 | `media/` | file audio, immagini, video |
 | `data/` | setup del Roto-Control, banco dei preset in `presets/` (`gp_presets.json`; `p<NN>_t<7|8>.wav` solo negli slot salvati prima di `samples/`), campioni dei preset in `samples/` (risultati CDP in `samples/cdp/`); ricette CDP in `cdp_recipes.json`; file di lavoro di CDP in `cdp_tmp/` (escluso da git); stato del browser in `browser.json` (escluso da git) |
-| `externals/` | external di terze parti usati solo da questo progetto |
+| `externals/` | external di terze parti usati solo da questo progetto; `cdp/` = programmi CDP8 del pannello CDP (solo in locale, escluso da git) |
 | `other/` | generatore delle patch (`genera_patch.js`), tabella dei motori (`gp_sounds_def.js`), generatori degli schemi |
 
 ## Prossimi passi
@@ -278,3 +278,4 @@ node other/genera_patch.js
 - 08/12/2026: browser dei campioni `gp_browse.js` (v8ui `smpbrowser`, `sampleBrowser()` nel generatore) al posto del bottone replace: Library/Project/Recent, filtro, preview su `buffer~ gp_prev` + `play~`, `[key]` → `kbd`; gp_sound.js lo nasconde al cambio di traccia.
 - 08/12/2026: gp_browse.js controlla con `Folder` che `data/browser.json` esista prima di `import_json` (altrimenti "dictwrap: file not found").
 - 08/12/2026: pannello CDP dei sampler (fasi 0–3): `gp_cdp.js` (node.script), `gp_cdpui.js` (v8ui `smpcdp`), `data/cdp_recipes.json` (36 ricette), `cdpPanel()` nel generatore, `writeto` in gp_smp.js; limite `win` per i parametri in finestre e uscita minima di 1 s per stutter/scramble. Tolto l'external `cdp.distort~` (cartella `X:\Strumenti\cdp-max` e package in Documenti\Max 9).
+- 08/12/2026: `externals/cdp/` con i programmi CDP8 usati dalle ricette (+ DLL MinGW e `LICENSE_CDP8.txt`), in `.gitignore`; `gp_cdp.js` cerca `pvoc.exe` prima lì e poi in `X:/Strumenti/CDP8/CDPR8/_cdp/_cdprogs`. Se una nuova ricetta usa un programma in più, va copiato anche in `externals/cdp/`.

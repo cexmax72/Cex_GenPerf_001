@@ -16,7 +16,21 @@ Le tracce pilotano synth e drum sintetizzate, con motori a scelta, e drum sample
 - Opzionale: un'interfaccia audio DC-coupled (tipo Expert Sleepers ES-8) per mandare i CV all'Eurorack.
 - Opzionale: un Novation Launchpad Mini MK3 e un Melbourne Instruments Roto-Control come controller.
 - Opzionale: Node.js, solo per rigenerare le patch con `other/genera_patch.js`.
-- Opzionale: [CDP8](https://github.com/ComposersDesktop/CDP8) (Composers Desktop Project) in `X:/Strumenti/CDP8/CDPR8/_cdp/_cdprogs`, per il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) dei sampler. Il motore gira nel Node interno di Max (`node.script`), non serve installare Node.
+- Opzionale: i programmi di [CDP8](https://github.com/ComposersDesktop/CDP8) (Composers Desktop Project, Windows), cercati prima in `externals/cdp/` (copia locale dei 28 `.exe` usati dalle ricette più le DLL e la licenza LGPL, circa 20 MB, **esclusa da git**) e poi in `X:/Strumenti/CDP8/CDPR8/_cdp/_cdprogs`, per il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) dei sampler. Il motore gira nel Node interno di Max (`node.script`), non serve installare Node. Vedi [Installare CDP](#installare-cdp-per-il-pannello-cdp).
+
+### Installare CDP per il pannello CDP
+
+I programmi CDP **non sono nel repository**. Chi scarica il progetto da GitHub, se vuole usare il pannello CDP dei sampler, li deve aggiungere. Senza CDP il resto della patch funziona normalmente: il pannello si apre ma Render risponde con un errore.
+
+1. Scarica CDP8 per Windows dal sito ufficiale [composersdesktop.com](https://www.composersdesktop.com) (gratuito) oppure compilalo dai sorgenti di [ComposersDesktop/CDP8](https://github.com/ComposersDesktop/CDP8) (istruzioni in `building.txt`).
+2. Crea la cartella `externals/cdp/` nel progetto e copiaci, dalla cartella dei programmi di CDP (`_cdp/_cdprogs/` nell'installazione), questi file:
+   - **28 programmi**: `pvoc.exe`, `blur.exe`, `stretch.exe`, `focus.exe`, `superaccu.exe`, `strange.exe`, `hilite.exe`, `caltrain.exe`, `specfnu.exe`, `distort.exe`, `scramble.exe`, `splinter.exe`, `distwarp.exe`, `stutter.exe`, `repeater.exe`, `bounce.exe`, `extend.exe`, `retime.exe`, `modify.exe`, `wrappage.exe`, `grain.exe`, `crystal.exe`, `pitch.exe`, `filter.exe`, `combine.exe`, `formants.exe`, `newmorph.exe`, `reverb.exe`;
+   - **4 librerie** che servono per farli partire: `libgcc_s_dw2-1.dll`, `libiconv-2.dll`, `libstdc++-6.dll`, `libxml2-2.dll`;
+   - la licenza di CDP8 (LGPL 2.1), consigliata se ridistribuisci i programmi.
+3. In alternativa non copiare niente: aggiungi il percorso della tua cartella `_cdprogs` alla lista `CDP_DIRS` all'inizio di `code/gp_cdp.js` (lo script usa la prima cartella della lista che contiene `pvoc.exe`).
+4. Verifica: in Max apri il pannello CDP di un sampler con un campione caricato e premi **Render** su Blur; oppure, se hai Node.js, `node code/gp_cdp.js test <un file.wav> blur` deve rispondere `OK   blur`.
+
+Funziona solo su Windows: i programmi sono `.exe`. Evita percorsi con spazi per la cartella del progetto, perché CDP non li gestisce bene.
 
 ## Avvio rapido
 
@@ -354,7 +368,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
 | `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), pannello Sound dei synth e delle drum (`sound_synth.png`, `sound_drum.png`), schemi del Launchpad e del Roto-Control |
 | `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco); banco dei preset in `presets/` (`gp_presets.json`); campioni dei preset in `samples/`, risultati del pannello CDP in `samples/cdp/`; ricette CDP in `cdp_recipes.json` |
-| `externals/` | external (per ora vuoto) |
+| `externals/` | `cdp/`: copia locale dei programmi CDP8 usati dal pannello CDP (esclusa da git; su un PC nuovo va copiata a mano insieme al progetto, o basta CDP8 installato in `X:/Strumenti/CDP8`) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
 ## Rigenerare le patch
@@ -535,3 +549,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: **browser dei campioni** (`code/gp_browse.js`) al posto di replace: sorgenti Library, Project e Recent, filtro da tastiera, preview automatico su un buffer separato, caricamento con doppio clic, Load o Invio. Verificato in Max: navigazione con mouse e frecce, filtro, preview con forma d'onda, caricamento nel sampler A, Recent e Project aggiornati, copia del file in `data/samples/` salvando un preset, console pulita.
 - **08/12/2026**: browser: niente più "dictwrap: file not found" in console quando `data/browser.json` non esiste ancora (prima cartella non ancora aggiunta). Verificato in Max: console pulita.
 - **08/12/2026**: **pannello CDP** dei sampler (bottone **cdp**): 36 ricette CDP8 in 7 gruppi, varianti sober / unstable / extreme, confronto A/B, Keep e Discard; risultati in `data/samples/cdp/` con il log dei comandi. Motore in `code/gp_cdp.js` (`node.script`), ricette in `data/cdp_recipes.json`. Verificato in Max: Blur, Stutter, Cross con l'altro sampler, Tune sulla scala, varianti, A/B, Keep e Discard; da riga di comando tutte le ricette con le tre varianti su un pad lungo e su un rullante di 0.47 s (Grain reverse vuole un suono a grani). Sostituisce l'external `cdp.distort~`, tolto.
+- **08/12/2026**: copia locale dei programmi CDP8 in `externals/cdp/` (28 `.exe` usati dalle ricette, DLL e licenza; esclusa da git): il pannello CDP la usa prima dell'installazione su `X:`, così il progetto copiato su un altro PC Windows funziona anche senza CDP installato.
