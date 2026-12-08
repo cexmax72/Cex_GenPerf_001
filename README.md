@@ -12,7 +12,7 @@ Le tracce pilotano synth e drum sintetizzate, con motori a scelta, e drum sample
 
 ## Requisiti
 
-- Max 9.x: serve l'oggetto `[v8]` (JavaScript moderno), incluso in Max 9.
+- Max 9.x: serve l'oggetto `[v8]` (JavaScript moderno), incluso in Max 9. Provato con Max 9.2.2.
 - Opzionale: un'interfaccia audio DC-coupled (tipo Expert Sleepers ES-8) per mandare i CV all'Eurorack.
 - Opzionale: un Novation Launchpad Mini MK3 e un Melbourne Instruments Roto-Control come controller.
 - Opzionale: Node.js, solo per rigenerare le patch con `other/genera_patch.js`.
@@ -564,3 +564,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: verificati i campioni elaborati con il pannello CDP (render, Keep nel sampler, uso nella patch); roadmap aggiornata.
 - **08/12/2026**: pannello CDP, **catene** di ricette (**+** aggiunge un passo, fino a 6) e **×8**: 8 variazioni in una cartella da caricare come **kit** con Keep, con l'anteprima di ogni file. Verificato in Max: catena Blur › Stutter, ×8 con ascolto dei singoli file, Keep come kit (8 campioni nel sampler A), Discard del kit. Da riga di comando ×8 su tutte le 36 ricette (Grain reverse a parte).
 - **08/12/2026**: bottone **New** accanto al titolo per ripartire da capo (tracce, suoni, sampler, volumi, scala e BPM come all'apertura; i preset salvati restano); nel browser dei campioni la **rotellina** del mouse scorre la lista. Verificato in Max: New dopo aver cambiato pattern, mute, Root, Scale, motore e modalità del sampler riporta tutto all'inizio; rotellina a 3 righe per scatto.
+- **08/12/2026**: provato con **Max 9.2.2**: il progetto si apre senza errori, il pannello CDP fa il render. Se un render fallisce, l'errore completo (con lo stack) finisce in `data/cdp_tmp/last_error.txt`.

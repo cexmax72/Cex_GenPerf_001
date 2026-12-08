@@ -287,3 +287,4 @@ node other/genera_patch.js
 - 08/12/2026: campioni CDP verificati; roadmap del README aggiornata (CDP e accordi fatti, fase 4 CDP aperta).
 - 08/12/2026: CDP fase 4: catene e kit ×8 (`job` via Dict `gp_cdpjob`, `runRecipe()`/`render()`/`vary()` in gp_cdp.js, `chain`/`kit` in gp_cdpui.js), test CLI `chain`; seed CDP 1–250; stutter con silenzio 0 coerente.
 - 08/12/2026: New (`newproject()` in gp_preset.js, `newstate` in gp_engine.js e gp_smp.js); `onwheel()` in gp_browse.js (Max dà circa 0.2 per scatto: × 15 = 3 righe).
+- 08/12/2026: Max 9.2.2: progetto verificato. gp_cdp.js scrive l'errore di un `job` (stack + JSON) in `data/cdp_tmp/last_error.txt`; al primo avvio dopo l'aggiornamento un render ha dato un `cdp_error` vuoto ("Error"), non ripetuto dopo il riavvio.

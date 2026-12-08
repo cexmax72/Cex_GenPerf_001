@@ -425,7 +425,10 @@ if (maxApi) {
 			const res = await render(job, recipes, s => RESP('cdp_status', 'running ' + s + '...'));
 			if (res.dir) RESP('cdp_kit', maxPath(res.dir), +res.secs.toFixed(1), res.files.length);
 			else RESP('cdp_done', maxPath(res.file), +res.secs.toFixed(1), +res.dur.toFixed(2));
-		} catch (e) { RESP('cdp_error', String(e.message || e).replace(/\s+/g, ' ').slice(0, 300)); }
+		} catch (e) {
+			try { fs.writeFileSync(path.join(ROOT, 'data', 'cdp_tmp', 'last_error.txt'), String(e && e.stack || e) + '\n' + JSON.stringify(e)); } catch (_) {}
+			RESP('cdp_error', String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 300));
+		}
 		busy = false;
 	});
 	// discard: un .wav (con il suo .txt) o una cartella di kit, solo dentro data/samples/cdp
