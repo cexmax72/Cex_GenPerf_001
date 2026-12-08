@@ -130,7 +130,7 @@ class Patcher {
 		return this.add(b, pres);
 	}
 	// live.gain~ orizzontale (mono o stereo), in dB
-	gain(name, short, x, y, pres, init = -12, ch = 1) {
+	gain(name, short, x, y, pres, init = -6, ch = 1) {
 		const sig = new Array(ch).fill('signal');
 		return this.add({ maxclass: 'live.gain~', numinlets: ch, numoutlets: ch + 3, outlettype: sig.concat(['', 'float', 'list']),
 			channels: ch, orientation: 1, showname: 0, shownumber: 1, parameter_enable: 1,
@@ -847,8 +847,8 @@ function main() {
 	// ---- voci + CV ----
 	const rev = P.obj('route 1 2 3 4 5 6 7 8', 20, 340);
 	P.link(eng, 0, rev, 0);
-	// master stereo, come i volumi delle tracce: -12 dB (circa 0.25)
-	const master = P.hint(P.gain('master', 'Master', 20, 600, [960, 8, 128, 36], -12, 2), HINTS.master);
+	// master stereo, come i volumi delle tracce: -6 dB (circa 0.5)
+	const master = P.hint(P.gain('master', 'Master', 20, 600, [960, 8, 128, 36], -6, 2), HINTS.master);
 	P.comment('Master', 120, 560, 60, [910, 14, 50, 20]);
 	const dac = P.ezdac(20, 640, [1094, 8, 40, 40]);
 	P.comment('Audio on/off', 70, 652, 100);

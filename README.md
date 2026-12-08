@@ -60,7 +60,7 @@ Dall'alto in basso:
 
 | Zona | Contenuto |
 |---|---|
-| barra in alto | **Play**, **BPM**, **reset**; **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -12 dB, circa 0.25) e audio on/off |
+| barra in alto | **Play**, **BPM**, **reset**; **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo traccia 3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
@@ -83,8 +83,8 @@ Il pannello è diviso in tre zone.
   Un clic sulla riga seleziona la traccia.
 - **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead, nel modulo Rhythm. Lo stesso script, in vista `mod`, disegna l'anteprima della modulazione nel modulo Modulation.
 - **Sampler** (tracce 7 e 8): il pannello del sampler compare nel modulo Sound quando selezioni la traccia. Vedi [Sampler](#sampler-gpsmp).
-- **Volumi**: un `live.gain~` per traccia (da -70 a +6 dB, iniziale -12 dB) accanto alla sua riga, con il meter del livello. Va al Master e al mix che il sampler può registrare.
-- **Master**: `live.gain~` stereo (da -70 a +6 dB, iniziale -12 dB), come i volumi delle tracce.
+- **Volumi**: un `live.gain~` per traccia (da -70 a +6 dB, iniziale -6 dB) accanto alla sua riga, con il meter del livello. Va al Master e al mix che il sampler può registrare.
+- **Master**: `live.gain~` stereo (da -70 a +6 dB, iniziale -6 dB), come i volumi delle tracce.
 - **Controlli**: `live.dial` di ritmo e melodia nel modulo Rhythm, più `live.tab` per root e scala e la tastiera **Notes**. I tre moduli agiscono sulla traccia selezionata.
 - Tutta l'interfaccia (etichette, menu, testi grafici) è in **inglese**; la documentazione resta in italiano.
 
@@ -551,3 +551,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: **pannello CDP** dei sampler (bottone **cdp**): 36 ricette CDP8 in 7 gruppi, varianti sober / unstable / extreme, confronto A/B, Keep e Discard; risultati in `data/samples/cdp/` con il log dei comandi. Motore in `code/gp_cdp.js` (`node.script`), ricette in `data/cdp_recipes.json`. Verificato in Max: Blur, Stutter, Cross con l'altro sampler, Tune sulla scala, varianti, A/B, Keep e Discard; da riga di comando tutte le ricette con le tre varianti su un pad lungo e su un rullante di 0.47 s (Grain reverse vuole un suono a grani). Sostituisce l'external `cdp.distort~`, tolto.
 - **08/12/2026**: copia locale dei programmi CDP8 in `externals/cdp/` (28 `.exe` usati dalle ricette, DLL e licenza; esclusa da git): il pannello CDP la usa prima dell'installazione su `X:`, così il progetto copiato su un altro PC Windows funziona anche senza CDP installato.
 - **08/12/2026**: Roto-Control: sulla traccia 3 (synth polifonico) la manopola 8 della pagina sound 2 controlla **chord** al posto di lock; sulle altre tracce resta lock. Il nome sul display diventa `Lock/Chd`: per vederlo reimporta `data/roto_setup.json` in ROTO-SETUP (la mappatura funziona anche senza reimportare). Schema `media/roto_mappatura.svg` aggiornato.
+- **08/12/2026**: volumi delle 8 tracce e Master partono da **-6 dB** (prima -12 dB). I preset salvati prima mantengono i volumi che avevano.
