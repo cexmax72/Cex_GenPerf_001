@@ -290,7 +290,7 @@ function voice(name, title, desc) {
 const NPOLY = 8;
 function polyVoice() {
 	const P = new Patcher([140, 140, 700, 420]);
-	header(P, 'gp.poly~', 'Polyphonic synth (MC): ' + NPOLY + ' voices of gen~ gp_synth (engines VA, FM, Pluck, Macro) in mc.gen~, voice allocation in gp_poly.js. Argument mono: single notes always on voice 1 (glide), chords on free voices.');
+	header(P, 'gp.poly~', 'Polyphonic synth (MC): ' + NPOLY + ' voices of gen~ gp_synth (engines VA, FM, Pluck, Macro, FM6) in mc.gen~, voice allocation in gp_poly.js. Argument mono: single notes always on voice 1 (glide), chords on free voices.');
 	const inl = P.inlet(20, 60, 'note / notes / gate / mod / engine / sound parameters / m_*');
 	const al = P.obj('v8 gp_poly.js #1', 20, 120);
 	P.link(inl, 0, al, 0);
@@ -484,14 +484,15 @@ const TRACKS = [
 const GROUPS = [
 	['Rhythm', [['len', 'steps', 1, 32], ['hits', 'hits', 0, 32], ['rot', 'rotate', 0, 31],
 		['prob', 'prob %', 0, 100], ['div', 'div', 1, 16], ['gate', 'gate %', 1, 100]]],
-	['Melody', [['oct', 'octave', 0, 9], ['range', 'range', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100], ['chord', 'chord', 1, 4]]]
+	['Melody', [['oct', 'octave', 0, 9], ['range', 'range', 0, 24], ['loop', 'loop', 2, 16], ['lock', 'lock', 0, 100], ['chord', 'chord', 1, 4],
+		['arp', 'arp', 0, 6, { enum: ['off', 'up', 'down', 'up/dn', 'rand', 'up x2', 'u/d x2'] }]]]
 ];
 // valori della traccia selezionata che il motore manda al pannello (d <nome> ...); m1d..m5a = matrice di modulazione
-const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'chord', 'mod', 'ratei',
+const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'chord', 'arp', 'mod', 'ratei',
 	'm1d', 'm2d', 'm3d', 'm4d', 'm5d', 'm1a', 'm2a', 'm3a', 'm4a', 'm5a'];
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const SCALE_NAMES = ['chrom', 'major', 'minor', 'dorian', 'phryg', 'pent M', 'pent m', 'harm', 'whole', 'custom'];
-const MOD_NAMES = ['S&H', 'random', 'LFO', 'ramp', 'env'];
+const MOD_NAMES = ['S&H', 'random', 'LFO', 'ramp', 'env', 'steps'];
 // rate della mod a tempo (stesso ordine di RATES in gp_engine.js): 1/16 ... 4 battute
 const RATE_NAMES = ['1/16', '1/8', '3/16', '1/4', '3/8', '1/2', '3/4', '1/1', '3/2', '2/1', '3/1', '4/1'];
 const GREY = [0.6, 0.6, 0.6, 1];
@@ -513,12 +514,14 @@ const HINTS = {
 	loop: 'Length of the melodic phrase in notes (bits of the Turing register)',
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
 	chord: 'Chord: notes per hit, stacked in thirds of the scale (1 = single note). Synth tracks 1-3 only',
+	arp: 'Arpeggiator (synth tracks 1-3): each hit plays the next note of the chord instead of the whole chord, a new chord at every turn · up, down, up/dn, rand, up x2 and u/d x2 (two octaves)',
 	A: 'Start (one-shot) · Slice: which slice or kit sample plays, see Play (slice, kit) · Position (grain, wave)',
 	B: 'Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)',
 	C: 'Attack · Density 1-100 grains/s (grain)',
 	D: 'Release · Spray, random position (grain)',
 	smptune: 'Transpose the sample in semitones',
-	mod: 'Modulation source of the selected track (3rd CV)',
+	mod: 'Modulation source of the selected track (3rd CV): S&H on the hits, slow random, LFO, ramp over the pattern, envelope on the hits, steps (16 values you draw, one cycle = rate)',
+	modview: 'Preview of the modulation source · with steps: click or drag to draw the 16 values',
 	ratei: 'Rate of the modulation source, in time (1/1 = one bar)',
 	slotd: 'Destination of this modulation slot',
 	slota: 'Amount of this slot: -100..100 % of the destination range',
@@ -532,6 +535,10 @@ const HINTS = {
 	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
 	engine: 'Engine of the selected track: each engine keeps its own settings',
 	rotopage: 'Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
+	fxtype: 'FX of the selected track, after the voice: LP ladder, HP, BP and notch filters, crush (bits and sample rate), fold, wrap and drive (ideas from PreenFM2)',
+	fxa: 'FX Amount: cutoff of the filters · bits of crush · input gain of fold, wrap and drive',
+	fxb: 'FX Shape: resonance of the filters · sample-rate reduction of crush · offset (asymmetry) of fold, wrap and drive',
+	fxmix: 'FX Mix: 0 = dry voice, 1 = only the effect',
 	rotolabels: 'Knobs 1-8 of the Roto-Control on the current page for the selected track (the Roto-Control display shows fixed names such as Snd 1)',
 	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
@@ -607,6 +614,25 @@ function soundPanel(P, voices, eng) {
 			py += 20;
 		});
 	});
+}
+
+// Slot FX di una traccia: gen~ gp_fx (code/gp_fx.genexpr) e i controlli fx<t>_type|a|b|mix in fondo
+// al modulo Sound, uno strato per traccia (gp_sound.js mostra quello della traccia selezionata)
+const FX_TYPES = ['off', 'LP ladder', 'HP', 'BP', 'notch', 'crush', 'fold', 'wrap', 'drive'];
+function fxSlot(P, i, x) {
+	const t = i + 1, n = 'fx' + t + '_', X = SX + 8, Y = MOD_Y + 208;
+	const gen = P.obj('gen~ gp_fx', x, 415);
+	const first = P.boxes.length;
+	P.name(P.comment('FX', x, 1000, 30, [X, Y + 14, 26, 20]), n + 'label');
+	const ty = P.hint(P.menu(n + 'type', FX_TYPES, x, 1030, [X + 26, Y + 15, 96, 18], 0), HINTS.fxtype);
+	const ctl = [[ty, 'type']];
+	[['a', 'Amount', 0.5, HINTS.fxa], ['b', 'Shape', 0, HINTS.fxb], ['mix', 'Mix', 1, HINTS.fxmix]].forEach(([k, lab, init, h], j) => {
+		const d = P.hint(P.dial(n + k, lab, 0, 1, x + j * 50, 1060, [X + 140 + j * 54, Y, 44, 48], { float: true, init, color: TEAL }), h);
+		ctl.push([d, k === 'mix' ? 'fxmix' : k]);
+	});
+	ctl.forEach(([o, m], j) => { const pp = P.obj('prepend ' + m, x + j * 35, 1120 + j * 22); P.link(o, 0, pp, 0); P.link(pp, 0, gen, 0); });
+	for (const b of P.boxes.slice(first)) if (b.box.presentation) b.box.hidden = 1;
+	return gen;
 }
 
 function samplerPanel(P, i, label, v, st, lb, eng) {
@@ -818,11 +844,11 @@ function main() {
 			P.panel([2300 + j * 160, 20, 150, 100], [x, MOD_Y, MOD_W, MOD_H]);
 			P.comment(title, 2300 + j * 160, 130, 150, [x + 8, MOD_Y + 4, MOD_W - 16, 20]);
 		});
-	const ring = P.v8ui('gp_ring.js', 0, [1410, 20, 230, 264], [RX + 8, MOD_Y + 28, 210, 232]);
+	const ring = P.v8ui('gp_ring.js', 1, [1410, 20, 230, 264], [RX + 8, MOD_Y + 28, 210, 232]);
 	P.link(eng, 1, ov, 0); P.link(eng, 1, ring, 0); P.link(ov, 0, eng, 0);
 	// anteprima della modulazione: stessa v8ui in vista "mod", sopra la matrice del pannello Modulation
-	const modv = P.v8ui('gp_ring.js', 0, [1410, 300, 230, 64], [MX + 8, MOD_Y + 54, 434, 64]);
-	P.link(eng, 1, modv, 0);
+	const modv = P.hint(P.v8ui('gp_ring.js', 1, [1410, 300, 230, 64], [MX + 8, MOD_Y + 54, 434, 64]), HINTS.modview);
+	P.link(eng, 1, modv, 0); P.link(modv, 0, eng, 0);   // sorgente steps: modseq <passo> <valore>
 	const mvb = P.obj('loadbang', 1650, 260);
 	const mvm = P.msg('view mod', 1650, 290);
 	P.link(mvb, 0, mvm, 0); P.link(mvm, 0, modv, 0);
@@ -841,11 +867,11 @@ function main() {
 	// modulo Rhythm: a destra del cerchio le manopole di ritmo e melodia, 4 per riga, sotto la tastiera
 	const DX = RX + 226, DY = MOD_Y + 28;
 	let gx = 760;
-	GROUPS.flatMap(([, params]) => params).forEach(([name, label, lo, hi], i) => {
+	GROUPS.flatMap(([, params]) => params).forEach(([name, label, lo, hi, opts], i) => {
 		ui[name] = P.hint(P.dial(name, label, lo, hi, gx + i * 60, 450,
-			[DX + (i % 4) * 54, DY + Math.floor(i / 4) * 54, 44, 48]), HINTS[name]);
+			[DX + (i % 4) * 54, DY + Math.floor(i / 4) * 54, 44, 48], opts), HINTS[name]);
 	});
-	gx += 11 * 60 + 20;
+	gx += 12 * 60 + 20;
 	// tastiera: le note accese sono la scala della melodia (globale)
 	P.comment('Notes of the scale (click to add / remove)', gx, 420, 300, [DX, DY + 164, 216, 20], { textcolor: GREY, fontsize: 10.0 });
 	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 250, 48], [DX, DY + 184, 216, 48]), HINTS.keys);
@@ -893,7 +919,8 @@ function main() {
 		voices.push(v);
 		P.link(rev, i, v, 0);
 		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [1146, ry + 1, 100, 31]), HINTS.vol);
-		P.link(v, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
+		const fx = fxSlot(P, i, x);   // slot FX della traccia, fra la voce e il volume
+		P.link(v, 0, fx, 0); P.link(fx, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);
 		P.link(g, 0, mixs, 0);
@@ -917,11 +944,12 @@ function main() {
 }
 
 polyVoice().save('gp.poly~.maxpat');
-voice('gp_synth', 'gp.synth~', 'Mono synth (gen~ gp_synth): engines VA, FM, Pluck, Macro, with glide and ADSR. Mod matrix: m_<engine>_<param>.').save('gp.synth~.maxpat');
+voice('gp_synth', 'gp.synth~', 'Mono synth (gen~ gp_synth): engines VA, FM, Pluck, Macro, FM6, with glide and ADSR. Mod matrix: m_<engine>_<param>.').save('gp.synth~.maxpat');
 voice('gp_kick', 'gp.kick~', 'Kick (gen~ gp_kick): engines 808, 909, FM. Mod matrix: m_<engine>_<param>.').save('gp.kick~.maxpat');
 voice('gp_snare', 'gp.snare~', 'Snare (gen~ gp_snare): engines 808, 909, Clap. Mod matrix: m_<engine>_<param>.').save('gp.snare~.maxpat');
 voice('gp_hat', 'gp.hat~', 'Hihat (gen~ gp_hat): engines 808, Noise, FM. Mod matrix: m_<engine>_<param>.').save('gp.hat~.maxpat');
 gendsp('gp_smp', 3);
+gendsp('gp_fx', 1);
 gendsp('gp_synth', 1);
 gendsp('gp_kick', 1);
 gendsp('gp_snare', 1);

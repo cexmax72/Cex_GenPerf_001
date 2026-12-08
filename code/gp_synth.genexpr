@@ -1,5 +1,5 @@
 // gp_synth.genexpr - Cex_GenPerf_001
-// Voce synth mono (codebox di gen~) con 4 motori scelti da "engine": 0 VA, 1 FM, 2 Pluck, 3 Macro.
+// Voce synth mono (codebox di gen~) con 5 motori scelti da "engine": 0 VA, 1 FM, 2 Pluck, 3 Macro, 4 FM6.
 // Il generatore other/genera_patch.js la inserisce in patchers/gp_synth.gendsp e sostituisce:
 //   @PARAMS     i Param di tutti i motori (tabella other/gp_sounds_def.js) e i loro amount m_<id>_<nome>
 //   @EFF <id>   i valori effettivi x_<nome> = parametro + amount × mod sulla scala del parametro
@@ -32,7 +32,7 @@ Param glen(100);
 History ltrig(0), gtime(0), nsm(48), aenv(0), stage(0), amp(1);
 History ph1(0), ph2(0), ph3(0), ph4(0), ph5(0), ph6(0);
 History ic1(0), ic2(0), fa1(0), fa2(0), fb1(0), fb2(0);
-History ienv(0), lo4(0), lo2(0), ecnt(0), elp(0), lpz(0), lpz2(0);
+History ienv(0), lo4(0), lo2(0), ecnt(0), elp(0), lpz(0), lpz2(0), q3(0), q4(0);
 Delay str(9600);
 Delay str2(9600);
 Delay pdl(9600);
@@ -167,7 +167,7 @@ if (engine < 0.5) {
 	lpz2 = lpz2 + (y2 - lpz2) * dc;
 	str2.write(exc + lpz2 * gl2);
 	s = tanh((y1 + y2) * 0.6) * aenv * 0.7;
-} else {
+} else if (engine < 3.5) {
 	// ---- Macro: 5 modelli con Timbre / Harmonics / Morph, poi passa-basso ----
 	@EFF mc
 	@COMMON
@@ -240,6 +240,56 @@ if (engine < 0.5) {
 	kq = 2 - 1.96 * x_reso;
 	@SVF
 	s = tanh(lp) * aenv * 0.5;
+} else {
+	// ---- FM6: 6 operatori sinusoidali, 28 algoritmi (tabella di routing del PreenFM2, Xavier Hosxe, GPL v3) ----
+	// e<m><p> = l'operatore m modula l'operatore p; k<n> = l'operatore n è una portante udibile.
+	// Gli archi verso un operatore con numero più alto (3>4, 4>6) usano il campione precedente (q3, q4).
+	// Feedback sull'operatore in cima: 3 (algoritmi 1-2), 4 (3-6), 6 (7-28).
+	@EFF f6
+	x_glide = 0;
+	@COMMON
+	ienv = ienv * exp(-6.9 / mstosamps(x_idec));
+	ix = x_index * ienv;   // l'indice segue sempre il suo inviluppo (I.Decay lungo = quasi statico)
+	ph1 = wrap(ph1 + f * x_r1 / samplerate, 0, 1);
+	ph2 = wrap(ph2 + f * x_r2 / samplerate, 0, 1);
+	ph3 = wrap(ph3 + f * x_r3 / samplerate, 0, 1);
+	ph4 = wrap(ph4 + f * x_r4 / samplerate, 0, 1);
+	ph5 = wrap(ph5 + f * x_r5 / samplerate, 0, 1);
+	ph6 = wrap(ph6 + f * x_r6 / samplerate, 0, 1);
+	al = x_algo;
+	e21 = al == 1 || al == 3 || al == 5 || al == 7 || al == 8 || al == 9 || al == 10 || al == 11 || al == 12 || al == 13 || al == 14 || al == 15 || al == 16 || al == 17 || al == 18 || al == 19 || al == 22 || al == 24;
+	e31 = al == 1 || al == 2 || al == 3 || al == 4 || al == 8 || al == 9 || al == 17 || al == 18 || al == 20 || al == 21;
+	e32 = al == 1 || al == 2 || al == 4 || al == 5 || al == 11 || al == 14 || al == 19 || al == 20 || al == 21;
+	e34 = al == 3;
+	e41 = al == 3 || al == 6 || al == 8 || al == 18;
+	e42 = al == 4 || al == 5 || al == 6;
+	e43 = al == 4 || al == 5 || al == 6 || al == 7 || al == 10 || al == 12 || al == 13 || al == 15 || al == 16 || al == 17 || al == 24 || al == 25 || al == 26;
+	e46 = al == 7;
+	e51 = al == 17;
+	e53 = al == 13 || al == 15;
+	e54 = al == 9 || al == 10 || al == 11 || al == 14 || al == 16 || al == 18 || al == 20 || al == 24 || al == 26;
+	e63 = al == 15 || al == 22 || al == 23;
+	e64 = al == 14 || al == 16 || al == 19 || al == 20 || al == 21 || al == 22 || al == 23;
+	e65 = al == 7 || al == 8 || al == 9 || al == 10 || al == 11 || al == 12 || al == 13 || al == 17 || al == 18 || al == 19 || al == 21 || al == 22 || al == 23 || al == 25 || al == 28;
+	k1 = 1;
+	k2 = al == 2 || al == 4 || al == 6 || al == 20 || al == 21 || al == 23 || al == 25 || al == 26 || al == 27 || al == 28;
+	k3 = al == 6 || al == 7 || al == 10 || al == 12 || al == 13 || al == 15 || al == 16 || al == 22 || al == 23 || al == 24 || al == 25 || al == 26 || al == 27 || al == 28;
+	k4 = al == 9 || al == 11 || al == 14 || al == 19 || al == 20 || al == 21 || al == 22 || al == 23 || al == 27 || al == 28;
+	k5 = al == 7 || al == 8 || al == 12 || al == 19 || al == 21 || al == 22 || al == 23 || al == 25 || al == 27 || al == 28;
+	k6 = al == 24 || al == 26 || al == 27;
+	fop = al <= 2 ? 3 : (al <= 6 ? 4 : 6);
+	fbt = x_fb * 3 * 0.5 * (lo4 + lo2);
+	o6 = sin(twopi * ph6 + ix * e46 * q4 + (fop == 6) * fbt);
+	o5 = sin(twopi * ph5 + ix * e65 * o6);
+	o4 = sin(twopi * ph4 + ix * (e54 * o5 + e64 * o6 + e34 * q3) + (fop == 4) * fbt);
+	o3 = sin(twopi * ph3 + ix * (e43 * o4 + e53 * o5 + e63 * o6) + (fop == 3) * fbt);
+	o2 = sin(twopi * ph2 + ix * (e32 * o3 + e42 * o4));
+	o1 = sin(twopi * ph1 + ix * (e21 * o2 + e31 * o3 + e41 * o4 + e51 * o5));
+	q3 = o3;
+	q4 = o4;
+	lo2 = lo4;
+	lo4 = fop == 3 ? o3 : (fop == 4 ? o4 : o6);
+	s = (o1 + k2 * o2 + k3 * o3 + k4 * o4 + k5 * o5 + k6 * o6) / (1 + k2 + k3 + k4 + k5 + k6) * aenv * 0.6;
 }
 
 out1 = s * amp;

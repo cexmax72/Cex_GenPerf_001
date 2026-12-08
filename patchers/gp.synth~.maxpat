@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Mono synth (gen~ gp_synth): engines VA, FM, Pluck, Macro, with glide and ADSR. Mod matrix: m_<engine>_<param>.",
+					"text": "Mono synth (gen~ gp_synth): engines VA, FM, Pluck, Macro, FM6, with glide and ADSR. Mod matrix: m_<engine>_<param>.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

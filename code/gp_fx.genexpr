@@ -1,0 +1,76 @@
+// gp_fx.genexpr - Cex_GenPerf_001
+// Slot FX di una traccia (codebox di gen~), fra la voce e il volume. Il generatore other/genera_patch.js
+// lo inserisce in patchers/gp_fx.gendsp: modifica questo file e rigenera.
+// Idea dagli effetti per timbro di PreenFM2 (Xavier Hosxe, GPL v3); implementazione propria.
+//
+// Param type: 0 off · 1 LP ladder (4 poli, saturato) · 2 HP · 3 BP · 4 notch (SVF a 2 poli)
+//             5 crush (bit e campionamento) · 6 fold · 7 wrap · 8 drive (tanh)
+// Param a:    filtri = frequenza (20 Hz .. 20 kHz, esponenziale) · crush = bit (16 .. 2)
+//             fold / wrap / drive = guadagno di ingresso (1 .. 11, drive 1 .. 21)
+// Param b:    filtri = risonanza · crush = riduzione del campionamento (1 .. 32) · fold / wrap / drive = offset
+// Param fxmix: 0 = segnale originale, 1 = solo effetto (non "mix": è il nome di un operatore di gen~)
+//
+// in1 audio della voce   out1 audio
+
+Param type(0);
+Param a(0.5);
+Param b(0);
+Param fxmix(1);
+
+History sa(0.5), sb(0), sm(1);
+History l1(0), l2(0), l3(0), l4(0);
+History v1(0), v2(0);
+History hold(0), cnt(0);
+
+// parametri levigati (niente scatti girando le manopole)
+sa = sa + (a - sa) * 0.002;
+sb = sb + (b - sb) * 0.002;
+sm = sm + (fxmix - sm) * 0.002;
+
+// variabili locali dichiarate prima dei blocchi
+g = 0; k = 0; u = 0; r = 0; h = 0; hp = 0; bp = 0; lp = 0; n = 0; q = 0;
+x = in1;
+t = floor(type + 0.5);
+wet = x;
+
+freq = min(20 * pow(2, sa * 10), samplerate * 0.45);
+
+if (t == 1) {
+	// ladder a 4 poli con tanh nel ritorno (risonanza fino all'auto-oscillazione)
+	g = 1 - exp(-twopi * freq / samplerate);
+	k = sb * 3.9;
+	u = tanh(x - k * l4);
+	l1 = l1 + g * (u - l1);
+	l2 = l2 + g * (l1 - l2);
+	l3 = l3 + g * (l2 - l3);
+	l4 = l4 + g * (l3 - l4);
+	wet = l4 * (1 + k * 0.5);
+} else if (t >= 2 && t <= 4) {
+	// SVF TPT (trapezoidale): hp, bp, notch
+	g = tan(pi * freq / samplerate);
+	r = 1 - sb * 0.98;
+	h = 1 / (1 + 2 * r * g + g * g);
+	hp = (x - (2 * r + g) * v1 - v2) * h;
+	bp = g * hp + v1;
+	v1 = g * hp + bp;
+	lp = g * bp + v2;
+	v2 = g * bp + lp;
+	if (t == 2) wet = hp;
+	else if (t == 3) wet = bp * 2 * r;
+	else wet = x - 2 * r * bp;
+} else if (t == 5) {
+	// crusher: meno bit e campioni tenuti per n passi
+	n = 1 + floor(sb * 31);
+	cnt = cnt + 1;
+	if (cnt >= n) { cnt = 0; hold = x; }
+	q = pow(2, 16 - sa * 14);
+	wet = floor(hold * q + 0.5) / q;
+} else if (t == 6) {
+	wet = dcblock(fold(x * (1 + sa * 10) + sb, -1, 1));
+} else if (t == 7) {
+	wet = dcblock(wrap(x * (1 + sa * 10) + sb, -1, 1));
+} else if (t == 8) {
+	wet = dcblock(tanh(x * (1 + sa * 20) + sb)) * 0.8;
+}
+
+out1 = t == 0 ? x : mix(x, wet, sm);

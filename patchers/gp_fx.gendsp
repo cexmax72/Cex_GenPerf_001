@@ -1,0 +1,106 @@
+{
+	"patcher": {
+		"fileversion": 1,
+		"appversion": {
+			"major": 9,
+			"minor": 0,
+			"revision": 0,
+			"architecture": "x64",
+			"modernui": 1
+		},
+		"classnamespace": "dsp.gen",
+		"rect": [
+			100,
+			100,
+			820,
+			800
+		],
+		"default_fontsize": 12,
+		"gridsize": [
+			15,
+			15
+		],
+		"boxes": [
+			{
+				"box": {
+					"id": "obj-1",
+					"maxclass": "codebox",
+					"code": "// gp_fx.genexpr - Cex_GenPerf_001\n// Slot FX di una traccia (codebox di gen~), fra la voce e il volume. Il generatore other/genera_patch.js\n// lo inserisce in patchers/gp_fx.gendsp: modifica questo file e rigenera.\n// Idea dagli effetti per timbro di PreenFM2 (Xavier Hosxe, GPL v3); implementazione propria.\n//\n// Param type: 0 off · 1 LP ladder (4 poli, saturato) · 2 HP · 3 BP · 4 notch (SVF a 2 poli)\n//             5 crush (bit e campionamento) · 6 fold · 7 wrap · 8 drive (tanh)\n// Param a:    filtri = frequenza (20 Hz .. 20 kHz, esponenziale) · crush = bit (16 .. 2)\n//             fold / wrap / drive = guadagno di ingresso (1 .. 11, drive 1 .. 21)\n// Param b:    filtri = risonanza · crush = riduzione del campionamento (1 .. 32) · fold / wrap / drive = offset\n// Param fxmix: 0 = segnale originale, 1 = solo effetto (non \"mix\": è il nome di un operatore di gen~)\n//\n// in1 audio della voce   out1 audio\n\nParam type(0);\nParam a(0.5);\nParam b(0);\nParam fxmix(1);\n\nHistory sa(0.5), sb(0), sm(1);\nHistory l1(0), l2(0), l3(0), l4(0);\nHistory v1(0), v2(0);\nHistory hold(0), cnt(0);\n\n// parametri levigati (niente scatti girando le manopole)\nsa = sa + (a - sa) * 0.002;\nsb = sb + (b - sb) * 0.002;\nsm = sm + (fxmix - sm) * 0.002;\n\n// variabili locali dichiarate prima dei blocchi\ng = 0; k = 0; u = 0; r = 0; h = 0; hp = 0; bp = 0; lp = 0; n = 0; q = 0;\nx = in1;\nt = floor(type + 0.5);\nwet = x;\n\nfreq = min(20 * pow(2, sa * 10), samplerate * 0.45);\n\nif (t == 1) {\n\t// ladder a 4 poli con tanh nel ritorno (risonanza fino all'auto-oscillazione)\n\tg = 1 - exp(-twopi * freq / samplerate);\n\tk = sb * 3.9;\n\tu = tanh(x - k * l4);\n\tl1 = l1 + g * (u - l1);\n\tl2 = l2 + g * (l1 - l2);\n\tl3 = l3 + g * (l2 - l3);\n\tl4 = l4 + g * (l3 - l4);\n\twet = l4 * (1 + k * 0.5);\n} else if (t >= 2 && t <= 4) {\n\t// SVF TPT (trapezoidale): hp, bp, notch\n\tg = tan(pi * freq / samplerate);\n\tr = 1 - sb * 0.98;\n\th = 1 / (1 + 2 * r * g + g * g);\n\thp = (x - (2 * r + g) * v1 - v2) * h;\n\tbp = g * hp + v1;\n\tv1 = g * hp + bp;\n\tlp = g * bp + v2;\n\tv2 = g * bp + lp;\n\tif (t == 2) wet = hp;\n\telse if (t == 3) wet = bp * 2 * r;\n\telse wet = x - 2 * r * bp;\n} else if (t == 5) {\n\t// crusher: meno bit e campioni tenuti per n passi\n\tn = 1 + floor(sb * 31);\n\tcnt = cnt + 1;\n\tif (cnt >= n) { cnt = 0; hold = x; }\n\tq = pow(2, 16 - sa * 14);\n\twet = floor(hold * q + 0.5) / q;\n} else if (t == 6) {\n\twet = dcblock(fold(x * (1 + sa * 10) + sb, -1, 1));\n} else if (t == 7) {\n\twet = dcblock(wrap(x * (1 + sa * 10) + sb, -1, 1));\n} else if (t == 8) {\n\twet = dcblock(tanh(x * (1 + sa * 20) + sb)) * 0.8;\n}\n\nout1 = t == 0 ? x : mix(x, wet, sm);\n",
+					"fontface": 0,
+					"fontname": "<Monospaced>",
+					"fontsize": 12,
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						60,
+						760,
+						640
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-2",
+					"maxclass": "newobj",
+					"text": "in 1",
+					"numinlets": 0,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						20,
+						20,
+						30,
+						22
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-3",
+					"maxclass": "newobj",
+					"text": "out 1",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						20,
+						720,
+						40,
+						22
+					]
+				}
+			}
+		],
+		"lines": [
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						0
+					],
+					"destination": [
+						"obj-3",
+						0
+					]
+				}
+			}
+		]
+	}
+}

@@ -62,7 +62,25 @@ const SOUNDS = {
 				['morph', 'Morph', 0, 1, 0.3, 1, 'lin', 'Morph: saw = sub, fold = sine/triangle, vowel = resonance, fm2 = feedback, sync = saw/square'],
 				['cut', 'Cutoff', 30, 16000, 8000, 3, 'oct', 'Low-pass cutoff (Hz)'],
 				['reso', 'Reso', 0, 1, 0.1, 1, 'lin', 'Low-pass resonance']
-			].concat(ENV) }
+			].concat(ENV) },
+			// FM6: routing dei 28 algoritmi dal PreenFM2 (Xavier Hosxe, GPL v3); niente glide (14 manopole)
+			{ id: 'f6', label: 'FM6', params: [
+				['algo', 'Algo', 1, 28, 1, 0, 'int',
+					'Algorithm 1-28 (PreenFM2 routing): 1-2 three operators, 3-6 four, 7-28 six; low numbers = deep stacks, 27 = additive'],
+				['r1', 'Ratio 1', 0.25, 16, 1, 1, 'oct', 'Frequency ratio of operator 1'],
+				['r2', 'Ratio 2', 0.25, 16, 2, 1, 'oct', 'Frequency ratio of operator 2'],
+				['r3', 'Ratio 3', 0.25, 16, 1, 1, 'oct', 'Frequency ratio of operator 3'],
+				['r4', 'Ratio 4', 0.25, 16, 3, 1, 'oct', 'Frequency ratio of operator 4'],
+				['r5', 'Ratio 5', 0.25, 16, 1, 1, 'oct', 'Frequency ratio of operator 5'],
+				['r6', 'Ratio 6', 0.25, 16, 4, 1, 'oct', 'Frequency ratio of operator 6'],
+				['index', 'Index', 0, 10, 2, 1, 'lin', 'Modulation index (brightness) of all modulators'],
+				['idec', 'I.Decay', 5, 20000, 600, 2, 'oct', 'Decay of the index envelope (ms): long = static timbre'],
+				['fb', 'Feedback', 0, 1, 0, 1, 'lin', 'Feedback of the top operator (3, 4 or 6, by algorithm)'],
+				['att', 'Attack', 0.5, 2000, 2, 2, 'oct', 'Amp envelope attack (ms)'],
+				['dec', 'Decay', 5, 5000, 300, 2, 'oct', 'Amp envelope decay (ms)'],
+				['sus', 'Sustain', 0, 1, 0.6, 1, 'lin', 'Amp envelope sustain level while the gate is open'],
+				['rel', 'Release', 5, 5000, 200, 2, 'oct', 'Amp envelope release after the gate (ms)']
+			] }
 		]
 	},
 	kick: {

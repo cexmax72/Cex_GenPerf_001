@@ -40,7 +40,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
-					"text": "Polyphonic synth (MC): 8 voices of gen~ gp_synth (engines VA, FM, Pluck, Macro) in mc.gen~, voice allocation in gp_poly.js. Argument mono: single notes always on voice 1 (glide), chords on free voices.",
+					"text": "Polyphonic synth (MC): 8 voices of gen~ gp_synth (engines VA, FM, Pluck, Macro, FM6) in mc.gen~, voice allocation in gp_poly.js. Argument mono: single notes always on voice 1 (glide), chords on free voices.",
 					"numinlets": 1,
 					"numoutlets": 0,
 					"patching_rect": [

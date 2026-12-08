@@ -4,11 +4,14 @@
 //   mod   anteprima della sorgente di modulazione (terzo CV), sopra la matrice del pannello Modulation
 //
 // Ingresso: i messaggi dell'outlet 1 di gp_engine.js
-//   d <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>   più   view ring|mod
+//   d <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>  |  seq <16 valori>  |  seqpos <0..15>
+//   più   view ring|mod
+// Vista mod con la sorgente steps: 16 barre da disegnare col mouse (clic e trascinamento).
+// Outlet 0: modseq <passo> <valore> verso gp_engine.js
 
 autowatch = 1;
 inlets = 1;
-outlets = 0;
+outlets = 1;
 
 mgraphics.init();
 mgraphics.relative_coords = 0;
@@ -26,7 +29,9 @@ function isHit(p, s) {   // identica a isHit() in gp_engine.js
 function rgba(t, a) { const c = COLORS[KIND[t - 1]]; return [c[0], c[1], c[2], a]; }
 // --------------------------------------
 
-const MOD_NAMES = ["S&H", "slow random", "LFO", "ramp", "envelope"];
+const MOD_NAMES = ["S&H", "slow random", "LFO", "ramp", "envelope", "steps"];
+const NSEQ = 16;
+let seqv = new Array(NSEQ).fill(0), seqpos = -1;
 // rate a tempo, come RATES in gp_engine.js (passi da 1/16 -> nome musicale)
 const RATES = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];
 const RATE_NAMES = ["1/16", "1/8", "3/16", "1/4", "3/8", "1/2", "3/4", "1/1", "3/2", "2/1", "3/1", "4/1"];
@@ -105,6 +110,7 @@ function paintMod(w, h) {
 		g.set_source_rgba(1, 1, 1, 0.05);
 		g.rectangle_rounded(2, my0, w - 4, mh, 4, 4);
 		g.fill();
+		if (P.mod === 5) { paintSeq(w, h); return; }
 		g.set_source_rgba(...rgba(t, 1));
 		g.set_line_width(1.5);
 		const N = 64;
@@ -120,6 +126,43 @@ function paintMod(w, h) {
 		g.show_text("mod: " + MOD_NAMES[P.mod] + "  ·  rate " + rateName(P.rate));
 	}
 }
+
+// sorgente steps: 16 barre (geometria condivisa con il mouse)
+function seqGeom(w, h) { const my0 = 4, mh = h - my0 - 18; return { x0: 6, bw: (w - 12) / NSEQ, y0: my0 + 3, bh: mh - 6 }; }
+function paintSeq(w, h) {
+	const g = mgraphics, t = selected;
+	const { x0, bw, y0, bh } = seqGeom(w, h);
+	for (let k = 0; k < NSEQ; k++) {
+		const x = x0 + k * bw, v = seqv[k];
+		g.set_source_rgba(1, 1, 1, k % 4 === 0 ? 0.1 : 0.05);
+		g.rectangle(x + 1, y0, bw - 2, bh);
+		g.fill();
+		g.set_source_rgba(...rgba(t, k === seqpos ? 1 : 0.7));
+		g.rectangle(x + 1, y0 + bh * (1 - v), bw - 2, Math.max(1, bh * v));
+		g.fill();
+		if (k === seqpos) { g.set_source_rgba(1, 1, 1, 0.9); g.rectangle(x + 1, y0 + bh + 1, bw - 2, 2); g.fill(); }
+	}
+	g.set_source_rgba(0.6, 0.6, 0.6, 1);
+	g.set_font_size(10);
+	g.move_to(4, h - 5);
+	g.show_text("mod: steps  ·  16 steps in " + rateName(P.rate) + "  ·  click / drag to draw");
+}
+function seqAt(x, y) {
+	const [w, h] = mgraphics.size;
+	const { x0, bw, y0, bh } = seqGeom(w, h);
+	const k = Math.floor((x - x0) / bw);
+	if (k < 0 || k >= NSEQ) return;
+	const v = Math.max(0, Math.min(1, 1 - (y - y0) / bh));
+	const q = Math.round(v * 100) / 100;
+	if (seqv[k] === q) return;
+	seqv[k] = q;
+	outlet(0, "modseq", k, q);
+	mgraphics.redraw();
+}
+function onclick(x, y) { if (view === "mod" && P.mod === 5) seqAt(x, y); }
+function ondrag(x, y, but) { if (but && view === "mod" && P.mod === 5) seqAt(x, y); }
+function seq(...v) { if (v.length === NSEQ) { seqv = v.map(Number); mgraphics.redraw(); } }
+function seqpos_(k) { seqpos = Math.round(k); if (view === "mod" && P.mod === 5) mgraphics.redraw(); }
 
 // pseudo-casuale deterministico, per un'anteprima stabile
 function prand(n) { const x = Math.sin(n * 12.9898 + selected * 78.233) * 43758.5453; return x - Math.floor(x); }
@@ -139,6 +182,7 @@ function modShape(i) {
 		}
 		case 2: { const ph = (i % r) / r; return 1 - Math.abs(2 * ph - 1); }
 		case 3: return (i % P.len) / Math.max(1, P.len - 1);
+		case 5: return seqv[Math.floor(i * NSEQ / r) % NSEQ];
 		case 4: { // inviluppo: salta a 1 sui colpi, decade
 			let v = 0;
 			for (let s = 0; s <= i; s++) v = isHit(P, s % P.len) ? 1 : v * (1 - 1 / r);
@@ -175,4 +219,5 @@ function onresize() { mgraphics.redraw(); }
 function list() {}
 function anything() {
 	if (messagename === "view") view_(arrayfromargs(arguments)[0]);
+	else if (messagename === "seqpos") seqpos_(arrayfromargs(arguments)[0]);
 }

@@ -48,8 +48,9 @@ Funziona solo su Windows: i programmi sono `.exe`. Evita percorsi con spazi per 
 - **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
 - Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata sulle **note accese della tastiera** (globale): le 9 scale preset (Scale) accendono i tasti partendo da Root, poi puoi aggiungere o togliere note e la scala diventa **custom**.
 - **Accordi** sulle tre tracce synth (1 Bass, 2 Lead, 3 Poly): `chord` = note per colpo (1–4), impilate per terze della scala a partire dalla nota della melodia (1 = nota singola, 3 = triade, 4 = settima). Con la scala chrom le "terze" sono toni interi: per accordi veri scegli una scala.
-- Terzo CV di **modulazione** con 5 sorgenti (S&H, random lento, LFO, rampa, inviluppo) e una **matrice** a 5 slot per traccia che la manda sui parametri del suono o del sequencer.
-- Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, chord 1, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
+- **Arpeggiatore** sulle stesse tracce: `arp` (off, up, down, up/dn, rand, up x2, u/d x2) suona le note dell'accordo una per colpo invece che insieme, su una o due ottave (con `chord` 1 e i modi x2 alterna la nota e la sua ottava). Ogni giro prende una nuova nota della melodia come base. Il pattern riparte quando finisce o quando cambi `arp` o `chord`.
+- Terzo CV di **modulazione** con 6 sorgenti (S&H, random lento, LFO, rampa, inviluppo, **steps**: step sequencer a 16 passi disegnato a mano) e una **matrice** a 5 slot per traccia che la manda sui parametri del suono o del sequencer.
+- Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, chord 1, arp off, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
 - Per ogni traccia: `mute`, `solo` e `rnd` per rimescolare ritmo e melodia. Il solo si può attivare su più tracce: suonano solo quelle in solo, e il mute ha comunque la precedenza. `reset` globale.
 
 ### Interfaccia
@@ -63,8 +64,8 @@ Dall'alto in basso:
 | barra in alto | **Play**, **BPM**, **reset**; **New** (si riparte da capo, con conferma), **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
-| modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
-| modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, Play, bar di registrazione; barra Load, Kit, Norm, CDP sopra la forma d'onda). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
+| modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord e arp (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
+| modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, Play, bar di registrazione; barra Load, Kit, Norm, CDP sopra la forma d'onda); in fondo lo **slot FX** della traccia (tipo, Amount, Shape, Mix). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
 | modulo **Modulation** | sorgente e rate del terzo CV della traccia selezionata, anteprima della forma d'onda, matrice a 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
 
@@ -137,7 +138,9 @@ Nei menu del sampler le destinazioni prendono il nome del parametro nella modali
 
 Per tutte le tracce ci sono anche tre destinazioni del sequencer: **Seq prob** (±100 % di probabilità), **Seq gate** (±100 % di durata del gate) e **Seq range** (±24 gradi di ampiezza melodica).
 
-La **sorgente** (S&H, random, LFO, ramp, env) e il **rate** (1/16 … 4/1) sono nella prima riga del pannello. Il rate è a tempo: `1/1` è una battuta, `4/1` quattro battute. È il periodo dell'LFO, il passo del random lento e il decadimento dell'inviluppo.
+La **sorgente** (S&H, random, LFO, ramp, env, steps) e il **rate** (1/16 … 4/1) sono nella prima riga del pannello. Il rate è a tempo: `1/1` è una battuta, `4/1` quattro battute. È il periodo dell'LFO, il passo del random lento, il decadimento dell'inviluppo e la durata dei 16 passi di steps.
+
+Con la sorgente **steps** l'anteprima diventa un editor: 16 barre da 0 a 1 che disegni con il mouse (clic o trascinamento), con il passo corrente sottolineato mentre suona. Ogni traccia ha i suoi 16 valori, salvati nei preset.
 
 ### Sampler: `gp.smp~`
 
@@ -246,8 +249,8 @@ Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di 
 
 | Traccia | Abstraction | Suono |
 |---|---|---|
-| 1–2 | `gp.poly~ mono` | synth a 8 voci (MC) con 4 motori (VA, FM, Pluck, Macro): la nota singola suona sempre sulla stessa voce, come un synth mono con glide; con `chord` > 1 suona accordi |
-| 3 | `gp.poly~` | synth **polifonico** a 8 voci (MC): `mc.gen~ gp_synth`, stessi 4 motori; accordi con `chord` |
+| 1–2 | `gp.poly~ mono` | synth a 8 voci (MC) con 5 motori (VA, FM, Pluck, Macro, FM6): la nota singola suona sempre sulla stessa voce, come un synth mono con glide; con `chord` > 1 suona accordi |
+| 3 | `gp.poly~` | synth **polifonico** a 8 voci (MC): `mc.gen~ gp_synth`, stessi 5 motori; accordi con `chord` |
 | 4 | `gp.kick~` | `gen~ gp_kick`: 3 motori (808, 909, FM) |
 | 5 | `gp.snare~` | `gen~ gp_snare`: 3 motori (808, 909, Clap) |
 | 6 | `gp.hat~` | `gen~ gp_hat`: 3 motori (808, Noise, FM) |
@@ -276,13 +279,15 @@ Ogni traccia ha il proprio motore e ogni motore tiene i propri valori, anche qua
 
 Passando il mouse su una manopola compare un tooltip con la spiegazione del parametro.
 
-I motori sono scritti in GenExpr (`code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr`). La tabella dei parametri è in `other/gp_sounds_def.js`. Non ci sono effetti, né sulle voci né sul mix.
+I motori sono scritti in GenExpr (`code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr`). La tabella dei parametri è in `other/gp_sounds_def.js`.
+
+**Slot FX** (`code/gp_fx.genexpr`): ogni traccia (anche i sampler) ha un effetto dopo la voce, prima del volume, nella riga **FX** in fondo al modulo Sound. Tipi: off, LP ladder, HP, BP, notch (filtri SVF con Amount = frequenza, Shape = risonanza), crush (Amount = bit, Shape = riduzione del sample rate), fold, wrap, drive (Amount = guadagno, Shape = asimmetria o colore). **Mix** dosa il segnale trattato. I preset salvano gli slot FX.
 
 #### Synth (tracce 1–3)
 
 ![Pannello Sound dei synth: motori VA, FM, Pluck e Macro](media/sound_synth.png)
 
-Tracce 1–2 mono con le note singole e polifoniche con gli accordi; traccia 3 sempre polifonica. Con **glide** (portamento; con gli accordi e sulla traccia 3 ogni voce scivola dalla sua nota precedente). Le ultime cinque manopole sono uguali per tutti i motori:
+Tracce 1–2 mono con le note singole e polifoniche con gli accordi; traccia 3 sempre polifonica. Con **glide** (portamento; con gli accordi e sulla traccia 3 ogni voce scivola dalla sua nota precedente). Le ultime cinque manopole sono uguali per tutti i motori (FM6 non ha Glide):
 
 - **Glide** (0–1000 ms, 0 = spento);
 - **Attack** (0.5–2000 ms), **Decay** (5–5000 ms), **Sustain** (0–1), **Release** (5–5000 ms): inviluppo d'ampiezza, aperto per la durata del gate.
@@ -295,6 +300,7 @@ La nota della traccia dà l'altezza.
 | **FM** | Algo (1–8) · Ratio 1 … Ratio 4 (0.25–16) · Index (0–10) · I.Env (quanto l'indice segue il suo inviluppo) · I.Decay (5–5000 ms) · Feedback (operatore 4) |
 | **Pluck** | Excite (0 burst di rumore, 1 plettro secco) · Color (200–16k Hz) · Damping · Ring (50–10000 ms) · Position (0–0.5) · Detune (0–30 cent, seconda corda) |
 | **Macro** | Model (saw, fold, vowel, fm2, sync) · Timbre · Harmonics · Morph (significato secondo il modello, vedi sotto) · Cutoff (30–16k Hz) · Reso |
+| **FM6** | Algo (1–28) · Ratio 1 … Ratio 6 (0.25–16) · Index (0–10) · I.Decay (5–20000 ms: lungo = timbro statico) · Feedback (operatore in cima: 3, 4 o 6) |
 
 Algoritmi FM (operatore 1 = portante principale, `>` = modula):
 
@@ -308,6 +314,41 @@ Algoritmi FM (operatore 1 = portante principale, `>` = modula):
 | 6 | 4 > 3, più 1 e 2 portanti |
 | 7 | 2 > 1, più 3 e 4 portanti |
 | 8 | additivo: 4 portanti |
+
+Algoritmi FM6: il routing dei 28 algoritmi del [PreenFM2](https://github.com/Ixox/preenfm2) di Xavier Hosxe (GPL v3). Operatore 1 sempre portante; `>` = modula.
+
+| Algo | Operatori | Schema | Portanti |
+|---|---|---|---|
+| 1 | 3 | 2 > 1, 3 > 1, 3 > 2 | 1 |
+| 2 | 3 | 3 > 2, 3 > 1 | 1, 2 |
+| 3 | 4 | 3 > 4, 2 > 1, 3 > 1, 4 > 1 | 1 |
+| 4 | 4 | 4 > 3, 4 > 2, 3 > 2, 3 > 1 | 1, 2 |
+| 5 | 4 | 4 > 3, 3 > 2, 4 > 2, 2 > 1 | 1 |
+| 6 | 4 | 4 > 3, 4 > 2, 4 > 1 | 1, 2, 3 |
+| 7 | 6 | 4 > 6, 2 > 1, 4 > 3, 6 > 5 | 1, 3, 5 |
+| 8 | 6 | 2 > 1, 3 > 1, 4 > 1, 6 > 5 | 1, 5 |
+| 9 | 6 | 2 > 1, 3 > 1, 6 > 5 > 4 | 1, 4 |
+| 10 | 6 | 2 > 1, 6 > 5 > 4 > 3 | 1, 3 |
+| 11 | 6 | 3 > 2 > 1, 6 > 5 > 4 | 1, 4 |
+| 12 | 6 | 2 > 1, 4 > 3, 6 > 5: tre coppie | 1, 3, 5 |
+| 13 | 6 | 2 > 1, 6 > 5, 4 > 3, 5 > 3 | 1, 3 |
+| 14 | 6 | 3 > 2 > 1, 5 > 4, 6 > 4 | 1, 4 |
+| 15 | 6 | 2 > 1, 4 > 3, 5 > 3, 6 > 3 | 1, 3 |
+| 16 | 6 | 2 > 1, 5 > 4, 6 > 4, 4 > 3 | 1, 3 |
+| 17 | 6 | 4 > 3, 6 > 5, 2 > 1, 3 > 1, 5 > 1 | 1 |
+| 18 | 6 | 6 > 5 > 4, 2 > 1, 3 > 1, 4 > 1 | 1 |
+| 19 | 6 | 3 > 2 > 1, 6 > 4, 6 > 5 | 1, 4, 5 |
+| 20 | 6 | 3 > 1, 3 > 2, 5 > 4, 6 > 4 | 1, 2, 4 |
+| 21 | 6 | 3 > 1, 3 > 2, 6 > 4, 6 > 5 | 1, 2, 4, 5 |
+| 22 | 6 | 2 > 1, 6 > 3, 6 > 4, 6 > 5 | 1, 3, 4, 5 |
+| 23 | 6 | 6 > 3, 6 > 4, 6 > 5 | 1, 2, 3, 4, 5 |
+| 24 | 6 | 5 > 4 > 3, 2 > 1 | 1, 3, 6 |
+| 25 | 6 | 4 > 3, 6 > 5 | 1, 2, 3, 5 |
+| 26 | 6 | 5 > 4 > 3 | 1, 2, 3, 6 |
+| 27 | 6 | additivo | tutti e 6 |
+| 28 | 6 | 6 > 5 | 1, 2, 3, 4, 5 |
+
+Gli archi verso un operatore con numero più alto (3 > 4 nell'algoritmo 3, 4 > 6 nel 7) usano il campione precedente. Index vale per tutti i modulatori e segue sempre il suo inviluppo (I.Decay).
 
 Modelli del motore Macro:
 
@@ -365,7 +406,8 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_launchpad.js` | controller Launchpad Mini MK3 |
 | `code/gp_roto.js` | controller Roto-Control (MIDI mode, CC) |
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
-| `code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori di synth e drum sintetiche, 3–4 per voce (inseriti in `patchers/gp_synth.gendsp`, …) |
+| `code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori di synth e drum sintetiche, 3–5 per voce (inseriti in `patchers/gp_synth.gendsp`, …) |
+| `code/gp_fx.genexpr` | slot FX per traccia: filtri, crush, fold, wrap, drive (inserito in `patchers/gp_fx.gendsp`) |
 | `code/gp_poly.js` | allocatore di voci delle tracce synth `gp.poly~` (v8, MC) |
 | `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
@@ -400,6 +442,8 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - [x] Campioni preparati con CDP8 per i sampler (pannello CDP: 36 ricette, Keep nel sampler, salvati nei preset)
 - [x] Accordi sui tre synth (`chord`, anche dal Roto-Control)
 - [x] CDP: catene di ricette e "Render ×8" per preparare un kit
+- [x] Idee da PreenFM2 (Xavier Hosxe, GPL v3): sorgente di modulazione **steps** (step sequencer a 16 passi), **arpeggiatore** per gli accordi dei synth, **slot FX** per traccia (filtri e distorsioni), motore **FM6** a 6 operatori con 28 algoritmi
+- [ ] Da PreenFM2, in futuro: accordature **Scala** (.scl) per la tastiera, **unison** con detune sui synth polifonici
 
 ## Controller hardware
 
@@ -531,6 +575,10 @@ Le **pagine** si scelgono con le **frecce < >** del Roto-Control, che cambiano b
 
 La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così quando cambi banco le manopole vanno subito sul valore giusto. Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli delle 4 pagine e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
 
+## Licenza
+
+Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public License versione 3** (vedi [LICENSE](LICENSE)): puoi usarlo, modificarlo e ridistribuirlo, e le versioni modificate che distribuisci devono restare sotto la stessa licenza. Alcune parti nascono da [PreenFM2](https://github.com/Ixox/preenfm2) di Xavier Hosxe (GPL v3); i programmi CDP8 usati dal pannello CDP hanno la loro licenza (LGPL 2.1).
+
 ## Cronologia
 
 - **05/12/2026**: scheletro del progetto; sequencer generativo a 8 tracce (pitch/gate/mod), 6 voci, uscite CV.
@@ -574,3 +622,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: sampler: in slice e kit la manopola A sceglie la fetta (**Slice** / **Sample**) e il nuovo selettore **Play** (fixed, step, note, random) decide quale fetta suona ogni nota; Load, Kit, Norm e CDP in una barra di bottoni sopra la forma d'onda; **New** spostato nella barra dei preset, con conferma (Sure?). I preset salvano anche Play. Verificato in Max: barra dentro il pannello, fixed (sempre la fetta della manopola), step (la fetta segue il passo), random, New con Sure? che si spegne dopo 2 s e doppio clic che riporta tutto all'inizio, console pulita.
 - **08/12/2026**: Roto-Control: la riga Roto-Control della patch mostra i nomi veri delle 8 manopole della pagina corrente (per synth, drum e sampler, con il motore e la modalità scelti), visto che il display in modo MIDI ha solo i nomi fissi del setup; lo schema del Roto-Control ha le righe del sampler per ogni modalità. Ricontrollate le pagine: rhythm, sound 1/2 e mod mappano i controlli giusti. Verificato in Max: synth VA, kick 808, sampler one-shot e slice, sound 2 con Loop/Chord e Loop/Lock, mod con Source e Rate, console pulita.
 - **08/12/2026**: provato con **Max 9.2.2**: il progetto si apre senza errori, il pannello CDP fa il render. Se un render fallisce, l'errore completo (con lo stack) finisce in `data/cdp_tmp/last_error.txt`.
+- **08/12/2026**: idee dal **PreenFM2** e repository sotto **GPL v3** (file `LICENSE`, sezione [Licenza](#licenza)). Nuova sorgente di modulazione **steps** (16 passi disegnati a mano nell'anteprima, con playhead), **arpeggiatore** `arp` per le tracce synth (6 modi), **slot FX** per ogni traccia (8 tipi fra filtri e distorsioni, `code/gp_fx.genexpr`), quinto motore synth **FM6** (6 operatori, 28 algoritmi con il routing del PreenFM2). Verificato in Max: editor degli steps e playhead, arp e chord impostati, riga FX su synth e sampler, FM6 con il pannello a 14 manopole e Algo 1–28, compilazione dei gen~ e console pulita in play. Da verificare a orecchio: arp, i tipi di FX e gli algoritmi FM6.

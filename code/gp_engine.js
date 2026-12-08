@@ -68,7 +68,8 @@ const LIMITS = {
 	oct:   [0, 9],    // ottava base (nota = 12 * oct + ...)
 	range: [0, 24],   // ampiezza melodica in gradi di scala (0 = nota fissa)
 	chord: [1, 4],    // note per colpo, impilate per terze nella scala (solo le tracce polifoniche, POLY)
-	mod:   [0, 4],    // sorgente mod: 0 S&H, 1 random lento, 2 LFO, 3 rampa, 4 inviluppo
+	arp:   [0, 6],    // arpeggiatore (tracce POLY): 0 off, 1 up, 2 down, 3 up/down, 4 random, 5 up 2 ottave, 6 up/down 2 ottave
+	mod:   [0, 5],    // sorgente mod: 0 S&H, 1 random lento, 2 LFO, 3 rampa, 4 inviluppo, 5 steps (16 passi disegnati)
 	rate:  [1, 64],   // velocità della sorgente mod (in passi)
 	mute:  [0, 1],
 	solo:  [0, 1]    // se almeno una traccia è in solo, suonano solo le tracce in solo
@@ -84,7 +85,7 @@ function rateIndex(v) {
 }
 
 // Valori di partenza: tutte le tracce uguali e vuote (nessun colpo, nessuna melodia, nessuna modulazione)
-const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, chord: 1, mod: 0, rate: 16, mute: 0, solo: 0 };
+const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, chord: 1, arp: 0, mod: 0, rate: 16, mute: 0, solo: 0 };
 
 // Matrice di modulazione: per ogni traccia 5 slot destinazione + amount. Le destinazioni sono i parametri
 // del suono della voce (mandati come m_<nome> alla voce) e alcuni parametri del sequencer (applicati qui).
@@ -95,7 +96,7 @@ const KIND = ["synth", "synth", "synth", "kick", "snare", "hat", "smp", "smp"];
 const POLY = [1, 1, 1, 0, 0, 0, 0, 0];
 const SMP = [0, 0, 0, 0, 0, 0, 1, 1];    // tracce con il sampler (ricevono stepnum)
 // <SOUNDS> generato da other/genera_patch.js (tabella other/gp_sounds_def.js): non modificare a mano
-const SOUND_DESTS = {"synth":[[["va_shape","Shape"],["va_detune","Detune"],["va_sub","Sub"],["va_noise","Noise"],["va_cut","Cutoff"],["va_reso","Reso"],["va_mode","Mode"],["va_fenv","F.Env"],["va_drive","Drive"],["va_glide","Glide"],["va_att","Attack"],["va_dec","Decay"],["va_sus","Sustain"],["va_rel","Release"]],[["fm_algo","Algo"],["fm_r1","Ratio 1"],["fm_r2","Ratio 2"],["fm_r3","Ratio 3"],["fm_r4","Ratio 4"],["fm_index","Index"],["fm_ienv","I.Env"],["fm_idec","I.Decay"],["fm_fb","Feedback"],["fm_glide","Glide"],["fm_att","Attack"],["fm_dec","Decay"],["fm_sus","Sustain"],["fm_rel","Release"]],[["pl_excite","Excite"],["pl_color","Color"],["pl_damp","Damping"],["pl_ring","Ring"],["pl_pos","Position"],["pl_detune","Detune"],["pl_glide","Glide"],["pl_att","Attack"],["pl_dec","Decay"],["pl_sus","Sustain"],["pl_rel","Release"]],[["mc_model","Model"],["mc_timbre","Timbre"],["mc_harm","Harmonics"],["mc_morph","Morph"],["mc_cut","Cutoff"],["mc_reso","Reso"],["mc_glide","Glide"],["mc_att","Attack"],["mc_dec","Decay"],["mc_sus","Sustain"],["mc_rel","Release"]]],"kick":[[["k8_tune","Tune"],["k8_decay","Decay"],["k8_punch","Punch"],["k8_ptime","P.Time"],["k8_click","Click"],["k8_tone","Tone"],["k8_drive","Drive"]],[["k9_tune","Tune"],["k9_decay","Decay"],["k9_punch","Punch"],["k9_ptime","P.Time"],["k9_noise","Noise"],["k9_ndec","N.Decay"],["k9_ntone","N.Tone"],["k9_tone","Tone"],["k9_drive","Drive"]],[["kf_tune","Tune"],["kf_decay","Decay"],["kf_ratio","Ratio"],["kf_index","Index"],["kf_idec","I.Decay"],["kf_punch","Punch"],["kf_ptime","P.Time"],["kf_fb","Feedback"],["kf_drive","Drive"]]],"snare":[[["s8_tune","Tune"],["s8_ratio","Ratio"],["s8_tdec","T.Decay"],["s8_ndec","N.Decay"],["s8_mix","Mix"],["s8_color","Color"],["s8_snap","Snap"],["s8_drive","Drive"]],[["s9_tune","Tune"],["s9_tdec","T.Decay"],["s9_punch","Punch"],["s9_ptime","P.Time"],["s9_ndec","N.Decay"],["s9_ntone","N.Tone"],["s9_nq","N.Q"],["s9_mix","Mix"],["s9_snap","Snap"]],[["sc_tone","Tone"],["sc_q","Q"],["sc_spread","Spread"],["sc_bursts","Bursts"],["sc_bdec","B.Decay"],["sc_decay","Decay"],["sc_mix","Mix"],["sc_drive","Drive"]]],"hat":[[["h8_tone","Tone"],["h8_decay","Decay"],["h8_reso","Reso"],["h8_metal","Metal"],["h8_spread","Spread"],["h8_att","Attack"],["h8_drive","Drive"]],[["hn_freq","Freq"],["hn_q","Q"],["hn_decay","Decay"],["hn_hp","HP"],["hn_att","Attack"],["hn_shape","Shape"],["hn_drive","Drive"]],[["hf_tone","Tone"],["hf_ratio","Ratio"],["hf_index","Index"],["hf_fb","Feedback"],["hf_decay","Decay"],["hf_hp","HP"],["hf_att","Attack"]]]};
+const SOUND_DESTS = {"synth":[[["va_shape","Shape"],["va_detune","Detune"],["va_sub","Sub"],["va_noise","Noise"],["va_cut","Cutoff"],["va_reso","Reso"],["va_mode","Mode"],["va_fenv","F.Env"],["va_drive","Drive"],["va_glide","Glide"],["va_att","Attack"],["va_dec","Decay"],["va_sus","Sustain"],["va_rel","Release"]],[["fm_algo","Algo"],["fm_r1","Ratio 1"],["fm_r2","Ratio 2"],["fm_r3","Ratio 3"],["fm_r4","Ratio 4"],["fm_index","Index"],["fm_ienv","I.Env"],["fm_idec","I.Decay"],["fm_fb","Feedback"],["fm_glide","Glide"],["fm_att","Attack"],["fm_dec","Decay"],["fm_sus","Sustain"],["fm_rel","Release"]],[["pl_excite","Excite"],["pl_color","Color"],["pl_damp","Damping"],["pl_ring","Ring"],["pl_pos","Position"],["pl_detune","Detune"],["pl_glide","Glide"],["pl_att","Attack"],["pl_dec","Decay"],["pl_sus","Sustain"],["pl_rel","Release"]],[["mc_model","Model"],["mc_timbre","Timbre"],["mc_harm","Harmonics"],["mc_morph","Morph"],["mc_cut","Cutoff"],["mc_reso","Reso"],["mc_glide","Glide"],["mc_att","Attack"],["mc_dec","Decay"],["mc_sus","Sustain"],["mc_rel","Release"]],[["f6_algo","Algo"],["f6_r1","Ratio 1"],["f6_r2","Ratio 2"],["f6_r3","Ratio 3"],["f6_r4","Ratio 4"],["f6_r5","Ratio 5"],["f6_r6","Ratio 6"],["f6_index","Index"],["f6_idec","I.Decay"],["f6_fb","Feedback"],["f6_att","Attack"],["f6_dec","Decay"],["f6_sus","Sustain"],["f6_rel","Release"]]],"kick":[[["k8_tune","Tune"],["k8_decay","Decay"],["k8_punch","Punch"],["k8_ptime","P.Time"],["k8_click","Click"],["k8_tone","Tone"],["k8_drive","Drive"]],[["k9_tune","Tune"],["k9_decay","Decay"],["k9_punch","Punch"],["k9_ptime","P.Time"],["k9_noise","Noise"],["k9_ndec","N.Decay"],["k9_ntone","N.Tone"],["k9_tone","Tone"],["k9_drive","Drive"]],[["kf_tune","Tune"],["kf_decay","Decay"],["kf_ratio","Ratio"],["kf_index","Index"],["kf_idec","I.Decay"],["kf_punch","Punch"],["kf_ptime","P.Time"],["kf_fb","Feedback"],["kf_drive","Drive"]]],"snare":[[["s8_tune","Tune"],["s8_ratio","Ratio"],["s8_tdec","T.Decay"],["s8_ndec","N.Decay"],["s8_mix","Mix"],["s8_color","Color"],["s8_snap","Snap"],["s8_drive","Drive"]],[["s9_tune","Tune"],["s9_tdec","T.Decay"],["s9_punch","Punch"],["s9_ptime","P.Time"],["s9_ndec","N.Decay"],["s9_ntone","N.Tone"],["s9_nq","N.Q"],["s9_mix","Mix"],["s9_snap","Snap"]],[["sc_tone","Tone"],["sc_q","Q"],["sc_spread","Spread"],["sc_bursts","Bursts"],["sc_bdec","B.Decay"],["sc_decay","Decay"],["sc_mix","Mix"],["sc_drive","Drive"]]],"hat":[[["h8_tone","Tone"],["h8_decay","Decay"],["h8_reso","Reso"],["h8_metal","Metal"],["h8_spread","Spread"],["h8_att","Attack"],["h8_drive","Drive"]],[["hn_freq","Freq"],["hn_q","Q"],["hn_decay","Decay"],["hn_hp","HP"],["hn_att","Attack"],["hn_shape","Shape"],["hn_drive","Drive"]],[["hf_tone","Tone"],["hf_ratio","Ratio"],["hf_index","Index"],["hf_fb","Feedback"],["hf_decay","Decay"],["hf_hp","HP"],["hf_att","Attack"]]]};
 const ENG_DEFAULT = [0,3,2,0,0,0,0,0];
 // </SOUNDS>
 const VOICE_DESTS = {
@@ -122,8 +123,14 @@ let tracks = [];
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+// sorgente steps (idea dal LfoStepSeq di PreenFM2): 16 valori 0..1 disegnati nel pannello Modulation;
+// il ciclo dei 16 passi dura "rate" (1/1 = una battuta: un passo a 1/16)
+const NSEQ = 16;
+const SEQ_DEFAULT = [1, 0, 0.5, 0, 0.75, 0, 0.25, 0, 1, 0, 0.5, 0, 0.75, 0, 0.25, 0];
+function seqIndex(tr) { return Math.floor(tr.step * NSEQ / Math.max(1, tr.p.rate)) % NSEQ; }
 function newTrack(i) {
 	return {
+		seq: SEQ_DEFAULT.slice(),                  // valori della sorgente steps
 		p: Object.assign({}, DEFAULT),
 		slots: Array.from({ length: NSLOT }, () => ({ d: 0, a: 0 })),
 		step: 0,                                   // passi eseguiti da questa traccia
@@ -167,6 +174,21 @@ function scaleSteps() {
 }
 
 // nota del colpo; add = gradi di scala sopra la nota (accordi: 2, 4, 6 = terza, quinta, settima)
+// note di un giro dell'arpeggio (idea dall'arpeggiatore di PreenFM2 / midipal): l'accordo della traccia
+// (chord note per terze), su 1 o 2 ottave, nell'ordine del modo
+function arpNotes(tr, v, range) {
+	const m = tr.p.arp, oct = m >= 5 ? 2 : 1;
+	let up = [];
+	for (let o = 0; o < oct; o++)
+		for (let c = 0; c < tr.p.chord; c++) up.push(clamp(noteFor(tr, v, range, 2 * c) + 12 * o, 0, 127));
+	up = [...new Set(up)].sort((a, b) => a - b);
+	if (m === 2) return up.reverse();
+	if (m === 3 || m === 6) return up.concat(up.slice(1, -1).reverse());
+	if (m === 4) {
+		for (let k = up.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [up[k], up[j]] = [up[j], up[k]]; }
+	}
+	return up;
+}
 function noteFor(tr, v, range, add = 0) {
 	const p = tr.p;
 	const sc = scaleSteps();
@@ -198,6 +220,9 @@ function updateMod(tr, hit) {
 		case 4: // inviluppo: 1 sul colpo, poi decade
 			tr.modv = hit ? 1 : tr.modv * (1 - 1 / p.rate);
 			break;
+		case 5: // steps: il valore del passo corrente dei 16 disegnati
+			tr.modv = tr.seq[seqIndex(tr)];
+			break;
 	}
 }
 
@@ -223,15 +248,21 @@ function bang() {
 			tr.lastmod = tr.modv;
 		}
 		if (hit) {
-			const v = turing(tr);
 			const vel = (s % 4 === 0) ? 1.0 : 0.7;   // accento sui quarti del pattern
 			const dur = Math.max(5, stepms * p.div * gatep / 100);
 			if (SMP[i]) outlet(0, i + 1, "stepnum", s);   // sampler: passo del pattern (slice in modo step)
+			if (POLY[i] && p.arp > 0) {
+				// arpeggiatore: ogni colpo suona la nota successiva dell'accordo; a fine giro accordo nuovo
+				if (!tr.arpN || tr.arpI >= tr.arpN.length) { tr.arpN = arpNotes(tr, turing(tr), range); tr.arpI = 0; }
+				outlet(0, i + 1, "note", tr.arpN[tr.arpI++]);
+			} else {
+			const v = turing(tr);
 			outlet(0, i + 1, "note", noteFor(tr, v, range));
 			if (POLY[i]) {
 				const ch = [];
 				for (let c = 0; c < p.chord; c++) ch.push(noteFor(tr, v, range, 2 * c));
 				outlet(0, i + 1, "notes", ...ch);
+			}
 			}
 			outlet(0, i + 1, "gate", vel, dur);
 			hits[i] = 1;
@@ -240,6 +271,10 @@ function bang() {
 	}
 	tick++;
 	outlet(1, "play", ...pos, ...hits);
+	const ts = tracks[selected - 1];
+	// passo della sorgente steps appena usato (tr.step è già avanzato), per la vista del pannello Modulation
+	if (ts.p.mod === 5 && pos[selected - 1] >= 0)
+		outlet(1, "seqpos", Math.floor((ts.step - 1) * NSEQ / Math.max(1, ts.p.rate)) % NSEQ);
 }
 
 let selected = 1;
@@ -252,6 +287,15 @@ function sel(t) {
 }
 
 function ps(name, v) { p(selected, name, v); }
+// sorgente steps della traccia selezionata: modseq <passo 0..15> <valore 0..1>
+function modseq(k, v) {
+	const tr = tracks[selected - 1];
+	k = Math.round(k);
+	if (!tr || k < 0 || k >= NSEQ) return;
+	tr.seq[k] = clamp(+v || 0, 0, 1);
+	sendSeq();
+}
+function sendSeq() { outlet(1, "seq", ...tracks[selected - 1].seq); }
 
 function steptime(ms) { if (ms > 0) stepms = ms; }
 
@@ -289,6 +333,7 @@ function p(t, name, v) {
 	if (!tr || !(name in LIMITS)) { post("gp_engine: unknown parameter " + t + " " + name + "\n"); return; }
 	const lim = LIMITS[name];
 	tr.p[name] = clamp(Math.round(v), lim[0], lim[1]);
+	if (name === "arp" || name === "chord") tr.arpN = null;   // l'arpeggio riparte con l'accordo nuovo
 	// l'eco aggiorna la panoramica; il pannello di dettaglio solo se la traccia è selezionata
 	outlet(1, t, name, "set", tr.p[name]);
 	if (t === selected) {
@@ -358,6 +403,7 @@ function dumpDetail() {
 	const tr = tracks[selected - 1];
 	for (const name of PARAMS) outlet(1, "d", name, "set", tr.p[name]);
 	outlet(1, "d", "ratei", "set", rateIndex(tr.p.rate));
+	sendSeq();
 	sendDestMenus();
 }
 
@@ -403,7 +449,7 @@ const STATE = new Dict("gp_engstate");
 function savestate() {
 	const s = {
 		glob: { root: glob.root, scale: glob.scale, mask: glob.mask.slice() },
-		tracks: tracks.map(tr => ({ p: Object.assign({}, tr.p), slots: tr.slots.flatMap(sl => [sl.d, sl.a]), reg: tr.reg }))
+		tracks: tracks.map(tr => ({ p: Object.assign({}, tr.p), slots: tr.slots.flatMap(sl => [sl.d, sl.a]), reg: tr.reg, seq: tr.seq.slice() }))
 	};
 	STATE.set("json", JSON.stringify(s));
 }
@@ -428,6 +474,7 @@ function loadstate() {
 			sl.a = clamp(Math.round(a) || 0, -100, 100);
 		});
 		if (st.reg !== undefined) tr.reg = Math.round(st.reg) & 0xFFFF;
+		if (Array.isArray(st.seq) && st.seq.length === NSEQ) tr.seq = st.seq.map(v => clamp(+v || 0, 0, 1));
 	});
 	dump();
 }

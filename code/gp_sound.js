@@ -23,6 +23,9 @@ const PATCHER = this.patcher;
 const SMP = ["label", "mode", "view", "drop", "A", "B", "C", "D", "tune", "rev", "freeze", "rec", "source",
 	"slices", "cut", "play", "bars", "browse", "kit", "cdp", "norm"];
 const smpNames = t => SMP.map(n => "s" + t + "_" + n);
+// slot FX di ogni traccia (fxSlot() in genera_patch.js), in fondo al modulo
+const FX = ["label", "type", "a", "b", "mix"];
+const fxNames = t => FX.map(n => "fx" + t + "_" + n);
 let selT = 1;
 let shown = [];          // controlli visibili ora
 
@@ -37,8 +40,8 @@ function setHidden(o, h) { if (o) o.hidden = h ? 1 : 0; }
 
 // nomi dei controlli da mostrare per la traccia t
 function groupNames(t) {
-	if (t < 1 || t > NSND) return smpNames(t);
-	const e = engineOf(t), names = ["snd" + t + "_engine"];
+	if (t < 1 || t > NSND) return smpNames(t).concat(fxNames(t));
+	const e = engineOf(t), names = ["snd" + t + "_engine"].concat(fxNames(t));
 	for (let k = 1; k <= MAXK; k++) {
 		const n = "snd" + t + "_" + e + "_" + k;
 		if (!obj(n)) break;
@@ -57,13 +60,14 @@ function show() {
 function init() {
 	for (let t = 1; t <= NSND; t++) {
 		setHidden(obj("snd" + t + "_engine"), true);
-		for (let e = 0; e < 4; e++)
+		for (let e = 0; e < 5; e++)
 			for (let k = 1; k <= MAXK; k++) setHidden(obj("snd" + t + "_" + e + "_" + k), true);
 		const e = engineOf(t);
 		outlet(1, t, "engine", e);
 		outlet(0, "eng", t, e);
 	}
 	for (const t of [7, 8]) for (const n of smpNames(t)) setHidden(obj(n), true);
+	for (let t = 1; t <= 8; t++) for (const n of fxNames(t)) setHidden(obj(n), true);
 	shown = [];
 	show();
 }
