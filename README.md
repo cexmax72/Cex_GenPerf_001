@@ -205,10 +205,12 @@ Il bottone **cdp** del pannello del sampler apre un pannello che trasforma il ca
 | lista | le ricette del gruppo; doppio clic calcola subito |
 | descrizione e manopole | fino a 3 parametri per ricetta (trascina in verticale; doppio clic riporta al valore della variante) |
 | **sober / unstable / extreme** | tre varianti: valori di partenza, a metà strada o estremi, e parametri fissi (sober) o che si muovono nel tempo (unstable, extreme: file breakpoint con un random walk) |
-| **Render** | calcola la ricetta; a destra lo stato e il tempo impiegato |
+| **Render** | calcola la ricetta (o la catena); a destra lo stato e il tempo impiegato |
+| **×8** | calcola 8 variazioni in una cartella: la prima con i valori delle manopole, le altre con le manopole spostate a caso (±25% del loro intervallo) e un seed diverso. Sotto compaiono 8 riquadri: clic su uno = lo ascolti |
+| riga della **catena** | **+** aggiunge la ricetta scelta come passo, con i suoi valori e la sua variante; la ricetta selezionata (riquadro grigio) è sempre l'ultimo passo. Clic su un passo lo toglie, **✕** svuota la catena. Fino a 6 passi: ognuno lavora sul risultato del precedente |
 | forma d'onda, **A** / **B** | A fa sentire il campione originale, B il risultato |
-| **Keep** | carica il risultato nel sampler |
-| **Discard** | cancella il risultato (il `.wav` e il suo `.txt`) |
+| **Keep** | carica il risultato nel sampler; dopo **×8** carica la cartella come **kit** (il sampler passa alla modalità kit, un file per fetta) |
+| **Discard** | cancella il risultato (il `.wav` e il suo `.txt`, o la cartella del kit) |
 
 Le 36 ricette:
 
@@ -222,13 +224,14 @@ Le 36 ricette:
 | Hybrid | Cross, Vocode, Morph (usano anche il campione dell'altro sampler) |
 | Space | Reverb |
 
-I risultati vanno in `data/samples/cdp/` con nomi `<campione>_<ricetta>_<nn>.wav`, normalizzati, a 24 bit. Accanto a ogni file c'è un `.txt` con ricetta, variante, seed, BPM, parametri, sorgente e i comandi CDP usati, così ogni suono si può rifare. I risultati compaiono nel browser sotto **Project** e i preset li salvano come gli altri campioni.
+I risultati vanno in `data/samples/cdp/` con nomi `<campione>_<ricetta>_<nn>.wav` (con una catena `<campione>_<ricetta1>+<ricetta2>_<nn>.wav`; con ×8 una cartella `<campione>_<ricette>_kit<nn>` con `01.wav` … `08.wav` e `kit.txt`), normalizzati, a 24 bit. Accanto a ogni file c'è un `.txt` con ricetta, variante, seed, BPM, parametri, sorgente e i comandi CDP usati, così ogni suono si può rifare. I risultati compaiono nel browser sotto **Project** e i preset li salvano come gli altri campioni.
 
 Note:
 - CDP lavora in mono: il campione viene convertito in mono prima del calcolo.
 - **Grain reverse** ha bisogno di un suono con grani separati da silenzi (per esempio una frase ritmica); su un suono continuo risponde "No grains found".
 - Le ricette stanno in `data/cdp_recipes.json` (programma, argomenti, parametri con intervallo, valori delle varianti): se ne possono aggiungere senza toccare il codice.
-- Prova da riga di comando: `node code/gp_cdp.js test <in.wav> <ricetta,ricetta|all> [<in2.wav>|-] [0|1|2] [cartella]`.
+- Con ×8, se CDP rifiuta i valori spostati a caso (succede a volte con Scatter e Splinter), il motore riprova da solo con altri valori.
+- Prove da riga di comando: `node code/gp_cdp.js test <in.wav> <ricetta,ricetta|all> [<in2.wav>|-] [0|1|2] [cartella]` (ogni ricetta da sola) e `node code/gp_cdp.js chain <in.wav> <ricetta,ricetta,…> [copie] [0|1|2] [<in2.wav>|-] [cartella]` (catena, anche come kit).
 
 Struttura: il motore audio è un `gen~` (`code/gp_smp.genexpr`) con due voci di lettura per le modalità a testina, 16 grani per granulare e freeze, un oscillatore per la wavetable e la scrittura per la registrazione. Lo script `code/gp_smp.js` traduce note, gate, mod e pannello nei parametri del motore, calcola le fette, carica i kit (con un `buffer~` temporaneo) e gestisce la registrazione.
 
@@ -389,7 +392,7 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - [ ] Uscita MIDI verso Live
 - [x] Campioni preparati con CDP8 per i sampler (pannello CDP: 36 ricette, Keep nel sampler, salvati nei preset)
 - [x] Accordi sui tre synth (`chord`, anche dal Roto-Control)
-- [ ] CDP: catene di ricette e "Render ×8" per preparare un kit
+- [x] CDP: catene di ricette e "Render ×8" per preparare un kit
 
 ## Controller hardware
 
@@ -557,3 +560,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: volumi delle 8 tracce e Master partono da **-6 dB** (prima -12 dB). I preset salvati prima mantengono i volumi che avevano.
 - **08/12/2026**: anche i synth delle tracce **1 e 2** possono suonare **accordi** con `chord`: usano la voce polifonica `gp.poly~` in modalità `mono` (con chord 1 suonano come prima, mono con glide). Sul Roto-Control la manopola 8 della pagina sound 2 è chord su tutte e tre le tracce synth. Verificato in Max: console pulita, accordi sulle tracce 1–2, glide con chord 1, livello degli accordi e chord sulla manopola 8 del Roto-Control.
 - **08/12/2026**: verificati i campioni elaborati con il pannello CDP (render, Keep nel sampler, uso nella patch); roadmap aggiornata.
+- **08/12/2026**: pannello CDP, **catene** di ricette (**+** aggiunge un passo, fino a 6) e **×8**: 8 variazioni in una cartella da caricare come **kit** con Keep, con l'anteprima di ogni file. Verificato in Max: catena Blur › Stutter, ×8 con ascolto dei singoli file, Keep come kit (8 campioni nel sampler A), Discard del kit. Da riga di comando ×8 su tutte le 36 ricette (Grain reverse a parte).

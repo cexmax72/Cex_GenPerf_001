@@ -2,12 +2,14 @@
 // Motore CDP per i sampler (Node for Max, oggetto [node.script]): esegue le ricette di data/cdp_recipes.json,
 // cioè catene di programmi CDP8, sul campione del sampler, e salva il risultato in data/samples/cdp/.
 //
-// Da Max: vedi la sezione Max in fondo (render, recipes, discard; risposte cdp_*).
+// Da Max: vedi la sezione Max in fondo (job, recipes, discard; risposte cdp_*).
 //
 // Da riga di comando (prove):
-//   node gp_cdp.js test <in.wav> <id|all> [<in2.wav>] [motion 0-2] [outdir]
+//   node gp_cdp.js test <in.wav> <id|all> [<in2.wav>] [motion 0-2] [outdir]        ogni ricetta da sola
+//   node gp_cdp.js chain <in.wav> <id,id,...> [count] [motion 0-2] [<in2.wav>|-] [outdir]   catena, count copie
 //
-// Lavoro (job): { recipe, params: {key: valore}, motion: 0|1|2, src, src2, bpm, root, mask[12], seed,
+// Lavoro (job): { steps: [{ recipe, params: {key: valore}, motion: 0|1|2 }] (o recipe/params/motion per una sola),
+//                 count (1 = un file, >1 = kit di variazioni), spread, src, src2, bpm, root, mask[12], seed,
 //                 outDir, tmpDir, base, cdpDir }
 // motion 0 = sober (valori fissi), 1 = unstable, 2 = extreme (i parametri che CDP accetta variabili nel tempo
 // diventano file breakpoint: random walk attorno al valore della manopola).
@@ -199,32 +201,28 @@ function run(cdpDir, cwd, args, log) {
 	});
 }
 
-async function render(job, recipes, say) {
-	say = say || (() => { });
-	const r = recipes.find(x => x.id === job.recipe);
-	if (!r) throw new Error('unknown recipe ' + job.recipe);
-	const cdpDir = job.cdpDir || DEFAULT_CDP;
-	const tmp = nodePath(job.tmpDir), outDir = nodePath(job.outDir);
+// una ricetta su un file (o.src, percorso Node): lavora nella cartella o.tmp (svuotata) e torna
+// il risultato non normalizzato { w: {sr, chans, n}, p: parametri usati }
+async function runRecipe(r, o) {
+	const { cdpDir, tmp, log } = o, say = o.say || (() => { });
 	fs.mkdirSync(tmp, { recursive: true });
-	fs.mkdirSync(outDir, { recursive: true });
 	for (const f of fs.readdirSync(tmp)) try { fs.unlinkSync(path.join(tmp, f)); } catch (e) { }
-	const t0 = Date.now(), log = [];
-	const seed = job.seed || (1 + Math.floor(Math.random() * 250));
+	const seed = o.seed || 1;
 	const rand = rng(seed);
 
 	// sorgente in mono, 24 bit (formato che CDP legge di sicuro)
-	const w = readWav(nodePath(job.src));
+	const w = readWav(o.src);
 	writeWav24(path.join(tmp, 'in.wav'), w.sr, [mono(w)]);
 	const dur = w.n / w.sr;
 	if (r.pair) {
-		if (!job.src2) throw new Error('this recipe needs the other sampler loaded');
-		const w2 = readWav(nodePath(job.src2));
+		if (!o.src2) throw new Error('this recipe needs the other sampler loaded');
+		const w2 = readWav(o.src2);
 		let m2 = mono(w2);
 		if (w2.sr !== w.sr) m2 = resample(m2, w2.sr, w.sr);   // gli ibridi vogliono la stessa frequenza
 		writeWav24(path.join(tmp, 'in2.wav'), w.sr, [m2]);
 	}
-	const bpm = +job.bpm || 120;
-	const p = paramValues(r, job.params);
+	const bpm = +o.bpm || 120;
+	const p = paramValues(r, o.params);
 	// parametri in finestre di analisi (win): CDP accetta al massimo il numero di finestre del file;
 	// stima prudente con hop = points/4 (quello reale è più piccolo), così i file corti non vanno fuori range
 	const qmax = {};
@@ -232,9 +230,9 @@ async function render(job, recipes, say) {
 		qmax[q.key] = Math.max(q.min, Math.floor(dur * w.sr / ((r.points || 1024) / 4)) - 1);
 		p[q.key] = Math.min(p[q.key], qmax[q.key]);
 	}
-	const ctx = { p, dur, bpm, beat: 60 / bpm, step: 15 / bpm, seed, root: +job.root || 0,
-		mask: (job.mask && job.mask.length === 12) ? job.mask.map(Number) : new Array(12).fill(1), Math };
-	const motion = Math.max(0, Math.min(2, +job.motion || 0));
+	const ctx = { p, dur, bpm, beat: 60 / bpm, step: 15 / bpm, seed, root: +o.root || 0,
+		mask: (o.mask && o.mask.length === 12) ? o.mask.map(Number) : new Array(12).fill(1), Math };
+	const motion = Math.max(0, Math.min(2, +o.motion || 0));
 	const depth = [0, 0.25, 0.6][motion];
 
 	let cur = 'in.wav', cur2 = 'in2.wav', k = 0;
@@ -286,32 +284,115 @@ async function render(job, recipes, say) {
 		cur = 'out.wav';
 		if (!fs.existsSync(path.join(tmp, cur))) throw new Error('pvoc synth failed');
 	}
-	// risultato: normalizzato a -1 dB, 24 bit, nome libero
-	const o = readWav(path.join(tmp, cur));
+	return { w: readWav(path.join(tmp, cur)), p };
+}
+
+// normalizza a -1 dB (0.891 di picco)
+function normalize(w) {
 	let peak = 0;
-	for (const c of o.chans) for (let i = 0; i < o.n; i++) peak = Math.max(peak, Math.abs(c[i]));
-	if (o.n === 0 || peak === 0) throw new Error('the result is silent');
+	for (const c of w.chans) for (let i = 0; i < w.n; i++) peak = Math.max(peak, Math.abs(c[i]));
+	if (w.n === 0 || peak === 0) throw new Error('the result is silent');
 	const g = 0.891 / peak;
-	for (const c of o.chans) for (let i = 0; i < o.n; i++) c[i] *= g;
-	const base = String(job.base || 'sample').replace(/\.[^.]*$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40);
-	let nn = 1, file;
-	do { file = path.join(outDir, base + '_' + r.id + '_' + String(nn).padStart(2, '0') + '.wav'); nn++; } while (fs.existsSync(file));
-	writeWav24(file, o.sr, o.chans);
+	for (const c of w.chans) for (let i = 0; i < w.n; i++) c[i] *= g;
+}
+// valori variati per le copie 2..N di un kit: ogni manopola si sposta a caso di ±amt dell'intervallo
+function vary(r, given, rand, amt) {
+	const p = paramValues(r, given);
+	for (const q of r.params || []) {
+		let v = p[q.key] + (rand() * 2 - 1) * amt * (q.max - q.min);
+		v = Math.max(q.min, Math.min(q.max, v));
+		p[q.key] = q.int ? Math.round(v) : v;
+	}
+	return p;
+}
+const VARIANT = ['sober', 'unstable', 'extreme'];
+const pad = n => String(n).padStart(2, '0');
+const cleanName = s => String(s || 'sample').replace(/\.[^.]*$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40) || 'sample';
+
+// Lavoro: una ricetta o una catena (steps: ogni passo lavora sul risultato del precedente), in 1 copia
+// (un .wav + .txt) o in count copie variate (cartella <nome>_kitNN con 01.wav ... e kit.txt, da caricare come kit)
+async function render(job, recipes, say) {
+	say = say || (() => { });
+	const list = job.steps && job.steps.length ? job.steps : [{ recipe: job.recipe, motion: job.motion, params: job.params }];
+	if (list.length > 6) throw new Error('too many steps in the chain (max 6)');
+	const steps = list.map(s => {
+		const r = recipes.find(x => x.id === s.recipe);
+		if (!r) throw new Error('unknown recipe ' + s.recipe);
+		return { r, motion: Math.max(0, Math.min(2, Math.round(+s.motion || 0))), params: s.params || {} };
+	});
+	const count = Math.max(1, Math.min(16, Math.round(+job.count || 1)));
+	const cdpDir = job.cdpDir || DEFAULT_CDP;
+	const tmp = nodePath(job.tmpDir), outDir = nodePath(job.outDir), chainDir = tmp + '_chain';
+	fs.mkdirSync(outDir, { recursive: true });
+	fs.mkdirSync(chainDir, { recursive: true });
+	const src = nodePath(job.src), src2 = job.src2 ? nodePath(job.src2) : null;
+	if (steps.some(s => s.r.pair) && !src2) throw new Error('this recipe needs the other sampler loaded');
+	const t0 = Date.now();
+	const seed0 = job.seed || (1 + Math.floor(Math.random() * 250));
+	const base = cleanName(job.base), ids = steps.map(s => s.r.id).join('+');
+	let file = null, dir = null, nn = 1;
+	if (count === 1) do { file = path.join(outDir, base + '_' + ids + '_' + pad(nn++) + '.wav'); } while (fs.existsSync(file));
+	else { do { dir = path.join(outDir, base + '_' + ids + '_kit' + pad(nn++)); } while (fs.existsSync(dir)); fs.mkdirSync(dir); }
+
+	const report = [], files = [];
+	let dur = 0;
+	try {
+		for (let v = 0; v < count; v++) {
+			// variazioni: se CDP rifiuta i valori spostati a caso, riprova con altri (al 4° tentativo valori della
+			// manopola e solo seed diverso); la prima copia usa sempre i valori delle manopole
+			for (let a = 0; ; a++) {
+				try {
+					await variation(v, a, v > 0 && a < 3);
+					break;
+				} catch (e) {
+					if (v === 0 || a >= 3) throw e;
+					say((v + 1) + '/' + count + ' retry: ' + String(e.message).slice(0, 60));
+				}
+			}
+		}
+	} catch (e) {
+		// kit a metà: niente cartella incompleta
+		if (dir) try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e2) { }
+		throw e;
+	}
+	async function variation(v, a, moved) {
+		{
+			const seed = seed0 + v * 101 + a * 37, vr = rng(seed * 7 + 3);
+			const sk = k => (seed + k - 1) % 250 + 1;   // seed per CDP: alcuni programmi accettano solo 0-256
+			let cur = src;
+			const lines = [];
+			for (let k = 0; k < steps.length; k++) {
+				const s = steps[k], last = k === steps.length - 1, log = [];
+				const params = moved ? vary(s.r, s.params, vr, +job.spread || 0.25) : paramValues(s.r, s.params);
+				const pre = (count > 1 ? (v + 1) + '/' + count + ' ' : '') + (steps.length > 1 ? s.r.name + ': ' : '');
+				const res = await runRecipe(s.r, { cdpDir, tmp, log, say: x => say(pre + x), src: cur, src2, params,
+					motion: s.motion, seed: sk(k), bpm: job.bpm, root: job.root, mask: job.mask });
+				normalize(res.w);
+				const out = !last ? path.join(chainDir, 'step' + (k + 1) + '.wav') : dir ? path.join(dir, pad(v + 1) + '.wav') : file;
+				writeWav24(out, res.w.sr, res.w.chans);
+				cur = out;
+				lines.push((steps.length > 1 ? 'step ' + (k + 1) + ': ' : 'recipe: ') + s.r.id + ' (' + s.r.name + '), ' + VARIANT[s.motion] +
+					', seed ' + sk(k) + ', params ' + JSON.stringify(res.p), ...log.map(l => '  ' + l));
+				if (last) { files.push(out); dur = Math.max(dur, res.w.n / res.w.sr); }
+			}
+			report.push((count > 1 ? '--- ' + pad(v + 1) + '.wav\n' : '') + lines.join('\n'));
+		}
+	}
 	const secs = (Date.now() - t0) / 1000;
-	fs.writeFileSync(file.replace(/\.wav$/, '.txt'),
-		'recipe: ' + r.id + ' (' + r.name + ')\nvariant: ' + ['sober', 'unstable', 'extreme'][motion] + '\nseed: ' + seed +
-		'\nbpm: ' + bpm + '\nparams: ' + JSON.stringify(p) + '\nsource: ' + (job.srcName || job.src) +
-		(r.pair ? '\nsource 2: ' + (job.src2Name || job.src2) : '') + '\nrender: ' + secs.toFixed(1) + ' s\n\ncommands (in ' + tmp + '):\n' + log.join('\n') + '\n');
-	return { file, secs, dur: o.n / o.sr };
+	const head = (steps.length > 1 ? 'chain: ' + steps.map(s => s.r.name).join(' > ') : 'recipe: ' + steps[0].r.name) +
+		(count > 1 ? '\nkit: ' + count + ' variations (knobs moved at random by ±' + Math.round((+job.spread || 0.25) * 100) + '% of their range after the first)' : '') +
+		'\nbpm: ' + (+job.bpm || 120) + '\nsource: ' + (job.srcName || job.src) + (src2 && steps.some(s => s.r.pair) ? '\nsource 2: ' + (job.src2Name || job.src2) : '') +
+		'\nrender: ' + secs.toFixed(1) + ' s\ncommands run in ' + tmp + '\n\n';
+	fs.writeFileSync(dir ? path.join(dir, 'kit.txt') : file.replace(/\.wav$/, '.txt'), head + report.join('\n\n') + '\n');
+	return { file: file || files[0], dir, files, secs, dur };
 }
 
 // ---------- Max ----------
-// Il pannello manda:  render <ricetta> <motion> <src> <src2|-> <bpm> <root> <m0..m11> <nome> [<chiave> <valore> ...]
-//                     recipes | discard <wav>
+// Il pannello manda:  job (il lavoro in JSON nel Dict gp_cdpjob) | recipes | discard <wav o cartella del kit>
 // Risposte (prefisso cdp_ per non toccare i nomi riservati di v8ui):
 //   cdp_recipe <i> <id> <gruppo> <nome> <descrizione> <pair>
 //   cdp_param <i> <j> <chiave> <etichetta> <min> <max> <def> <x> <int> <tv>      cdp_recipesdone <n>
-//   cdp_status <testo> | cdp_done <wav> <secondi> <durata> | cdp_error <testo>
+//   cdp_status <testo> | cdp_done <wav> <secondi> <durata> | cdp_kit <cartella> <secondi> <n> | cdp_error <testo>
 const ROOT = path.resolve(__dirname, '..');
 const maxPath = p => String(p).replace(/\\/g, '/').replace(/^\/\/([^\/]+)\/(.*)$/, '$1:/$2');   // inverso di nodePath
 if (maxApi) {
@@ -330,26 +411,31 @@ if (maxApi) {
 	};
 	maxApi.addHandler('recipes', sendRecipes);
 	let busy = false;
-	maxApi.addHandler('render', async (...a) => {
+	const OUT = path.join(ROOT, 'data', 'samples', 'cdp');
+	// job: il lavoro è nel Dict gp_cdpjob (chiave json), scritto dal pannello:
+	//   { steps: [{ recipe, motion, params: {chiave: valore} }], count, src, src2, bpm, root, mask[12], base }
+	maxApi.addHandler('job', async () => {
 		if (busy) { RESP('cdp_error', 'a render is already running'); return; }
 		busy = true;
 		try {
 			if (!recipes.length) recipes = loadRecipes(path.join(ROOT, 'data', 'cdp_recipes.json'));
-			const [recipe, motion, src, src2, bpm, root] = a;
-			const mask = a.slice(6, 18).map(Number), base = String(a[18] || 'sample');
-			const params = {};
-			for (let i = 19; i + 1 < a.length; i += 2) params[a[i]] = +a[i + 1];
-			const job = { recipe: String(recipe), motion: +motion, src: String(src), src2: src2 && src2 !== '-' ? String(src2) : null,
-				bpm: +bpm, root: +root, mask, base, srcName: base, params,
-				outDir: path.join(ROOT, 'data', 'samples', 'cdp'), tmpDir: path.join(ROOT, 'data', 'cdp_tmp', 'work') };
+			const d = await maxApi.getDict('gp_cdpjob');
+			const spec = JSON.parse(String(d && d.json || '{}'));
+			const job = Object.assign({}, spec, { srcName: spec.base, outDir: OUT, tmpDir: path.join(ROOT, 'data', 'cdp_tmp', 'work') });
 			const res = await render(job, recipes, s => RESP('cdp_status', 'running ' + s + '...'));
-			RESP('cdp_done', maxPath(res.file), +res.secs.toFixed(1), +res.dur.toFixed(2));
+			if (res.dir) RESP('cdp_kit', maxPath(res.dir), +res.secs.toFixed(1), res.files.length);
+			else RESP('cdp_done', maxPath(res.file), +res.secs.toFixed(1), +res.dur.toFixed(2));
 		} catch (e) { RESP('cdp_error', String(e.message || e).replace(/\s+/g, ' ').slice(0, 300)); }
 		busy = false;
 	});
+	// discard: un .wav (con il suo .txt) o una cartella di kit, solo dentro data/samples/cdp
 	maxApi.addHandler('discard', (file) => {
-		const f = nodePath(file);
-		for (const x of [f, f.replace(/\.wav$/i, '.txt')]) try { fs.unlinkSync(x); } catch (e) { }
+		const f = path.resolve(nodePath(file));
+		if (!f.toLowerCase().startsWith(path.resolve(OUT).toLowerCase() + path.sep)) { RESP('cdp_error', 'not a CDP result: ' + file); return; }
+		try {
+			if (fs.existsSync(f) && fs.statSync(f).isDirectory()) fs.rmSync(f, { recursive: true, force: true });
+			else for (const x of [f, f.replace(/\.wav$/i, '.txt')]) try { fs.unlinkSync(x); } catch (e) { }
+		} catch (e) { RESP('cdp_error', 'discard: ' + e.message); return; }
 		RESP('cdp_status', 'discarded');
 	});
 	setTimeout(sendRecipes, 300);   // all'avvio: il pannello riceve subito le ricette
@@ -373,6 +459,21 @@ if (!maxApi && require.main === module && process.argv[2] === 'test') {
 			} catch (e) { console.log('FAIL ' + r.id.padEnd(14) + String(e.message).slice(0, 220)); }
 		}
 		console.log(ok + '/' + list.length + ' ok');
+	})();
+}
+
+if (!maxApi && require.main === module && process.argv[2] === 'chain') {
+	(async () => {
+		const [, , , src, ids, count, motion, src2, outDir] = process.argv;
+		const root = path.resolve(__dirname, '..');
+		const recipes = loadRecipes(path.join(root, 'data', 'cdp_recipes.json'));
+		try {
+			const res = await render({ steps: ids.split(',').map(id => ({ recipe: id, motion: +(motion || 0) })), count: +(count || 1),
+				src, src2: src2 && src2 !== '-' ? src2 : null, bpm: 120, root: 9, mask: [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1], seed: 11,
+				outDir: outDir || path.join(root, 'data', 'cdp_test'), tmpDir: path.join(root, 'data', 'cdp_tmp', 'work'), base: 'test' },
+				recipes, s => console.log('  ' + s));
+			console.log('OK ' + (res.dir || res.file) + '  ' + res.files.length + ' file, ' + res.secs.toFixed(1) + ' s');
+		} catch (e) { console.log('FAIL ' + e.message); }
 	})();
 }
 

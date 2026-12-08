@@ -1,13 +1,16 @@
 // gp_cdpui.js - Cex_GenPerf_001
 // Pannello CDP dei sampler (oggetto [v8ui]): si apre al posto del pannello del sampler (bottone cdp),
-// sceglie una ricetta di data/cdp_recipes.json, ne regola i parametri e la variante, fa eseguire la catena
-// a code/gp_cdp.js ([node.script]) sul campione del sampler, fa sentire originale (A) e risultato (B),
-// e il risultato si tiene (Keep: caricato nel sampler) o si scarta (Discard: cancellato).
+// sceglie una ricetta di data/cdp_recipes.json, ne regola i parametri e la variante, fa eseguire la ricetta
+// (o una catena di ricette) a code/gp_cdp.js ([node.script]) sul campione del sampler, fa sentire originale (A)
+// e risultato (B), e il risultato si tiene (Keep: caricato nel sampler) o si scarta (Discard: cancellato).
+// Catena: "+" aggiunge la ricetta scelta (con i suoi valori e la variante) come passo; la ricetta selezionata
+// è sempre l'ultimo passo. ×8: 8 variazioni in una cartella, Keep la carica come kit.
 //
 // Inlet: cdp <t> | shut | cdp_recipe ... | cdp_param ... | cdp_recipesdone <n> | cdp_status <testo>
-//        cdp_done <wav> <secondi> <durata> | cdp_error <testo> | bang (buffer~ del preview letto)
-// Outlet 0: verso node.script (render ..., recipes, discard <wav>)
-// Outlet 1: verso le voci (route 1..8): <t> writeto <wav> | <t> replace <wav>
+//        cdp_done <wav> <secondi> <durata> | cdp_kit <cartella> <secondi> <n> | cdp_error <testo>
+//        bang (buffer~ del preview letto)
+// Outlet 0: verso node.script (job: il lavoro in JSON nel Dict gp_cdpjob; recipes; discard <wav o cartella>)
+// Outlet 1: verso le voci (route 1..8): <t> writeto <wav> | <t> replace <wav> | <t> kit <cartella>
 // Outlet 2: verso gp_engine.js: savestate (per tonica e scala)
 // Outlet 3: replace <wav> verso buffer~ gp_cdpprev   Outlet 4: start / stop verso play~ gp_cdpprev
 
@@ -34,6 +37,10 @@ let values = {};          // valori delle manopole per ricetta: values[id] = [v0
 let busy = false, status = "", statusCol = [0.7, 0.7, 0.7];
 let srcPath = "", srcName = "", result = "", resultInfo = "", ab = 0, peaks = [], playing = false;
 let hot = [], drag = null;
+let chain = [];           // passi fissati della catena: { r (indice), motion, vals }
+let kit = 0, kitSel = 0;  // risultato a kit: numero di file e quello in ascolto
+const MAXCHAIN = 5;
+const pad2 = n => (n < 10 ? "0" : "") + n;
 
 // ---- percorsi ----
 function proj() {
@@ -78,9 +85,12 @@ function setVariant(m) {
 }
 
 // ---- render ----
-function render() {
+function render(count) {
 	const r = cur();
 	if (!r || busy) return;
+	count = count || 1;
+	const steps = chain.map(c => ({ r: recipes[c.r], motion: c.motion, vals: c.vals })).concat([{ r, motion, vals: vals(r) }]);
+	const pair = steps.some(s => s.r && s.r.pair);
 	// campione del sampler (e dell'altro, per gli ibridi) in .wav
 	srcPath = tmpDir() + "src_" + track + ".wav";
 	outlet(1, track, "writeto", srcPath);
@@ -88,7 +98,7 @@ function render() {
 	srcName = String(nd.get("name") || "sample");
 	if (!(+nd.get("frames") > 0)) { setStatus("The sampler is empty", RED); return; }
 	let src2 = "-";
-	if (r.pair) {
+	if (pair) {
 		const t2 = track === 7 ? 8 : 7;
 		src2 = tmpDir() + "src_" + t2 + ".wav";
 		outlet(1, t2, "writeto", src2);
@@ -105,11 +115,23 @@ function render() {
 		if (s && s.glob) { root = +s.glob.root || 0; if (s.glob.mask && s.glob.mask.length === 12) mask = s.glob.mask; }
 	} catch (e) { }
 	const base = srcName.replace(/\.[^.]*$/, "").replace(/[^\w\-]+/g, "_").slice(0, 40) || "sample";
-	const pv = [];
-	vals(r).forEach((v, j) => pv.push(r.params[j].key, v));
+	const job = { count, src: srcPath, src2: src2 === "-" ? null : src2, bpm, root, mask: mask.map(Number), base,
+		steps: steps.map(s => {
+			const params = {};
+			s.r.params.forEach((q, j) => { params[q.key] = s.vals[j]; });
+			return { recipe: s.r.id, motion: s.motion, params };
+		}) };
+	new Dict("gp_cdpjob").set("json", JSON.stringify(job));
 	busy = true;
 	setStatus("starting...", [0.7, 0.7, 0.7]);
-	outlet(0, "render", r.id, motion, srcPath, src2, bpm, root, ...mask.map(Number), base, ...pv);
+	outlet(0, "job");
+}
+// catena: aggiunge la ricetta scelta come passo fisso (la selezione resta l'ultimo passo)
+function chainAdd() {
+	const r = cur();
+	if (!r || chain.length >= MAXCHAIN) return;
+	chain.push({ r: sel, motion, vals: vals(r).slice() });
+	mgraphics.redraw();
 }
 function setStatus(s, col) { status = s; statusCol = col || [0.7, 0.7, 0.7]; mgraphics.redraw(); }
 function cdp_status(...s) { setStatus(s.join(" "), [0.7, 0.7, 0.7]); }
@@ -120,16 +142,27 @@ function cdp_error(...s) {
 }
 function cdp_done(file, secs, dur) {
 	busy = false;
+	kit = 0;
 	result = String(file);
 	resultInfo = (+dur).toFixed(2) + " s";
 	setStatus("Done in " + (+secs).toFixed(1) + " s: " + result.split("/").pop(), TEAL);
 	listen(1);
 }
+function cdp_kit(dir, secs, n) {
+	busy = false;
+	result = String(dir);
+	kit = Math.round(n) || 0;
+	kitSel = 0;
+	resultInfo = kit + " files";
+	setStatus("Kit of " + kit + " in " + (+secs).toFixed(1) + " s: " + result.split("/").pop(), TEAL);
+	listen(1);
+}
+const resultFile = () => kit ? result + "/" + pad2(kitSel + 1) + ".wav" : result;
 
 // ---- ascolto A / B ----
 function listen(which) {
 	ab = which;
-	const f = which ? result : srcPath;
+	const f = which ? (result ? resultFile() : "") : srcPath;
 	if (!f) { mgraphics.redraw(); return; }
 	outlet(4, "stop");
 	outlet(3, "replace", f);   // a lettura finita arriva un bang: forma d'onda e play
@@ -153,16 +186,18 @@ function bang() {
 }
 function keep() {
 	if (!result) return;
-	outlet(1, track, "replace", result);
-	setStatus("Loaded into sampler " + (track === 7 ? "A" : "B") + ": " + result.split("/").pop(), TEAL);
-	result = ""; resultInfo = "";
+	outlet(4, "stop");
+	if (kit) outlet(1, track, "kit", result);   // il sampler passa alla modalità kit
+	else outlet(1, track, "replace", result);
+	setStatus((kit ? "Kit loaded into sampler " : "Loaded into sampler ") + (track === 7 ? "A" : "B") + ": " + result.split("/").pop(), TEAL);
+	result = ""; resultInfo = ""; kit = 0;
 }
 function discard() {
 	if (!result) return;
 	outlet(4, "stop");
 	outlet(0, "discard", result);
 	setStatus("Discarded " + result.split("/").pop(), [0.7, 0.7, 0.7]);
-	result = ""; resultInfo = ""; peaks = [];
+	result = ""; resultInfo = ""; peaks = []; kit = 0;
 }
 
 // ---- apertura e chiusura (i controlli del pannello del sampler vengono nascosti: vedi gp_browse.js) ----
@@ -273,7 +308,7 @@ function paint() {
 		// manopole
 		const v = vals(r), kw = RW / 3;
 		r.params.forEach((q, j) => {
-			const cx = X + kw * j + kw / 2, cy = LIST_Y + 56, rad = 15;
+			const cx = X + kw * j + kw / 2, cy = LIST_Y + 47, rad = 14;
 			const t = (v[j] - q.min) / (q.max - q.min);
 			g.set_line_width(3);
 			rgb([0.3, 0.3, 0.31]);
@@ -295,12 +330,32 @@ function paint() {
 		});
 		// varianti
 		const vw3 = (RW - 8) / 3;
-		VARIANTS.forEach((n, i) => btn(X + i * (vw3 + 4), LIST_Y + 96, vw3, 18, n, motion === i, () => setVariant(i), i ? ON : TEAL));
-		// render
-		btn(X, LIST_Y + 120, 70, 22, busy ? "Running" : "Render", !busy, () => render(), [0.9, 0.9, 0.9]);
+		VARIANTS.forEach((n, i) => btn(X + i * (vw3 + 4), LIST_Y + 80, vw3, 16, n, motion === i, () => setVariant(i), i ? ON : TEAL));
+		// render: una copia o 8 variazioni (kit)
+		btn(X, LIST_Y + 100, 58, 20, busy ? "Running" : "Render", !busy, () => render(1), [0.9, 0.9, 0.9]);
+		btn(X + 62, LIST_Y + 100, 30, 20, "×8", !busy, () => render(8), [0.9, 0.9, 0.9]);
 		g.set_font_size(10);
 		rgb(statusCol);
-		wrap(status, RW - 76, 2).forEach((l, i) => { g.move_to(X + 76, LIST_Y + 129 + i * 12); g.show_text(l); });
+		wrap(status, RW - 98, 2).forEach((l, i) => { g.move_to(X + 98, LIST_Y + 108 + i * 12); g.show_text(l); });
+		// catena: + aggiunge la ricetta scelta; clic su un passo lo toglie; l'ultimo (attenuato) è la ricetta scelta
+		const cy2 = LIST_Y + 126;
+		btn(X, cy2, 20, 16, "+", false, () => chainAdd(), null, 12);
+		let cx2 = X + 24;
+		const items = chain.map((c, k) => ({ name: recipes[c.r] ? recipes[c.r].name : "?", m: c.motion, k })).concat([{ name: r.name, m: motion, k: -1 }]);
+		const cw = Math.min(70, (RW - 24 - 24 - (items.length - 1) * 8) / items.length);
+		g.set_font_size(9);
+		items.forEach((it, i) => {
+			if (i) { rgb([0.55, 0.55, 0.55]); g.move_to(cx2 - 7, cy2 + 12); g.show_text("›"); }
+			rgb(it.k < 0 ? [0.2, 0.2, 0.21] : it.m ? [0.42, 0.3, 0.1] : [0.08, 0.33, 0.25]);
+			g.rectangle(cx2, cy2, cw, 16);
+			g.fill();
+			rgb(it.k < 0 ? [0.6, 0.6, 0.6] : [0.92, 0.92, 0.92]);
+			g.move_to(cx2 + 3, cy2 + 11);
+			g.show_text(clip(it.name, cw - 6));
+			if (it.k >= 0) hot.push([cx2, cy2, cw, 16, () => { chain.splice(it.k, 1); mgraphics.redraw(); }]);
+			cx2 += cw + 8;
+		});
+		if (chain.length) btn(X + RW - 20, cy2, 20, 16, "✕", false, () => { chain = []; mgraphics.redraw(); }, null, 10);
 	}
 	// fondo: forma d'onda, A / B, Keep, Discard
 	const fy = h - 40, ww = 180;
@@ -318,8 +373,23 @@ function paint() {
 	}
 	g.set_font_size(10);
 	rgb([0.75, 0.75, 0.75]);
-	g.move_to(3, fy + 13);
-	g.show_text(ab ? "B result " + resultInfo : srcPath ? "A original" : "");
+	if (kit && ab) {
+		// kit: un riquadro per file, clic = ascolta quello
+		const kw2 = ww / kit;
+		for (let i = 0; i < kit; i++) {
+			rgb(i === kitSel ? ON : [0.25, 0.25, 0.26], i === kitSel ? 0.9 : 0.8);
+			g.rectangle(i * kw2 + 1, fy + 3, kw2 - 2, 11);
+			g.fill();
+			rgb(i === kitSel ? [0.1, 0.1, 0.1] : [0.85, 0.85, 0.85]);
+			g.set_font_size(9);
+			g.move_to(i * kw2 + kw2 / 2 - 3, fy + 12);
+			g.show_text(String(i + 1));
+			hot.push([i * kw2, fy + 2, kw2, 34, () => { kitSel = i; listen(1); }]);
+		}
+	} else {
+		g.move_to(3, fy + 13);
+		g.show_text(ab ? "B result " + resultInfo : srcPath ? "A original" : "");
+	}
 	btn(ww + 6, fy + 9, 34, 20, "A", ab === 0 && !!srcPath, () => listen(0), TEAL);
 	btn(ww + 44, fy + 9, 34, 20, "B", ab === 1 && !!result, () => listen(1), ON);
 	btn(w - 140, fy + 9, 66, 20, "Discard", false, () => discard());
