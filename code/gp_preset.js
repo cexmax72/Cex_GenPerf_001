@@ -14,7 +14,8 @@
 //   gp_engstate          gp_engine.js: savestate / loadstate
 //   <t>_gpsmpstate       gp_smp.js della traccia t: savestate <cartella campioni> / loadstate <cartella campioni> <wav vecchio>
 //
-// Clic: slot pieno = recall · Store e poi uno slot (oppure shift+clic) = store · alt+clic = cancella lo slot.
+// Clic: New due volte entro 2 s = si riparte da capo · slot pieno = recall · Store e poi uno slot (oppure shift+clic) = store
+// · alt+clic = cancella lo slot.
 // Messaggi: store <n> | recall <n> | clear <n> | load (rilegge il banco dal disco) | New / newproject (si riparte da capo)
 // Outlet 0: savestate / loadstate verso gp_engine.js
 // Outlet 1: <t> savestate|loadstate ... verso le voci (route 1..8 dopo il motore)
@@ -27,15 +28,17 @@ mgraphics.init();
 mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
-const NSLOT = 16, STORE_W = 52;
+const NSLOT = 16, NEW_W = 40, STORE_W = 46, SLOT_X = NEW_W + 3 + STORE_W + 4;
 const ON = [0.95, 0.66, 0.12];          // giallo dei tab attivi
 const RED = [0.89, 0.29, 0.29];
 const SMP_TRACKS = [7, 8];
-const SMP_UI = ["mode", "tune", "rev", "freeze", "source", "slices", "cut", "bars"];   // mode per primo
+const SMP_UI = ["mode", "tune", "rev", "freeze", "source", "slices", "cut", "bars", "play"];   // mode per primo
 const PATCHER = this.patcher;
 
 let bank = { version: 1, slots: {} };
-let current = 0, armed = false;
+let current = 0, armed = false, sure = false;
+// New chiede conferma: il primo clic mostra "Sure?" per 2 s, il secondo riparte da capo
+const sureTask = new Task(() => { sure = false; mgraphics.redraw(); });
 
 // ---- percorsi: <progetto>/data/presets e <progetto>/data/samples ----
 function proj() {
@@ -174,7 +177,13 @@ function newproject() {
 	current = 0; armed = false;
 	mgraphics.redraw();
 }
-function New() { newproject(); }   // dal bottone New della patch (message box "New")
+function New() { newproject(); }   // messaggio New (senza conferma)
+function newClick() {
+	if (sure) { sure = false; sureTask.cancel(); newproject(); return; }
+	sure = true; armed = false;
+	sureTask.schedule(2000);
+	mgraphics.redraw();
+}
 
 function clear(n) {
 	n = Math.round(n);
@@ -189,7 +198,7 @@ function clear(n) {
 // ---- disegno ----
 function geom() {
 	const [w, h] = mgraphics.size;
-	return { w, h, cw: (w - STORE_W - 4) / NSLOT };
+	return { w, h, cw: (w - SLOT_X) / NSLOT };
 }
 function paint() {
 	const g = mgraphics;
@@ -198,18 +207,22 @@ function paint() {
 	g.rectangle(0, 0, w, h);
 	g.fill();
 	g.select_font_face("Arial");
-	// pulsante Store
-	g.set_source_rgba(...(armed ? RED : [0.3, 0.3, 0.32]), 1);
-	g.rectangle(0, 0, STORE_W, h);
-	g.fill();
-	g.set_font_size(11);
-	g.set_source_rgba(armed ? 1 : 0.85, armed ? 1 : 0.85, armed ? 1 : 0.85, 1);
-	const tw = g.text_measure("Store")[0];
-	g.move_to((STORE_W - tw) / 2, h / 2 + 4);
-	g.show_text("Store");
+	// pulsanti New e Store
+	const button = (x, bw, label, on, txt) => {
+		g.set_source_rgba(...(on ? RED : [0.3, 0.3, 0.32]), 1);
+		g.rectangle(x, 0, bw, h);
+		g.fill();
+		g.set_font_size(11);
+		g.set_source_rgba(...(on ? [1, 1, 1] : txt), 1);
+		const tw = g.text_measure(label)[0];
+		g.move_to(x + (bw - tw) / 2, h / 2 + 4);
+		g.show_text(label);
+	};
+	button(0, NEW_W, sure ? "Sure?" : "New", sure, [0.94, 0.6, 0.48]);
+	button(NEW_W + 3, STORE_W, "Store", armed, [0.85, 0.85, 0.85]);
 	// slot
 	for (let i = 0; i < NSLOT; i++) {
-		const n = i + 1, x = STORE_W + 4 + i * cw;
+		const n = i + 1, x = SLOT_X + i * cw;
 		const full = !!bank.slots[n];
 		if (n === current && full) g.set_source_rgba(...ON, 1);
 		else if (full) g.set_source_rgba(0.45, 0.45, 0.48, 1);
@@ -233,8 +246,10 @@ function paint() {
 
 function onclick(x, y, but, cmd, shift, caps, alt) {
 	const { cw } = geom();
-	if (x < STORE_W) { armed = !armed; mgraphics.redraw(); return; }
-	const n = Math.floor((x - STORE_W - 4) / cw) + 1;
+	if (x < NEW_W) { newClick(); return; }
+	if (sure) { sure = false; sureTask.cancel(); }
+	if (x < SLOT_X - 4) { armed = !armed; mgraphics.redraw(); return; }
+	const n = Math.floor((x - SLOT_X) / cw) + 1;
 	if (n < 1 || n > NSLOT) return;
 	if (alt) clear(n);
 	else if (armed || shift) store(n);

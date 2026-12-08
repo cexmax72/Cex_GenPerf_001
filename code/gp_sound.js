@@ -21,7 +21,7 @@ const MAXK = 14;
 const PATCHER = this.patcher;
 // controlli del pannello del sampler (varname s<t>_<nome>, vedi samplerPanel() in genera_patch.js)
 const SMP = ["label", "mode", "view", "drop", "A", "B", "C", "D", "tune", "rev", "freeze", "rec", "source",
-	"slices", "cut", "bars", "browse", "kit", "cdp", "norm"];
+	"slices", "cut", "play", "bars", "browse", "kit", "cdp", "norm"];
 const smpNames = t => SMP.map(n => "s" + t + "_" + n);
 let selT = 1;
 let shown = [];          // controlli visibili ora

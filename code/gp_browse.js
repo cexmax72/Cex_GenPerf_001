@@ -219,7 +219,7 @@ function loadSel() {
 // i controlli del pannello del sampler (come in gp_sound.js) vengono nascosti mentre il browser è aperto:
 // in presentazione resterebbero disegnati sopra il browser
 const SMP = ["label", "mode", "view", "drop", "A", "B", "C", "D", "tune", "rev", "freeze", "rec", "source",
-	"slices", "cut", "bars", "browse", "kit", "cdp", "norm"];
+	"slices", "cut", "play", "bars", "browse", "kit", "cdp", "norm"];
 function panel(t, show) {
 	for (const n of SMP) { const o = PATCHER.getnamed("s" + t + "_" + n); if (o) o.hidden = show ? 0 : 1; }
 }

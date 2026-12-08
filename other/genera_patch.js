@@ -178,6 +178,11 @@ class Patcher {
 		if (color) b.activebgoncolor = color;
 		return this.add(b, pres);
 	}
+	// live.text in modalità bottone (senza parametro): un clic = un bang dall'uscita 0
+	lbutton(name, label, rect, pres) {
+		return this.add({ maxclass: 'live.text', numinlets: 1, numoutlets: 2, outlettype: ['', ''],
+			parameter_enable: 0, mode: 0, text: label, texton: label, patching_rect: rect, varname: name }, pres);
+	}
 	// tooltip mostrato al passaggio del mouse (attributo hint della box)
 	hint(id, text) {
 		const b = this.boxes.find(x => x.box.id === id);
@@ -508,7 +513,7 @@ const HINTS = {
 	loop: 'Length of the melodic phrase in notes (bits of the Turing register)',
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
 	chord: 'Chord: notes per hit, stacked in thirds of the scale (1 = single note). Synth tracks 1-3 only',
-	A: 'Start (one-shot) · Shift, first slice (slice, kit) · Position (grain, wave)',
+	A: 'Start (one-shot) · Slice: which slice or kit sample plays, see Play (slice, kit) · Position (grain, wave)',
 	B: 'Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)',
 	C: 'Attack · Density 1-100 grains/s (grain)',
 	D: 'Release · Spray, random position (grain)',
@@ -529,12 +534,17 @@ const HINTS = {
 	rotopage: 'Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
 	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
+	kit: 'Kit: load a folder of samples as a kit (one sample per slice)',
+	norm: 'Normalize the sample (peak -0.4 dB)',
+	slices: 'Slice and kit modes: number of slices',
+	cut: 'Slices of equal length or cut on the transients',
+	play: 'Slice and kit modes: which slice each note plays · fixed = the one chosen with the Slice knob · step = step k of the pattern plays slice + k · note = the note moves the slice (C3 = chosen slice) · random = any slice',
+	bars: 'Length of the recording (Rec)',
 	browse: 'Sample browser: pick a file, hear the preview, load it into this sampler (arrows, Enter, type to filter)',
 	browser: 'Sample browser: click = select and preview · double-click / Load / Enter = load into the sampler · arrows = move, open, up · type = filter · Esc = close · alt+click on a Library folder = remove it',
 	cdp: 'CDP: process the sample of this sampler with a CDP8 recipe (spectral, waveset, rhythm, grain, scale, hybrid, space)',
 	cdppanel: 'CDP panel: pick a group and a recipe, set the knobs (drag), choose a variant, Render · A / B = hear original / result · Keep = load the result into the sampler · Discard = delete it · double-click a recipe = Render',
-	newp: 'New: start again from scratch (empty tracks, initial sounds, samples and volumes, C chromatic, 120 BPM). Saved presets are kept',
-	preset: 'Presets: click = recall · Store, then a slot (or shift+click) = save sequencer, sounds, samplers, volumes and BPM · alt+click = delete',
+	preset: 'New (click twice within 2 s) = start again from scratch, saved presets are kept · Presets: click = recall · Store, then a slot (or shift+click) = save sequencer, sounds, samplers, volumes and BPM · alt+click = delete',
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
@@ -609,9 +619,9 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 	const pm = P.obj('prepend mode', px, py + 50);
 	P.link(mode, 0, pm, 0); P.link(pm, 0, v, 0);
 	// vista della forma d'onda con dropfile sopra (file = carica, cartella = kit)
-	const vw = P.name(P.v8ui('gp_smpview.js', 0, [px, py + 80, 435, 72], [x0, y0 + 24, 435, 72]), n + 'view');
+	const vw = P.name(P.v8ui('gp_smpview.js', 0, [px, py + 80, 435, 72], [x0, y0 + 44, 435, 54]), n + 'view');
 	const drop = P.add({ maxclass: 'dropfile', numinlets: 1, numoutlets: 2, outlettype: ['', ''],
-		patching_rect: [px + 440, py + 80, 100, 72], varname: n + 'drop' }, [x0, y0 + 24, 435, 72]);
+		patching_rect: [px + 440, py + 80, 100, 72], varname: n + 'drop' }, [x0, y0 + 44, 435, 54]);
 	const dp = P.obj('prepend drop', px + 440, py + 160);
 	const dt = P.obj('prepend droptype', px + 540, py + 160);
 	P.link(drop, 0, dp, 0); P.link(drop, 1, dt, 0); P.link(dp, 0, v, 0); P.link(dt, 0, v, 0);
@@ -637,21 +647,29 @@ function samplerPanel(P, i, label, v, st, lb, eng) {
 		P.link(o, 0, pp, 0); P.link(pp, 0, v, 0);
 	}
 	// fette, taglio, battute da registrare, carica file / kit
-	const nsl = P.tab(n + 'slices', ['4', '8', '16', '32'], [px, py + 330, 120, 18], [x0, y0 + 152, 96, 18], 2);
-	const cut = P.tab(n + 'cut', ['equal', 'transient'], [px + 130, py + 330, 110, 18], [x0 + 100, y0 + 152, 96, 18], 0);
-	const bars = P.tab(n + 'bars', ['1 bar', '2 bar', '4 bar'], [px + 250, py + 330, 100, 18], [x0 + 200, y0 + 152, 84, 18], 0);
-	for (const [o, m, j] of [[nsl, 'nslices', 0], [cut, 'cut', 1], [bars, 'recbars', 2]]) {
+	const nsl = P.hint(P.tab(n + 'slices', ['4', '8', '16', '32'], [px, py + 330, 120, 18], [x0, y0 + 152, 76, 18], 2), HINTS.slices);
+	const cut = P.hint(P.tab(n + 'cut', ['equal', 'transient'], [px + 130, py + 330, 110, 18], [x0 + 80, y0 + 152, 92, 18], 0), HINTS.cut);
+	const ply = P.hint(P.tab(n + 'play', ['fixed', 'step', 'note', 'random'], [px + 130, py + 390, 160, 18], [x0 + 176, y0 + 152, 162, 18], 0), HINTS.play);
+	const bars = P.hint(P.tab(n + 'bars', ['1 bar', '2 bar', '4 bar'], [px + 250, py + 330, 100, 18], [x0 + 342, y0 + 152, 93, 18], 0), HINTS.bars);
+	for (const [o, m, j] of [[nsl, 'nslices', 0], [cut, 'cut', 1], [bars, 'recbars', 2], [ply, 'play', 3]]) {
 		const pp = P.obj('prepend ' + m, px + j * 130, py + 360);
 		P.link(o, 0, pp, 0); P.link(pp, 0, v, 0);
 	}
-	const rp = P.hint(P.name(P.msg('browse', px + 380, py + 330, [x0 + 288, y0 + 150, 52, 22]), n + 'browse'), HINTS.browse);
-	const po = P.obj('prepend browse ' + t, px + 380, py + 360);
-	P.link(rp, 0, po, 0);
-	const cb = P.hint(P.name(P.msg('cdp', px + 560, py + 300, [x0 + 252, y0 + 124, 46, 20]), n + 'cdp'), HINTS.cdp);
-	const pc = P.obj('prepend cdp ' + t, px + 560, py + 360);
-	P.link(cb, 0, pc, 0);
-	const kt = P.name(P.msg('kit', px + 450, py + 330, [x0 + 344, y0 + 150, 28, 22]), n + 'kit');
-	const nm = P.name(P.msg('normalize', px + 500, py + 330, [x0 + 375, y0 + 150, 60, 22]), n + 'norm');
+	// barra degli strumenti sopra la forma d'onda: Load, Kit | Norm, CDP (bottoni uguali, bang -> messaggio)
+	const TB = [['browse', 'Load', 'browse', 0], ['kit', 'Kit', 'kit', 48], ['norm', 'Norm', 'normalize', 109], ['cdp', 'CDP', 'cdp', 157]];
+	const tb = {};
+	TB.forEach(([nm, lab, msg, dx], j) => {
+		const b = P.hint(P.lbutton(n + nm, lab, [px + 380 + j * 60, py + 300, 50, 18], [x0 + 234 + dx, y0 + 23, 44, 18]), HINTS[nm]);
+		const tr = P.obj('t b', px + 380 + j * 60, py + 322);
+		const m = P.msg(msg, px + 380 + j * 60, py + 344);
+		P.link(b, 0, tr, 0); P.link(tr, 0, m, 0);
+		tb[nm] = m;
+	});
+	const po = P.obj('prepend browse ' + t, px + 380, py + 370);
+	P.link(tb.browse, 0, po, 0);
+	const pc = P.obj('prepend cdp ' + t, px + 560, py + 370);
+	P.link(tb.cdp, 0, pc, 0);
+	const kt = tb.kit, nm = tb.norm;
 	// all'apertura è selezionata la traccia 1: il pannello parte nascosto (lo mostra gp_sound.js)
 	for (const b of P.boxes.slice(first)) if (b.box.presentation) b.box.hidden = 1;
 	P.link(kt, 0, v, 0); P.link(nm, 0, v, 0);
@@ -719,7 +737,7 @@ function main() {
 	const P = new Patcher([40, 60, 1440, 820], { presentation: true });
 
 	// ---- barra di trasporto ----
-	P.comment('Cex_GenPerf_001', 20, 10, 300, [10, 6, 172, 29], { fontsize: 20.0 });
+	P.comment('Cex_GenPerf_001', 20, 10, 300, [10, 6, 220, 29], { fontsize: 20.0 });
 	const play = P.toggle(20, 90, [240, 10, 24, 24]);
 	P.comment('Play', 20, 68, 40, [266, 12, 40, 20]);
 	const tempo = P.name(P.num(60, 90, 20, 300, [306, 10, 50, 22]), 'bpm');
@@ -860,9 +878,7 @@ function main() {
 	// ---- preset: 16 slot nella barra in alto (v8ui gp_preset.js, banco in data/presets/) ----
 	const pre = P.hint(P.v8ui('gp_preset.js', 2, [1200, 20, 445, 30], [455, 8, 445, 30]), HINTS.preset);
 	P.link(pre, 0, eng, 0); P.link(pre, 1, rev, 0);
-	// New: si riparte da capo (gp_preset.js rimette controlli, sequencer e sampler come all'apertura)
-	const nw = P.hint(P.msg('New', 1200, 60, [186, 10, 44, 22]), HINTS.newp);
-	P.link(nw, 0, pre, 0);   // mix delle tracce: sorgente "mix" della registrazione del sampler
+   // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	// per ogni traccia: voce, volume (live.gain~, accanto alla riga della panoramica), CV con le uscite scelte
 	const voices = [], browseOpen = [], cdpOpen = [];
@@ -889,7 +905,7 @@ function main() {
 	soundPanel(P, voices, eng);
 	sampleBrowser(P, browseOpen, rev, master);
 	cdpPanel(P, cdpOpen, rev, master, eng);
-	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use browse / kit', 1100, 370, 600,
+	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use Load / Kit', 1100, 370, 600,
 		[10, 636, 600, 20], { textcolor: GREY });
 	P.comment('CV: pick the outputs with P / G / M next to each track (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,
 		[10, 652, 600, 20], { textcolor: GREY });

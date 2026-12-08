@@ -14,6 +14,8 @@
 //   ui <A|B|C|D> <0..1>                            le quattro manopole (significato secondo la modalità)
 //   tune <semitoni> | rev <0/1> | freeze <0/1>
 //   nslices <0..3> (4/8/16/32) | cut <0/1> (uguali/transienti)
+//   play <0..3>                                    slice e kit: quale fetta suona ogni nota (vedi PLAY)
+//   stepnum <n>                                    dal motore, prima di gate: passo del pattern (modo step)
 //   rec <0/1> | recsrc <0/1> (ingresso/mix) | recbars <0..2> (1/2/4 battute)
 //   replace [percorso] | kit [cartella] | drop <percorso> | droptype <tipo>
 //   fname <nome> (da info~) | pos <0..1> | recst <0/1> (dal motore) | init
@@ -36,8 +38,8 @@ const BUF = TRACK + "_gpsmp", TMP = TRACK + "_gptmp";
 const MODES = ["one-shot", "slice", "kit", "granular", "wavetable"];
 const LABELS = [
 	["Start", "Length", "Attack", "Release"],
-	["Shift", "Length", "Attack", "Release"],
-	["Shift", "Length", "Attack", "Release"],
+	["Slice", "Length", "Attack", "Release"],
+	["Sample", "Length", "Attack", "Release"],
 	["Position", "Grain", "Density", "Spray"],
 	["Position", "Window", "Attack", "Release"]
 ];
@@ -45,11 +47,17 @@ const KEYS = ["A", "B", "C", "D"];
 const DEF = [[0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0, 1, 0.05, 0.3], [0.3, 0.3, 0.45, 0.1], [0.2, 0.5, 0.1, 0.4]];
 const knobs = DEF.map(a => a.slice());
 const NSL = [4, 8, 16, 32], BARS = [1, 2, 4];
+// slice e kit: la manopola A sceglie la fetta; play dice come la usano le note
+//   0 fixed  ogni nota suona la fetta scelta
+//   1 step   il passo k del pattern suona la fetta scelta + k
+//   2 note   la nota sposta la fetta (C3 = fetta scelta, un semitono = una fetta)
+//   3 random una fetta a caso a ogni nota
+const PLAY = ["fixed", "step", "note", "random"];
 
 const S = {
 	mode: 0, tune: 0, rev: 0, freeze: 0,
 	note: 48, mod: 0, mm: { A: 0, B: 0, C: 0, D: 0, tune: 0, freeze: 0 }, fzOut: -1, vel: 1, dur: 100, stepms: 125,
-	nsl: 16, cut: 0, recbars: 1, recording: false, trigc: 0, recc: 0,
+	nsl: 16, cut: 0, play: 0, step: 0, rnd: 0, recbars: 1, recording: false, trigc: 0, recc: 0,
 	sliceStarts: [0, 1], kitStarts: null, fileName: "", dropType: "",
 	frames: 1, durms: 1, marksKey: "",
 	lastPos: -2, lastRecSt: 0, kitQ: [], kitData: [], kitDir: "",
@@ -66,7 +74,9 @@ const view = (...a) => outlet(3, "view", ...a);
 
 // ---------- dal sequencer ----------
 function note(n) { S.note = n; }
+function stepnum(n) { S.step = Math.max(0, Math.round(n)); }
 function gate(v, ms) {
+	if (S.play === 3) S.rnd = Math.random();
 	S.vel = v;
 	S.dur = ms;
 	apply();
@@ -125,16 +135,17 @@ function apply() {
 			marks("", st, en, "start", st, -1, "end", en, -1);
 			break;
 		}
-		case 1: case 2: {   // slice / kit: nota = quale fetta
+		case 1: case 2: {   // slice / kit: A = fetta scelta, play = come la usano le note
 			const r = regions(), n = r.length - 1;
-			const shift = Math.round(A * (n - 1));
-			const idx = (((n48 + shift) % n) + n) % n;
+			const sel = Math.round(A * (n - 1));
+			const off = S.play === 1 ? S.step : S.play === 2 ? n48 : 0;
+			const idx = S.play === 3 ? Math.min(n - 1, Math.floor(S.rnd * n)) : (((sel + off) % n) + n) % n;
 			const en = r[idx] + (r[idx + 1] - r[idx]) * Math.max(0.05, B);
 			gen("rs", r[idx]);
 			gen("re", en);
 			gen("ratio", ratioOf(tn));
 			gen("atk", atk); gen("rel", rel);
-			marks((S.mode === 2 ? "sample " : "slice ") + (idx + 1), r[idx], en, "shift", r[shift], -1);
+			marks((S.mode === 2 ? "sample " : "slice ") + (idx + 1) + (S.play ? " · " + PLAY[S.play] : ""), r[idx], en, "sel", r[sel], -1);
 			break;
 		}
 		case 3: {  // granulare: nota = altezza dei grani
@@ -204,6 +215,7 @@ function freezeOut() {
 }
 function nslices(i) { S.nsl = NSL[clamp(i, 0, 3)]; computeSlices(); }
 function cut(v) { S.cut = v ? 1 : 0; computeSlices(); }
+function play(i) { S.play = clamp(Math.round(i), 0, 3); S.step = 0; apply(); }
 function recbars(i) { S.recbars = BARS[clamp(i, 0, 2)]; }
 function recsrc(v) { outlet(4, v ? 2 : 1); }
 function normalize() {

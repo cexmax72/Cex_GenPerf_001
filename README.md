@@ -60,11 +60,11 @@ Dall'alto in basso:
 
 | Zona | Contenuto |
 |---|---|
-| barra in alto | **New** (si riparte da capo), **Play**, **BPM**, **reset**; **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
+| barra in alto | **Play**, **BPM**, **reset**; **New** (si riparte da capo, con conferma), **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
 | volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
 | modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
-| modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, bar di registrazione, browse, kit, normalize). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
+| modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, Play, bar di registrazione; barra Load, Kit, Norm, CDP sopra la forma d'onda). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
 | modulo **Modulation** | sorgente e rate del terzo CV della traccia selezionata, anteprima della forma d'onda, matrice a 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
 | fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
 
@@ -101,7 +101,7 @@ Nella barra in alto, accanto a **reset**, ci sono il pulsante **Store** e **16 s
 
 Restano fuori le impostazioni del setup: Master, uscite CV, Roto-Control e Launchpad.
 
-**New** (accanto al titolo) riparte da capo, come all'apertura della patch: tracce vuote ai valori iniziali, matrice vuota, mute e solo spenti, melodia nuova, Root C e scala chrom, motori e manopole iniziali, sampler in one-shot con il campione di partenza (snare.aiff e cym.aiff), volumi a -6 dB e 120 BPM. I preset salvati restano nel banco; Master, uscite CV e controller non cambiano.
+**New** (prima cella della barra dei preset) riparte da capo, come all'apertura della patch. Il primo clic mostra **Sure?** per 2 secondi e solo il secondo clic conferma, così non si azzera tutto per sbaglio. Si riparte con tracce vuote ai valori iniziali, matrice vuota, mute e solo spenti, melodia nuova, Root C e scala chrom, motori e manopole iniziali, sampler in one-shot con il campione di partenza (snare.aiff e cym.aiff), volumi a -6 dB e 120 BPM. I preset salvati restano nel banco; Master, uscite CV e controller non cambiano.
 
 | Azione | Come |
 |---|---|
@@ -146,8 +146,8 @@ Il sampler delle tracce 7 e 8 ha **5 modalità**. In ognuna nota e gate hanno un
 | Modalità | Cosa fa | Nota → | Gate → | Manopole A · B · C · D |
 |---|---|---|---|---|
 | **one-shot** | suona il campione da un punto di partenza | altezza (48 = C3 = originale) | colpo e durata | Start · Length · Attack · Release |
-| **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | **quale fetta** suona (48 = la prima, più Shift) | colpo | Shift (prima fetta) · Length (della fetta) · Attack · Release |
-| **kit** | i file di una cartella, uno per fetta | **quale campione** suona | colpo | come slice |
+| **slice** | divide il campione in 4/8/16/32 fette, uguali o sui transienti | secondo **Play** (sotto) | colpo | Slice (la fetta scelta) · Length (della fetta) · Attack · Release |
+| **kit** | i file di una cartella, uno per fetta | secondo **Play** | colpo | Sample (il campione scelto) · Length · Attack · Release |
 | **grain** | nuvola di grani (fino a 16) letti da una posizione | altezza dei grani | apre la nuvola | Position · Grain (10–500 ms) · Density (1–100/s) · Spray |
 | **wave** | una finestra del campione diventa la forma d'onda di un oscillatore | altezza | inviluppo | Position · Window (64–4096 campioni) · Attack · Release |
 
@@ -157,8 +157,13 @@ Controlli comuni:
 - **Freeze**: congela il suono nel punto in cui si trova e lo tiene suonando come nuvola di grani, finché non lo spegni. Le note continuano a cambiarne l'altezza. Nella modalità grain congela la posizione dei grani.
 - **Rec**: registra nel sampler 1, 2 o 4 battute (**1 bar / 2 bar / 4 bar**) dall'ingresso 1 della scheda audio (**in**) o dal mix delle tracce (**mix**). Alla fine la registrazione viene normalizzata e il pulsante si spegne. Premendo di nuovo Rec la registrazione si ferma prima.
 - **4 / 8 / 16 / 32** e **equal / transient**: numero di fette e come tagliarle (uguali o sugli attacchi). Con *transient* le fette partono dagli attacchi più forti, quindi possono essere meno di quelle richieste.
-- **browse**: apre il [browser dei campioni](#browser-dei-campioni-codegp_browsejs) per scegliere un file con il preview. **cdp**: apre il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) per trasformare il campione con CDP8. **kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
-- **normalize**: porta il picco del campione a 0.95 (circa -0.4 dB), utile quando un file o una registrazione suona troppo basso.
+- **Play** (slice e kit): quale fetta suona ogni nota della traccia. Il riempimento delle note resta quello del modulo Rhythm.
+  - **fixed** (iniziale): ogni nota suona la fetta scelta con la manopola **Slice**;
+  - **step**: il passo k del pattern suona la fetta Slice + k (per tagliare un loop e riordinarlo con gli hit);
+  - **note**: la nota sposta la fetta, C3 = la fetta scelta, un semitono = una fetta (il comportamento di prima);
+  - **random**: una fetta a caso a ogni nota.
+- La barra sopra la forma d'onda ha quattro bottoni. **Load**: apre il [browser dei campioni](#browser-dei-campioni-codegp_browsejs) per scegliere un file con il preview. **CDP**: apre il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) per trasformare il campione con CDP8. **Kit**: sceglie una cartella (fino a 32 file audio, in ordine alfabetico) e passa alla modalità kit.
+- **Norm**: porta il picco del campione a 0.95 (circa -0.4 dB), utile quando un file o una registrazione suona troppo basso.
 - **Trascinare** sulla forma d'onda un file lo carica; una cartella la carica come kit.
 
 La vista mostra la forma d'onda, le fette, la testina di lettura, gli stati FREEZE e REC e i **marker dei parametri** della modalità attiva:
@@ -166,7 +171,7 @@ La vista mostra la forma d'onda, le fette, la testina di lettura, gli stati FREE
 | Modalità | Marker |
 |---|---|
 | one-shot | regione suonata, linee **start** ed **end** |
-| slice / kit | fetta (o campione) che sta suonando con la parte suonata (Length), linea **shift** sulla prima fetta |
+| slice / kit | fetta (o campione) che sta suonando con la parte suonata (Length) e il modo Play se non è fixed, linea **sel** sulla fetta scelta |
 | grain | linea **pos**, regione **grain** (durata del grano), regione **spray** (dispersione) |
 | wave | regione **window** (la finestra letta dall'oscillatore, con la sua lunghezza in campioni) e linea **pos** |
 
@@ -564,4 +569,5 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: verificati i campioni elaborati con il pannello CDP (render, Keep nel sampler, uso nella patch); roadmap aggiornata.
 - **08/12/2026**: pannello CDP, **catene** di ricette (**+** aggiunge un passo, fino a 6) e **×8**: 8 variazioni in una cartella da caricare come **kit** con Keep, con l'anteprima di ogni file. Verificato in Max: catena Blur › Stutter, ×8 con ascolto dei singoli file, Keep come kit (8 campioni nel sampler A), Discard del kit. Da riga di comando ×8 su tutte le 36 ricette (Grain reverse a parte).
 - **08/12/2026**: bottone **New** accanto al titolo per ripartire da capo (tracce, suoni, sampler, volumi, scala e BPM come all'apertura; i preset salvati restano); nel browser dei campioni la **rotellina** del mouse scorre la lista. Verificato in Max: New dopo aver cambiato pattern, mute, Root, Scale, motore e modalità del sampler riporta tutto all'inizio; rotellina a 3 righe per scatto.
+- **08/12/2026**: sampler: in slice e kit la manopola A sceglie la fetta (**Slice** / **Sample**) e il nuovo selettore **Play** (fixed, step, note, random) decide quale fetta suona ogni nota; Load, Kit, Norm e CDP in una barra di bottoni sopra la forma d'onda; **New** spostato nella barra dei preset, con conferma (Sure?). I preset salvano anche Play. Verificato in Max: barra dentro il pannello, fixed (sempre la fetta della manopola), step (la fetta segue il passo), random, New con Sure? che si spegne dopo 2 s e doppio clic che riporta tutto all'inizio, console pulita.
 - **08/12/2026**: provato con **Max 9.2.2**: il progetto si apre senza errori, il pannello CDP fa il render. Se un render fallisce, l'errore completo (con lo stack) finisce in `data/cdp_tmp/last_error.txt`.
