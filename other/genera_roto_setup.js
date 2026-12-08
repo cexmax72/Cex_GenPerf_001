@@ -14,7 +14,7 @@ const CH = 16, KNOBCC = 70, BTNCC = 80;
 const NAMES = [
 	['Steps', 'Hits', 'Rotate', 'Prob', 'Div', 'Gate', 'Octave', 'Range'],
 	['Snd 1', 'Snd 2', 'Snd 3', 'Snd 4', 'Snd 5', 'Snd 6', 'Snd 7', 'Snd 8'],
-	['Snd 9', 'Snd 10', 'Snd 11', 'Snd 12', 'Snd 13', 'Snd 14', 'Loop', 'Lock'],
+	['Snd 9', 'Snd 10', 'Snd 11', 'Snd 12', 'Snd 13', 'Snd 14', 'Loop', 'Lock/Chd'],
 	['Amt 1', 'Amt 2', 'Amt 3', 'Amt 4', 'Amt 5', 'Source', 'Rate', 'Volume']
 ];
 const empty = () => new Array(16).fill('');

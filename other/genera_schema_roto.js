@@ -14,7 +14,7 @@ const { SOUNDS } = require('./gp_sounds_def.js');
 const PAGES = [
 	['rhythm', '#e0a020', ['steps', 'hits', 'rotate', 'prob %', 'div', 'gate %', 'octave', 'range']],
 	['sound 1', '#7F77DD', ['snd 1', 'snd 2', 'snd 3', 'snd 4', 'snd 5', 'snd 6', 'snd 7', 'snd 8']],
-	['sound 2', '#D85A30', ['snd 9', 'snd 10', 'snd 11', 'snd 12', 'snd 13', 'snd 14', 'loop', 'lock']],
+	['sound 2', '#D85A30', ['snd 9', 'snd 10', 'snd 11', 'snd 12', 'snd 13', 'snd 14', 'loop', 'lock / chord']],
 	['mod', '#1D9E75', ['amt 1', 'amt 2', 'amt 3', 'amt 4', 'amt 5', 'source', 'rate', 'volume']]
 ];
 // manopole "snd 1..14" = manopole del pannello Sound, per ogni motore (dalla tabella dei motori)
@@ -63,7 +63,7 @@ PAGES.forEach(([name, col], p) => {
 
 // pagine sound: cosa sono "snd 1..14" per ogni motore
 let SY = 400;
-[['Sound 1 page: knobs 1-8', 0, 8], ['Sound 2 page: knobs 9-14 (knobs 7-8 = loop, lock)', 8, 6]].forEach(([title, from, n]) => {
+[['Sound 1 page: knobs 1-8', 0, 8], ['Sound 2 page: knobs 9-14 (knobs 7-8 = loop, lock; on track 3 Poly knob 8 = chord)', 8, 6]].forEach(([title, from, n]) => {
 	s += `<text x="20" y="${SY}" class="t2">${title}</text>`;
 	SOUND.forEach(([name, col, names], r) => {
 		const y = SY + 14 + r * 24;

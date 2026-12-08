@@ -8,7 +8,7 @@
 // Le 8 manopole seguono la traccia selezionata, su quattro pagine:
 //   0 rhythm   steps, hits, rotate, prob, div, gate, octave, range
 //   1 sound 1  manopole 1-8 del motore della traccia nel pannello Sound (sampler: A B C D Tune)
-//   2 sound 2  manopole 9-14 del motore, poi loop e lock
+//   2 sound 2  manopole 9-14 del motore, poi loop e lock (traccia 3 polifonica: chord al posto di lock)
 //   3 mod      amount degli slot 1-5 della matrice, sorgente, rate, volume della traccia
 // La pagina la sceglie il Roto-Control: lo script la riconosce dal canale del primo CC che arriva dal banco
 // e la mostra nella riga Roto-Control della patch. Manda i valori di tutte e 4 le pagine, ognuna sul suo
@@ -31,6 +31,7 @@ outlets = 2;
 
 const NK = 8, NP = 4;
 const KIND = ["synth", "synth", "synth", "kick", "snare", "hat", "smp", "smp"];
+const POLY = [0, 0, 1, 0, 0, 0, 0, 0];   // tracce polifoniche (come in gp_engine.js): chord al posto di lock
 const ECHO_MS = 300;        // dopo un movimento della manopola non le rimandiamo il valore (niente lotta col motore)
 
 let selT = 1, page = 0, chan = 16, knobcc = 70, btncc = 80;
@@ -64,7 +65,7 @@ function knobNames(pg) {
 			for (let j = 1; j <= 14; j++) snd.push("snd" + t + "_" + e + "_" + j);
 		}
 		if (pg === 1) names = snd.slice(0, 8);
-		else names = snd.slice(8, 14).concat([null, null, null, null, null, null]).slice(0, 6).concat(["loop", "lock"]);
+		else names = snd.slice(8, 14).concat([null, null, null, null, null, null]).slice(0, 6).concat(["loop", POLY[t - 1] ? "chord" : "lock"]);
 	} else names = ["m1a", "m2a", "m3a", "m4a", "m5a", "mod", "ratei", "vol" + t];
 	while (names.length < NK) names.push(null);
 	return names;

@@ -500,7 +500,7 @@ Il file lo crea `node other/genera_roto_setup.js`. Il setup usa i **4 banchi** d
 |---|---|---|---|---|
 | 1-8 | rhythm | 16 | CC 70–77: Steps · Hits · Rotate · Prob · Div · Gate · Octave · Range | CC 80–87: Trk 1 … Trk 8 |
 | 9-16 | sound 1 | 15 | CC 70–77: Snd 1 … Snd 8 | CC 80–87 |
-| 17-24 | sound 2 | 14 | CC 70–77: Snd 9 … Snd 14 · Loop · Lock | CC 80–87 |
+| 17-24 | sound 2 | 14 | CC 70–77: Snd 9 … Snd 14 · Loop · Lock/Chd (lock; chord sulla traccia 3) | CC 80–87 |
 | 25-32 | mod | 13 | CC 70–77: Amt 1 … Amt 5 · Source · Rate · Volume | CC 80–87 |
 
 Manopole: knob 0–127, coarse. Pulsanti: push 0/127. Se preferisci altri valori, cambiali nella riga **Roto-Control** in fondo alla patch: **ch** è il canale del banco 1 (i banchi 2–4 usano i tre canali sotto), **knobs CC** il CC della manopola 1, **buttons CC** il CC del pulsante 1. Poi metti gli stessi valori nelle costanti di `other/genera_roto_setup.js`, rigenera il setup e reimportalo. La patch usa le porte MIDI `Roto-Control`. Il setup a un solo banco usato prima è in `data/roto_setup_originale.json`.
@@ -511,7 +511,7 @@ Le **pagine** si scelgono con le **frecce < >** del Roto-Control, che cambiano b
 |---|---|
 | **rhythm** | steps · hits · rotate · prob % · div · gate % · octave · range |
 | **sound 1** | manopole 1–8 del pannello Sound (motore della traccia); sampler = A, B, C, D, Tune |
-| **sound 2** | manopole 9–14 del pannello Sound · loop · lock |
+| **sound 2** | manopole 9–14 del pannello Sound · loop · lock; sulla traccia 3 (synth polifonico) la manopola 8 è **chord** al posto di lock |
 | **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
 
 La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così quando cambi banco le manopole vanno subito sul valore giusto. Le manopole senza parametro restano a zero. Lo script non ha una tabella dei controlli: li trova per nome nella patch (`varname`) e ne legge intervallo, curva e tipo dagli attributi `_parameter_*`. Quando giri una manopola imposta il controllo, che manda il valore al motore come un clic del mouse. Ogni 40 ms rilegge i controlli delle 4 pagine e rimanda il CC solo se il valore è cambiato. Nelle pagine sound le manopole seguono il motore: cambiando Engine passano ai parametri del nuovo motore. Per 300 ms dopo un tuo movimento non rimanda nulla a quella manopola, così il motore non le fa resistenza. Alla chiusura della patch i LED dei pulsanti si spengono.
@@ -550,3 +550,4 @@ La patch manda i valori di tutte e 4 le pagine, ognuna sul suo canale, così qua
 - **08/12/2026**: browser: niente più "dictwrap: file not found" in console quando `data/browser.json` non esiste ancora (prima cartella non ancora aggiunta). Verificato in Max: console pulita.
 - **08/12/2026**: **pannello CDP** dei sampler (bottone **cdp**): 36 ricette CDP8 in 7 gruppi, varianti sober / unstable / extreme, confronto A/B, Keep e Discard; risultati in `data/samples/cdp/` con il log dei comandi. Motore in `code/gp_cdp.js` (`node.script`), ricette in `data/cdp_recipes.json`. Verificato in Max: Blur, Stutter, Cross con l'altro sampler, Tune sulla scala, varianti, A/B, Keep e Discard; da riga di comando tutte le ricette con le tre varianti su un pad lungo e su un rullante di 0.47 s (Grain reverse vuole un suono a grani). Sostituisce l'external `cdp.distort~`, tolto.
 - **08/12/2026**: copia locale dei programmi CDP8 in `externals/cdp/` (28 `.exe` usati dalle ricette, DLL e licenza; esclusa da git): il pannello CDP la usa prima dell'installazione su `X:`, così il progetto copiato su un altro PC Windows funziona anche senza CDP installato.
+- **08/12/2026**: Roto-Control: sulla traccia 3 (synth polifonico) la manopola 8 della pagina sound 2 controlla **chord** al posto di lock; sulle altre tracce resta lock. Il nome sul display diventa `Lock/Chd`: per vederlo reimporta `data/roto_setup.json` in ROTO-SETUP (la mappatura funziona anche senza reimportare). Schema `media/roto_mappatura.svg` aggiornato.
