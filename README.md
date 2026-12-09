@@ -61,9 +61,9 @@ Dall'alto in basso:
 
 | Zona | Contenuto |
 |---|---|
-| barra in alto | **Play**, **BPM**, **reset**; **New** (si riparte da capo, con conferma), **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off |
+| barra in alto | **Play**, **BPM**, **reset**; **New** (si riparte da capo, con conferma), **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off; nella seconda riga **Clock** (Int / Ext), porta **in** del clock e porta **MIDI out** (vedi [MIDI](#midi-clock-esterno-e-note-in-uscita-codegp_midijs)) |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
-| volumi e uscite CV (a destra delle righe) | per ogni traccia un fader di volume in dB con meter e tre menu **P** / **G** / **M**: uscita della scheda per pitch, gate e mod (off o 1–16) |
+| volumi, uscite CV e MIDI (a destra delle righe) | per ogni traccia un fader di volume in dB con meter, tre menu **P** / **G** / **M** (uscita della scheda per pitch, gate e mod: off o 1–16) e il menu **Ch** (canale MIDI out: off o 1–16) |
 | modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord e arp (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
 | modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, Play, bar di registrazione; barra Load, Kit, Norm, CDP sopra la forma d'onda); in fondo lo **slot FX** della traccia (tipo, Amount, Shape, Mix). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
 | modulo **Modulation** | sorgente e rate del terzo CV della traccia selezionata, anteprima della forma d'onda, matrice a 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
@@ -378,6 +378,33 @@ La nota della traccia dà l'altezza (kick e snare, più Tune) o sposta le freque
 | hihat | **Noise** | Freq (2k–10k Hz) · Q (0.5–10) · Decay · HP (2k–10k Hz) · Attack · Shape (0.5–4, curva del decadimento) · Drive |
 | hihat | **FM** | Tone (2k–10k Hz) · Ratio (0.5–4) · Index (0–10) · Feedback · Decay (10–3000 ms) · HP · Attack |
 
+### MIDI: clock esterno e note in uscita (`code/gp_midi.js`)
+
+Nella seconda riga della barra in alto, a destra di Scale:
+
+| Controllo | Cosa fa |
+|---|---|
+| **Clock** Int / Ext | **Int**: il tempo è il BPM della patch. **Ext**: la patch segue il **MIDI clock** della porta **in** (24 impulsi per quarto, un passo ogni 6): Start riparte da capo e avvia Play, Continue riprende, Stop ferma. Il BPM viene misurato dal clock e mostrato nel numero BPM |
+| **in** | porta MIDI da cui arriva il clock (none = nessuna) |
+| **MIDI out** | porta MIDI su cui escono le note delle tracce (none = nessuna) |
+
+Accanto a ogni traccia, dopo P / G / M, il menu **Ch** sceglie il canale MIDI (off, 1–16). Con un canale e una porta MIDI out, la traccia manda:
+
+- **note on / off** con la durata del gate (velocity 127 sugli accenti, 89 sugli altri colpi), anche gli accordi e gli arpeggi delle tracce synth;
+- la sua **modulazione** come **CC 1** (0–127), solo quando cambia.
+
+Le voci interne continuano a suonare: per sentire solo lo strumento esterno abbassa il volume della traccia. Più tracce possono usare lo stesso canale. Fermando Play (o chiudendo la patch) le note ancora accese vengono spente.
+
+Modo, porte e canali sono salvati in `data/midi.json` (impostazione dello studio, non dei preset, esclusa da git) e tornano all'apertura.
+
+**Con Ableton Live (o Bitwig) sullo stesso PC** serve una porta MIDI virtuale, per esempio **loopMIDI** (Tobias Erichsen): Max di suo non ne ha, e in questo PC oggi non ce ne sono (*Options → MIDI Setup* mostra solo Launchpad, Roto-Control e Microsoft GS Wavetable Synth). Con due porte virtuali, per esempio `Live clock` e `GenPerf notes`:
+
+1. in Live, *Preferenze → Link, Tempo & MIDI*: uscita `Live clock` con **Sync** acceso; ingresso `GenPerf notes` con **Track** acceso;
+2. in Max: Clock **Ext**, **in** = `Live clock`, **MIDI out** = `GenPerf notes`, **Ch** sulle tracce;
+3. in Live, su ogni traccia MIDI: *MIDI From* `GenPerf notes` con il canale della traccia, monitor **In**.
+
+Il Play di Live avvia e ferma la patch, che segue il suo tempo.
+
 ### Uscite CV: `gp.cv~`
 
 Ogni traccia può mandare pitch, gate e mod su un'uscita a scelta della scheda audio, per pilotare moduli Eurorack con un'interfaccia **DC-coupled**. I livelli sono tarati per **Expert Sleepers ES-8 / ES-9** (±10 V: 1.0 in Max = 10 V).
@@ -408,6 +435,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_smp.genexpr` | motore audio del sampler (GenExpr, inserito in `patchers/gp_smp.gendsp`) |
 | `code/gp_synth.genexpr`, `gp_kick.genexpr`, `gp_snare.genexpr`, `gp_hat.genexpr` | motori di synth e drum sintetiche, 3–5 per voce (inseriti in `patchers/gp_synth.gendsp`, …) |
 | `code/gp_fx.genexpr` | slot FX per traccia: filtri, crush, fold, wrap, drive (inserito in `patchers/gp_fx.gendsp`) |
+| `code/gp_midi.js` | MIDI con l'esterno (v8): clock esterno (Int / Ext) e note in uscita per traccia; scelte in `data/midi.json` |
 | `code/gp_poly.js` | allocatore di voci delle tracce synth `gp.poly~` (v8, MC) |
 | `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
@@ -436,14 +464,13 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 
 ## Roadmap
 
-- [ ] Sync con Ableton Live (transport / Max for Live)
+- [x] Sync con Ableton Live: MIDI clock esterno (Clock Ext), con Start / Stop e tempo
 - [x] Preset dei parametri (16 slot, `data/presets/`)
-- [ ] Uscita MIDI verso Live
+- [x] Uscita MIDI verso Live: note e mod (CC 1) per traccia, canale con Ch
 - [x] Campioni preparati con CDP8 per i sampler (pannello CDP: 36 ricette, Keep nel sampler, salvati nei preset)
 - [x] Accordi sui tre synth (`chord`, anche dal Roto-Control)
 - [x] CDP: catene di ricette e "Render ×8" per preparare un kit
 - [x] Idee da PreenFM2 (Xavier Hosxe, GPL v3): sorgente di modulazione **steps** (step sequencer a 16 passi), **arpeggiatore** per gli accordi dei synth, **slot FX** per traccia (filtri e distorsioni), motore **FM6** a 6 operatori con 28 algoritmi
-- [ ] Da PreenFM2, in futuro: accordature **Scala** (.scl) per la tastiera, **unison** con detune sui synth polifonici
 
 ## Controller hardware
 
@@ -622,4 +649,5 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **08/12/2026**: sampler: in slice e kit la manopola A sceglie la fetta (**Slice** / **Sample**) e il nuovo selettore **Play** (fixed, step, note, random) decide quale fetta suona ogni nota; Load, Kit, Norm e CDP in una barra di bottoni sopra la forma d'onda; **New** spostato nella barra dei preset, con conferma (Sure?). I preset salvano anche Play. Verificato in Max: barra dentro il pannello, fixed (sempre la fetta della manopola), step (la fetta segue il passo), random, New con Sure? che si spegne dopo 2 s e doppio clic che riporta tutto all'inizio, console pulita.
 - **08/12/2026**: Roto-Control: la riga Roto-Control della patch mostra i nomi veri delle 8 manopole della pagina corrente (per synth, drum e sampler, con il motore e la modalità scelti), visto che il display in modo MIDI ha solo i nomi fissi del setup; lo schema del Roto-Control ha le righe del sampler per ogni modalità. Ricontrollate le pagine: rhythm, sound 1/2 e mod mappano i controlli giusti. Verificato in Max: synth VA, kick 808, sampler one-shot e slice, sound 2 con Loop/Chord e Loop/Lock, mod con Source e Rate, console pulita.
 - **08/12/2026**: provato con **Max 9.2.2**: il progetto si apre senza errori, il pannello CDP fa il render. Se un render fallisce, l'errore completo (con lo stack) finisce in `data/cdp_tmp/last_error.txt`.
-- **08/12/2026**: idee dal **PreenFM2** e repository sotto **GPL v3** (file `LICENSE`, sezione [Licenza](#licenza)). Nuova sorgente di modulazione **steps** (16 passi disegnati a mano nell'anteprima, con playhead), **arpeggiatore** `arp` per le tracce synth (6 modi), **slot FX** per ogni traccia (8 tipi fra filtri e distorsioni, `code/gp_fx.genexpr`), quinto motore synth **FM6** (6 operatori, 28 algoritmi con il routing del PreenFM2). Verificato in Max: editor degli steps e playhead, arp e chord impostati, riga FX su synth e sampler, FM6 con il pannello a 14 manopole e Algo 1–28, compilazione dei gen~ e console pulita in play. Da verificare a orecchio: arp, i tipi di FX e gli algoritmi FM6.
+- **08/12/2026**: idee dal **PreenFM2** e repository sotto **GPL v3** (file `LICENSE`, sezione [Licenza](#licenza)). Nuova sorgente di modulazione **steps** (16 passi disegnati a mano nell'anteprima, con playhead), **arpeggiatore** `arp` per le tracce synth (6 modi), **slot FX** per ogni traccia (8 tipi fra filtri e distorsioni, `code/gp_fx.genexpr`), quinto motore synth **FM6** (6 operatori, 28 algoritmi con il routing del PreenFM2). Verificato in Max: editor degli steps e playhead, arp e chord impostati, riga FX su synth e sampler, FM6 con il pannello a 14 manopole e Algo 1–28, compilazione dei gen~ e console pulita in play. Provati a orecchio (09/12/2026): FM6, arp e FX.
+- **09/12/2026**: **MIDI** con l'esterno (`code/gp_midi.js`): **Clock** Int / Ext per seguire il MIDI clock di Ableton Live, Bitwig o Renoise (Start, Continue, Stop, tempo misurato) e note in uscita per traccia (menu **Ch**, porta **MIDI out**), con la mod come CC 1; scelte salvate in `data/midi.json`. Verificato in Max: console pulita, menu delle porte con none, note sul Microsoft GS Wavetable Synth dalla traccia 1 sul canale 1, in Ext il sequencer si ferma senza clock, scelte riscritte nel file. Clock e note verificati anche con un test in Node (24 impulsi per quarto = 4 passi, Start/Stop, BPM 120, note on/off e CC). Da provare con Live: serve una porta MIDI virtuale (loopMIDI).

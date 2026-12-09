@@ -33,7 +33,8 @@ function io(text) {
 		'receive~': [1, 1, [S]], 'opendialog': [1, 2],
 		'mc.gen~': [1, 1, ['multichannelsignal']], 'mc.mixdown~': [2, 1, ['multichannelsignal']],
 		'play~': [1, 2, [S, 'bang']], 'key': [0, 4], 'node.script': [1, 2],
-		'counter': [5, 4], 'pak': [Math.max(1, nargs), 1], 'sel': [1, nargs + 1], 'thispatcher': [1, 2], 'dac~': [1, 0], '>': [2, 1], 'maximum': [2, 1]
+		'counter': [5, 4], 'pak': [Math.max(1, nargs), 1], 'sel': [1, nargs + 1], 'thispatcher': [1, 2], 'dac~': [1, 0], '>': [2, 1], 'maximum': [2, 1],
+		'gate': [2, 1], 'rtin': [1, 1], 'midiinfo': [2, 1], '==': [2, 1]
 	};
 	if (c === 'gen~') return text.includes('gp_smp') ? [1, 3, [S, S, S]] : [1, 1, [S]];
 	if (c === 'expr') {
@@ -45,6 +46,7 @@ function io(text) {
 	if (c === 'v8' && text.includes('gp_roto')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_sound')) return [1, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_poly')) return [1, 2, ['', '']];
+	if (c === 'v8' && text.includes('gp_midi')) return [2, 5, new Array(5).fill('')];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
@@ -530,6 +532,10 @@ const HINTS = {
 	pout: 'Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16',
 	gout: 'Gate CV output of the track (5 V): off or interface output 1-16',
 	mout: 'Mod CV output of the track (0-5 V): off or interface output 1-16',
+	midich: 'MIDI out channel of the track (port chosen in MIDI out at the top): notes with the gate length, mod as CC 1. off = nothing',
+	clockmode: 'Clock: Int = internal tempo (BPM); Ext = follow the MIDI clock of the "in" port (Start, Stop, tempo from Live, Bitwig…)',
+	clockin: 'MIDI input port of the external clock (used with Clock Ext)',
+	midiout: 'MIDI output port for the notes of the tracks (channels with Ch next to each track)',
 	keys: 'Notes of the scale: click a key to add or remove it (dot = root)',
 	root: 'Root note of the scale',
 	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
@@ -760,6 +766,7 @@ function cdpPanel(P, opens, rev, master, eng) {
 	P.link(ui, 4, ply, 0); P.link(ply, 0, amp, 0); P.link(amp, 0, master, 0); P.link(amp, 0, master, 1);
 }
 
+let midiObj = null;   // v8 gp_midi.js della patch principale (per i menu Ch delle tracce)
 function main() {
 	const P = new Patcher([40, 60, 1440, 820], { presentation: true });
 
@@ -786,13 +793,45 @@ function main() {
 
 	// ---- motore ----
 	const eng = P.obj('v8 gp_engine.js', 20, 290);
-	for (const m of [metro, st, reset, dump, rootm, scalem]) P.link(m, 0, eng, 0);
+	const mgate = P.obj('gate 1 1', 20, 255);
+	P.link(metro, 0, mgate, 1);
+	for (const m of [mgate, st, reset, dump, rootm, scalem]) P.link(m, 0, eng, 0);
+
+	// ---- MIDI con l'esterno (gp_midi.js): clock Int / Ext e note in uscita, scelte in data/midi.json ----
+	const midi = P.obj('v8 gp_midi.js', 1200, 160);
+	midiObj = midi;
+	const rtin = P.obj('rtin', 1200, 120);
+	const mout = P.obj('midiout', 1200, 200);
+	P.link(rtin, 0, midi, 1); P.link(midi, 0, rtin, 0); P.link(midi, 1, mout, 0);
+	P.link(midi, 2, eng, 0); P.link(midi, 3, play, 0); P.link(midi, 4, tempo, 0);
+	P.link(eng, 0, midi, 0);
+	P.comment('Clock', 1200, 20, 40, [812, 46, 40, 20]);
+	const cmode = P.hint(P.tab('clockmode', ['Int', 'Ext'], [1240, 20, 70, 20], [850, 46, 70, 20], 0), HINTS.clockmode);
+	const cint = P.obj('== 0', 1240, 50);
+	const cmp = P.obj('prepend mode', 1320, 50);
+	P.link(cmode, 0, cint, 0); P.link(cint, 0, mgate, 0); P.link(cmode, 0, cmp, 0); P.link(cmp, 0, midi, 0);
+	P.comment('in', 1400, 20, 20, [926, 46, 20, 20]);
+	const cin = P.name(P.hint(P.umenu(1400, 50, [944, 46, 150, 20]), HINTS.clockin), 'midiclockin');
+	P.comment('MIDI out', 1560, 20, 60, [1104, 46, 60, 20]);
+	const nout = P.name(P.hint(P.umenu(1560, 50, [1162, 46, 150, 20]), HINTS.midiout), 'midiout');
+	const cinp = P.obj('prepend cin', 1400, 80), noutp = P.obj('prepend nout', 1560, 80);
+	P.link(cin, 1, cinp, 0); P.link(cinp, 0, midi, 0); P.link(nout, 1, noutp, 0); P.link(noutp, 0, midi, 0);
+	// porte: uscite (bang a sinistra) e ingressi (-1 a destra, senza set) di midiinfo, poi init di gp_midi.js
+	const mio = P.obj('midiinfo', 1560, 110), mii = P.obj('midiinfo', 1400, 110);
+	const mlb = P.obj('t b b b', 1700, 20), mneg = P.msg('-1', 1700, 80), minit = P.msg('init', 1760, 80);
+	P.link(mlb, 2, mio, 0); P.link(mlb, 1, mneg, 0); P.link(mneg, 0, mii, 1); P.link(mlb, 0, minit, 0);
+	P.link(mio, 0, nout, 0); P.link(mii, 0, cin, 0); P.link(minit, 0, midi, 0);
+	const mpp = P.obj('prepend play', 1320, 120);
+	P.link(play, 0, mpp, 0); P.link(mpp, 0, midi, 0);
+	const mcb = P.obj('closebang', 1700, 120), mpan = P.msg('panic', 1700, 150);
+	P.link(mcb, 0, mpan, 0); P.link(mpan, 0, midi, 0);
 
 	// ---- inizializzazione: tempo, poi stato verso l'interfaccia ----
 	const lb = P.obj('loadbang', 300, 20);
 	const lbt = P.obj('t b b', 300, 50);
 	const bpm = P.msg('120', 380, 80);
 	P.link(lb, 0, lbt, 0); P.link(lbt, 1, bpm, 0); P.link(lbt, 0, dump, 0);
+	P.link(lbt, 0, mlb, 0);   // dopo il tempo: porte MIDI e scelte di data/midi.json
 	P.link(bpm, 0, tempo, 0);
 
 	// ---- Launchpad Mini MK3 (seconda interfaccia USB, modalità Programmer) ----
@@ -918,20 +957,23 @@ function main() {
 		const v = P.obj(voice, x, 400);
 		voices.push(v);
 		P.link(rev, i, v, 0);
-		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [1146, ry + 1, 100, 31]), HINTS.vol);
+		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [1146, ry + 1, 82, 31]), HINTS.vol);
 		const fx = fxSlot(P, i, x);   // slot FX della traccia, fra la voce e il volume
 		P.link(v, 0, fx, 0); P.link(fx, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);
 		P.link(g, 0, mixs, 0);
 		[['P', 'pout'], ['G', 'gout'], ['M', 'mout']].forEach(([n, msg], k) => {
-			const m = P.hint(P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [1252 + k * 46, ry + 8, 42, 17]), HINTS[msg]);
+			const m = P.hint(P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [1232 + k * 39, ry + 8, 36, 17]), HINTS[msg]);
 			const pp = P.obj('prepend ' + msg, x + k * 46, 490);
 			P.link(m, 0, pp, 0); P.link(pp, 0, c, 0);
 		});
+		const mc = P.hint(P.menu('midi' + (i + 1) + '_ch', CV_OUTS('Ch'), x + 138, 460, [1349, ry + 8, 46, 17]), HINTS.midich);
+		const mcp = P.obj('prepend ch ' + (i + 1), x + 138, 490);
+		P.link(mc, 0, mcp, 0); P.link(mcp, 0, midiObj, 0);
 		if (voice.startsWith('gp.smp~')) { const [bo, co] = samplerPanel(P, i, label, v, st, lb, eng); browseOpen.push(bo); cdpOpen.push(co); }
 	});
-	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16',
+	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16 · Ch = MIDI out channel',
 		20, 580, 640, [910, 342, 480, 20], { textcolor: GREY });
 	soundPanel(P, voices, eng);
 	sampleBrowser(P, browseOpen, rev, master);
