@@ -163,6 +163,7 @@ function anything() { /* altri messaggi del motore (stepnum, …): ignorati */ }
 let clocks = -1;          // impulsi dallo Start (-1 = fermo)
 let times = [];           // istanti degli ultimi impulsi, per il BPM
 let lastBpm = 0;
+const NAVG = 48;         // impulsi su cui si misura il BPM
 
 function msg_int(b) {
 	if (inlet !== 1 || cfg.mode !== 1) return;
@@ -178,11 +179,13 @@ function msg_int(b) {
 		outlet(3, 0);
 	} else if (b === 248) {        // clock
 		const now = Date.now();
+		// BPM sugli ultimi 48 impulsi (2 quarti); isteresi sul valore non arrotondato, così il numero
+		// non salta fra due interi per il jitter degli impulsi (i v8 girano nel thread principale)
 		times.push(now);
-		if (times.length > 25) times.shift();
-		if (times.length === 25) {
-			const bpm = Math.round(60000 / (times[24] - times[0]));
-			if (bpm >= 20 && bpm <= 300 && Math.abs(bpm - lastBpm) >= 1) { lastBpm = bpm; outlet(4, bpm); }
+		if (times.length > NAVG + 1) times.shift();
+		if (times.length === NAVG + 1) {
+			const raw = 60000 * NAVG / 24 / (times[NAVG] - times[0]);
+			if (raw >= 20 && raw <= 300 && Math.abs(raw - lastBpm) > 0.8) { lastBpm = Math.round(raw); outlet(4, lastBpm); }
 		}
 		if (clocks < 0) return;
 		if (clocks % 6 === 0) outlet(2, "bang");

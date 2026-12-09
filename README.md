@@ -397,13 +397,17 @@ Le voci interne continuano a suonare: per sentire solo lo strumento esterno abba
 
 Modo, porte e canali sono salvati in `data/midi.json` (impostazione dello studio, non dei preset, esclusa da git) e tornano all'apertura.
 
-**Con Ableton Live (o Bitwig) sullo stesso PC** serve una porta MIDI virtuale, per esempio **loopMIDI** (Tobias Erichsen): Max di suo non ne ha, e in questo PC oggi non ce ne sono (*Options → MIDI Setup* mostra solo Launchpad, Roto-Control e Microsoft GS Wavetable Synth). Con due porte virtuali, per esempio `Live clock` e `GenPerf notes`:
+**Con Ableton Live (o Bitwig) sullo stesso PC** serve una porta MIDI virtuale: **loopMIDI** (Tobias Erichsen), installato, con la porta `loopMIDI Port`. Basta una porta sola, usata nei due sensi: Live ci manda il clock, Max ci manda le note.
 
-1. in Live, *Preferenze → Link, Tempo & MIDI*: uscita `Live clock` con **Sync** acceso; ingresso `GenPerf notes` con **Track** acceso;
-2. in Max: Clock **Ext**, **in** = `Live clock`, **MIDI out** = `GenPerf notes`, **Ch** sulle tracce;
-3. in Live, su ogni traccia MIDI: *MIDI From* `GenPerf notes` con il canale della traccia, monitor **In**.
+1. In Live, *Settings → Tempo & MIDI*, Output Ports: `loopMIDI Port` con **Sync** acceso. Input Ports: `loopMIDI Port` con **Track** acceso.
+2. In Max: Clock **Ext**, **in** = `loopMIDI Port`, **MIDI out** = `loopMIDI Port`, **Ch** sulle tracce.
+3. In Live, su ogni traccia MIDI: *MIDI From* `loopMIDI Port` con il canale della traccia (Ch. 1 …), Monitor **In**, e uno strumento.
 
-Il Play di Live avvia e ferma la patch, che segue il suo tempo.
+Il Play di Live avvia e ferma la patch, che segue il suo tempo. Per restare allineati alla battuta fai partire Live da capo (Stop due volte riporta a 1.1.1): da una posizione a metà Live manda Continue e la patch riprende dal passo in cui si era fermata.
+
+Live e Max non possono usare insieme il driver **ASIO** della Focusrite: aprendo Max dopo Live il console mostra `ad_asio: ASIOSetSampleRate() error` e le voci interne di Max restano mute (il MIDI funziona). Per sentire anche le voci di Max scegli in Max un altro driver (*Options → Audio Status*, per esempio MME o WASAPI) oppure usa solo gli strumenti di Live.
+
+In Live la porta `LPMiniMK3 MIDI (Port 2)` è attiva come **Remote**: è la stessa porta che la patch usa per il Launchpad (`MIDIIN2`/`MIDIOUT2`). Se il Launchpad fa cose strane con Live aperto, spegni Remote su quella porta.
 
 ### Uscite CV: `gp.cv~`
 
@@ -650,5 +654,6 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **08/12/2026**: Roto-Control: la riga Roto-Control della patch mostra i nomi veri delle 8 manopole della pagina corrente (per synth, drum e sampler, con il motore e la modalità scelti), visto che il display in modo MIDI ha solo i nomi fissi del setup; lo schema del Roto-Control ha le righe del sampler per ogni modalità. Ricontrollate le pagine: rhythm, sound 1/2 e mod mappano i controlli giusti. Verificato in Max: synth VA, kick 808, sampler one-shot e slice, sound 2 con Loop/Chord e Loop/Lock, mod con Source e Rate, console pulita.
 - **08/12/2026**: provato con **Max 9.2.2**: il progetto si apre senza errori, il pannello CDP fa il render. Se un render fallisce, l'errore completo (con lo stack) finisce in `data/cdp_tmp/last_error.txt`.
 - **08/12/2026**: idee dal **PreenFM2** e repository sotto **GPL v3** (file `LICENSE`, sezione [Licenza](#licenza)). Nuova sorgente di modulazione **steps** (16 passi disegnati a mano nell'anteprima, con playhead), **arpeggiatore** `arp` per le tracce synth (6 modi), **slot FX** per ogni traccia (8 tipi fra filtri e distorsioni, `code/gp_fx.genexpr`), quinto motore synth **FM6** (6 operatori, 28 algoritmi con il routing del PreenFM2). Verificato in Max: editor degli steps e playhead, arp e chord impostati, riga FX su synth e sampler, FM6 con il pannello a 14 manopole e Algo 1–28, compilazione dei gen~ e console pulita in play. Provati a orecchio (09/12/2026): FM6, arp e FX.
-- **09/12/2026**: **MIDI** con l'esterno (`code/gp_midi.js`): **Clock** Int / Ext per seguire il MIDI clock di Ableton Live, Bitwig o Renoise (Start, Continue, Stop, tempo misurato) e note in uscita per traccia (menu **Ch**, porta **MIDI out**), con la mod come CC 1; scelte salvate in `data/midi.json`. Verificato in Max: console pulita, menu delle porte con none, note sul Microsoft GS Wavetable Synth dalla traccia 1 sul canale 1, in Ext il sequencer si ferma senza clock, scelte riscritte nel file. Clock e note verificati anche con un test in Node (24 impulsi per quarto = 4 passi, Start/Stop, BPM 120, note on/off e CC). Da provare con Live: serve una porta MIDI virtuale (loopMIDI).
+- **09/12/2026**: **MIDI** con l'esterno (`code/gp_midi.js`): **Clock** Int / Ext per seguire il MIDI clock di Ableton Live, Bitwig o Renoise (Start, Continue, Stop, tempo misurato) e note in uscita per traccia (menu **Ch**, porta **MIDI out**), con la mod come CC 1; scelte salvate in `data/midi.json`. Verificato in Max: console pulita, menu delle porte con none, note sul Microsoft GS Wavetable Synth dalla traccia 1 sul canale 1, in Ext il sequencer si ferma senza clock, scelte riscritte nel file. Clock e note verificati anche con un test in Node (24 impulsi per quarto = 4 passi, Start/Stop, BPM 120, note on/off e CC).
 - **09/12/2026**: README: nuove immagini dell'interfaccia (`media/patch_ui.png`, con New, Clock / in / MIDI out, menu Ch, arp e slot FX) e del pannello Sound dei synth (`media/sound_synth.png`, con FM6 e la riga FX).
+- **09/12/2026**: provato con **Ableton Live 12** tramite loopMIDI (una porta, `loopMIDI Port`): Max segue Play, Stop e tempo di Live (120 e 100 BPM), le note della traccia 1 suonano Drift su una traccia MIDI di Live (canale 1). Il BPM misurato ora è stabile: media su 48 impulsi e isteresi (prima oscillava fra 120 e 121). Note sul driver ASIO condiviso e sulla porta 2 del Launchpad nella sezione MIDI.

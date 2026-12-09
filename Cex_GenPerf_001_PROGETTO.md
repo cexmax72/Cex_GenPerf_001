@@ -220,7 +220,7 @@ Nel pannello, per ogni sampler: modalità (`live.tab`), vista con `dropfile` sop
 
 `v8 gp_midi.js` (2 inlet, 5 outlet) nella patch principale:
 
-- **Clock**: `live.tab clockmode` (Int / Ext) → `== 0` → `gate 1 1` fra `metro` e il motore (Ext chiude il metro) e → `prepend mode`. `rtin` → inlet 1: 250 start = `reset` al motore + 1 al toggle Play, 251 continue = 1, 252 stop = 0, 248 clock = `bang` al motore ogni 6 impulsi dallo Start (`clocks`). BPM = 60000 / (tempo di 24 impulsi), mandato al numero `bpm` (outlet 4, quindi anche `steptime` e metro) quando cambia di almeno 1. `port <nome>` a `rtin` (outlet 0; `none` senza scelta, perché rtin parte sulla prima porta).
+- **Clock**: `live.tab clockmode` (Int / Ext) → `== 0` → `gate 1 1` fra `metro` e il motore (Ext chiude il metro) e → `prepend mode`. `rtin` → inlet 1: 250 start = `reset` al motore + 1 al toggle Play, 251 continue = 1, 252 stop = 0, 248 clock = `bang` al motore ogni 6 impulsi dallo Start (`clocks`). BPM = 60000 · 48 / 24 / (tempo di 48 impulsi, `NAVG`), mandato arrotondato al numero `bpm` (outlet 4, quindi anche `steptime` e metro) solo se il valore non arrotondato si scosta di più di 0.8 dall'ultimo mandato (isteresi: con 24 impulsi e arrotondamento oscillava fra due interi, i v8 girano nel thread principale). Niente Song Position Pointer (`rtin` dà solo i byte real-time): Continue riprende dal passo corrente. `port <nome>` a `rtin` (outlet 0; `none` senza scelta, perché rtin parte sulla prima porta).
 - **Note**: riceve la stessa lista dell'outlet 0 di gp_engine.js (`<t> note|notes|gate|mod …`, funzione `list()`); `note`/`notes` riempiono `pend[t]`, `gate <vel> <ms>` manda note on (`0x90 | ch-1`, velocity = vel × 127) e una `Task` per il note off dopo `ms`; ogni nota ha un gettone, così una nota ribattuta non viene spenta dal vecchio note off. `mod` → CC 1 se cambia. Byte uno per volta a `midiout` (outlet 1, con `port <nome>`). `play 0`, `panic` (closebang), cambio di porta o di canale spengono le note accese.
 - **Porte**: al loadbang (dopo il tempo) `t b b b`: `midiinfo` (bang a sinistra = uscite) riempie l'umenu `midiout`, `-1` a destra = ingressi riempie `midiclockin`, poi `init`: gp_midi.js inserisce `none` in cima ai due menu, rilegge `data/midi.json` (Dict, JSON in una stringa come gp_browse.js) e rimette `clockmode`, `midi<t>_ch` (`setvalueof`, che passano dai loro collegamenti) e le porte (`setsymbol`). Ogni cambio riscrive il file. L'umenu manda il nome come lista di parole: `joinName()` le riunisce.
 - **Canali**: `live.menu midi<t>_ch` (Ch off, Ch 1 … Ch 16) → `prepend ch <t>`. Nella riga della traccia il volume è largo 82 px, P / G / M 36 px a passi di 39, Ch 46 px a x 1349.
@@ -259,7 +259,7 @@ node other/genera_patch.js
 
 ## Prossimi passi
 
-- Provare clock esterno e note in uscita con Live tramite loopMIDI.
+- Nessuno in sospeso: le idee aperte sono nella roadmap del README.
 
 ## Note e cronologia
 
@@ -304,3 +304,4 @@ node other/genera_patch.js
 - 08/12/2026: Max 9.2.2: progetto verificato. gp_cdp.js scrive l'errore di un `job` (stack + JSON) in `data/cdp_tmp/last_error.txt`; al primo avvio dopo l'aggiornamento un render ha dato un `cdp_error` vuoto ("Error"), non ripetuto dopo il riavvio.
 - 08/12/2026: idee dal PreenFM2 e licenza GPL v3 (`LICENSE`): sorgente mod 5 = steps (`tr.seq`, `modseq`, `seq`/`seqpos`, editor in gp_ring.js), `arp` 0–6 (`arpNotes`), slot FX (`gp_fx.genexpr`, `fxSlot()`, `fx<t>_*`), motore synth FM6 (`f6`, 14 manopole, 28 algoritmi). Verificato in Max: steps, arp/chord, riga FX, FM6 con Algo 21, console pulita in play.
 - 09/12/2026: `gp_midi.js` (clock esterno con `rtin` e `gate 1 1` sul metro, note out con `midiout`, `midiinfo` per i menu delle porte, `data/midi.json` in .gitignore); menu `midi<t>_ch` accanto a P/G/M; nel generatore `midiObj` e io di `gate`, `rtin`, `midiinfo`, `==`; `gp_midi.js` nel `.maxproj`. Test in Node del clock (scratch) e prova in Max con il GS Wavetable Synth.
+- 09/12/2026: prova con Live 12 e loopMIDI (`loopMIDI Port` nei due sensi): sync di Play/Stop/tempo e note su Drift ok; `NAVG = 48` e isteresi sul BPM. Live tiene l'ASIO della Focusrite: Max aperto dopo dà `ad_asio` error e audio muto (MIDI ok).
