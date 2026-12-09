@@ -285,7 +285,7 @@ I motori sono scritti in GenExpr (`code/gp_synth.genexpr`, `gp_kick.genexpr`, `g
 
 #### Synth (tracce 1–3)
 
-![Pannello Sound dei synth: motori VA, FM, Pluck e Macro](media/sound_synth.png)
+![Pannello Sound dei synth: motori VA, FM, Pluck, Macro e FM6, con lo slot FX in fondo](media/sound_synth.png)
 
 Tracce 1–2 mono con le note singole e polifoniche con gli accordi; traccia 3 sempre polifonica. Con **glide** (portamento; con gli accordi e sulla traccia 3 ogni voce scivola dalla sua nota precedente). Le ultime cinque manopole sono uguali per tutti i motori (FM6 non ha Glide):
 
@@ -651,3 +651,4 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **08/12/2026**: provato con **Max 9.2.2**: il progetto si apre senza errori, il pannello CDP fa il render. Se un render fallisce, l'errore completo (con lo stack) finisce in `data/cdp_tmp/last_error.txt`.
 - **08/12/2026**: idee dal **PreenFM2** e repository sotto **GPL v3** (file `LICENSE`, sezione [Licenza](#licenza)). Nuova sorgente di modulazione **steps** (16 passi disegnati a mano nell'anteprima, con playhead), **arpeggiatore** `arp` per le tracce synth (6 modi), **slot FX** per ogni traccia (8 tipi fra filtri e distorsioni, `code/gp_fx.genexpr`), quinto motore synth **FM6** (6 operatori, 28 algoritmi con il routing del PreenFM2). Verificato in Max: editor degli steps e playhead, arp e chord impostati, riga FX su synth e sampler, FM6 con il pannello a 14 manopole e Algo 1–28, compilazione dei gen~ e console pulita in play. Provati a orecchio (09/12/2026): FM6, arp e FX.
 - **09/12/2026**: **MIDI** con l'esterno (`code/gp_midi.js`): **Clock** Int / Ext per seguire il MIDI clock di Ableton Live, Bitwig o Renoise (Start, Continue, Stop, tempo misurato) e note in uscita per traccia (menu **Ch**, porta **MIDI out**), con la mod come CC 1; scelte salvate in `data/midi.json`. Verificato in Max: console pulita, menu delle porte con none, note sul Microsoft GS Wavetable Synth dalla traccia 1 sul canale 1, in Ext il sequencer si ferma senza clock, scelte riscritte nel file. Clock e note verificati anche con un test in Node (24 impulsi per quarto = 4 passi, Start/Stop, BPM 120, note on/off e CC). Da provare con Live: serve una porta MIDI virtuale (loopMIDI).
+- **09/12/2026**: README: nuove immagini dell'interfaccia (`media/patch_ui.png`, con New, Clock / in / MIDI out, menu Ch, arp e slot FX) e del pannello Sound dei synth (`media/sound_synth.png`, con FM6 e la riga FX).
