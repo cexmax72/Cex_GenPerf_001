@@ -8,6 +8,7 @@
 // Questo script li trova per nome e li mostra o nasconde (attributo hidden).
 //
 // Inlet 0: messaggi dell'outlet 1 di gp_engine.js (usa solo "sel <t>"),
+//          midich <t> <canale> da gp_midi.js (canale > 0 = motore interno spento: pannello in grigio),
 //          engsel <t> <e> dal menu Engine, init (al caricamento)
 // Outlet 0: eng <t> <e> verso gp_engine.js (destinazioni della matrice)
 // Outlet 1: <t> engine <e> verso le voci (al caricamento, per allinearle ai menu)
@@ -54,6 +55,37 @@ function show() {
 	for (const n of shown) setHidden(obj(n), true);
 	shown = groupNames(selT);
 	for (const n of shown) setHidden(obj(n), false);
+	paint();
+}
+
+// ---- motore interno spento (traccia sul MIDI esterno): controlli del pannello in grigio ----
+const midiCh = new Array(9).fill(0);       // canale MIDI per traccia (0 = off, motore interno acceso)
+const GREY = [0.42, 0.42, 0.42, 1];
+// attributi di colore per classe; i valori originali si salvano al primo grigio
+const COLOR_ATTRS = { 'live.dial': ['activedialcolor', 'activeneedlecolor'], 'live.tab': ['activebgoncolor'],
+	'live.text': ['activebgoncolor'], 'live.numbox': ['activeslidercolor'] };
+const orig = {};
+const TITLE = 'Sound of the selected track';
+function tint(n, off) {
+	const o = obj(n);
+	const attrs = o && COLOR_ATTRS[o.maxclass];
+	if (!attrs) return;
+	if (off && !orig[n]) { orig[n] = {}; for (const a of attrs) orig[n][a] = o.getattr(a); }
+	if (!orig[n]) return;
+	for (const a of attrs) o.setattr(a, ...(off ? GREY : orig[n][a]));
+}
+function paint() {
+	const c = midiCh[selT] || 0;
+	for (const n of shown) tint(n, c > 0);
+	if (selT > NSND) { const v = obj("s" + selT + "_view"); if (v) v.message("dim", c > 0 ? 1 : 0); }
+	const ti = obj('sndtitle');
+	if (ti) ti.message('set', c > 0 ? TITLE + '  ·  internal sound OFF (MIDI out ch ' + c + ')' : TITLE);
+}
+function midich(t, c) {
+	t = Math.round(t); c = Math.round(c);
+	if (t < 1 || t > 8) return;
+	midiCh[t] = c;
+	if (t === selT) paint();
 }
 
 // al caricamento: nasconde tutto, mostra la traccia selezionata, allinea motore e voci ai menu

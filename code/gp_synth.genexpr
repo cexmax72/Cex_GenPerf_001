@@ -21,6 +21,7 @@ blep(p, dt) {
 	return r;
 }
 
+Param active(1);   // 0 = motore spento (traccia sul MIDI esterno): niente calcolo, uscita a zero
 Param engine(0);
 Param trig(0);
 Param vel(1);
@@ -90,206 +91,209 @@ gate = gtime > 0;
 gtime = max(gtime - 1, 0);
 s = 0;
 
-if (engine < 0.5) {
-	// ---- VA: 2 oscillatori (saw / quadra / triangolo), sub, rumore, filtro LP/BP/HP, drive ----
-	@EFF va
-	@COMMON
-	dt = f / samplerate;
-	ph1 = wrap(ph1 + dt, 0, 1);
-	sw1 = 2 * ph1 - 1 - blep(ph1, dt);
-	sq1 = (ph1 < 0.5 ? 1 : -1) + blep(ph1, dt) - blep(wrap(ph1 + 0.5, 0, 1), dt);
-	tr1 = 1 - 4 * abs(ph1 - 0.5);
-	o1 = x_shape < 0.5 ? mix(sw1, sq1, x_shape * 2) : mix(sq1, tr1, x_shape * 2 - 1);
-	dt2 = dt * pow(2, x_detune / 1200);
-	ph2 = wrap(ph2 + dt2, 0, 1);
-	sw2 = 2 * ph2 - 1 - blep(ph2, dt2);
-	sq2 = (ph2 < 0.5 ? 1 : -1) + blep(ph2, dt2) - blep(wrap(ph2 + 0.5, 0, 1), dt2);
-	tr2 = 1 - 4 * abs(ph2 - 0.5);
-	o2 = x_shape < 0.5 ? mix(sw2, sq2, x_shape * 2) : mix(sq2, tr2, x_shape * 2 - 1);
-	ph3 = wrap(ph3 + dt * 0.5, 0, 1);
-	sb = ph3 < 0.5 ? 1 : -1;
-	fin = 0.5 * (o1 + o2) + x_sub * sb * 0.7 + x_noise * noise() * 0.6;
-	fc = clamp(x_cut * pow(2, x_fenv * aenv * 5), 20, 18000);
-	kq = 2 - 1.96 * x_reso;
-	@SVF
-	y = x_mode < 0.5 ? lp : (x_mode < 1.5 ? bp : hp);
-	s = tanh(y * x_drive) / tanh(x_drive) * aenv * 0.5;
-} else if (engine < 1.5) {
-	// ---- FM: 4 operatori sinusoidali, 8 algoritmi, feedback sull'operatore 4 ----
-	@EFF fm
-	@COMMON
-	ienv = ienv * exp(-6.9 / mstosamps(x_idec));
-	ix = x_index * ((1 - x_ienv) + x_ienv * ienv);
-	ph1 = wrap(ph1 + f * x_r1 / samplerate, 0, 1);
-	ph2 = wrap(ph2 + f * x_r2 / samplerate, 0, 1);
-	ph3 = wrap(ph3 + f * x_r3 / samplerate, 0, 1);
-	ph4 = wrap(ph4 + f * x_r4 / samplerate, 0, 1);
-	// collegamenti modulatore > portante e portanti udibili per algoritmo
-	al = x_algo;
-	m43 = al == 1 || al == 3 || al == 4 || al == 5 || al == 6;
-	m42 = al == 2 || al == 5;
-	m41 = al == 5;
-	m32 = al == 1 || al == 2;
-	m31 = al == 3;
-	m21 = al == 1 || al == 2 || al == 3 || al == 4 || al == 7;
-	c2 = al == 5 || al == 6 || al == 8;
-	c3 = al == 4 || al == 5 || al == 6 || al == 7 || al == 8;
-	c4 = al == 7 || al == 8;
-	o4 = sin(twopi * ph4 + x_fb * 3 * 0.5 * (lo4 + lo2));
-	lo2 = lo4;
-	lo4 = o4;
-	o3 = sin(twopi * ph3 + ix * m43 * o4);
-	o2 = sin(twopi * ph2 + ix * (m42 * o4 + m32 * o3));
-	o1 = sin(twopi * ph1 + ix * (m41 * o4 + m31 * o3 + m21 * o2));
-	s = (o1 + c2 * o2 + c3 * o3 + c4 * o4) / (1 + c2 + c3 + c4) * aenv * 0.6;
-} else if (engine < 2.5) {
-	// ---- Pluck: Karplus-Strong con eccitazione filtrata, posizione, smorzamento, seconda corda ----
-	@EFF pl
-	@COMMON
-	per = clamp(samplerate / f, 2, 9000);
-	per2 = clamp(per / pow(2, x_detune / 1200), 2, 9000);
-	// eccitazione: un periodo di rumore (Excite 0) o un colpo secco (Excite 1), poi filtrata da Color
-	ex = 0;
-	if (ecnt < per) {
-		ex = noise() * (1 - x_excite) + (ecnt < 2 ? 3 : 0) * x_excite;
-		ecnt = ecnt + 1;
-	}
-	elp = elp + (ex - elp) * (1 - exp(-twopi * x_color / samplerate));
-	pdl.write(elp);
-	exc = elp - pdl.read(max(x_pos * per, 1), interp="linear");
-	gl = exp(-6.9 * per / mstosamps(x_ring));
-	dc = 1 - x_damp * 0.95;
-	y1 = str.read(per, interp="linear");
-	lpz = lpz + (y1 - lpz) * dc;
-	str.write(exc + lpz * gl);
-	gl2 = exp(-6.9 * per2 / mstosamps(x_ring));
-	y2 = str2.read(per2, interp="linear");
-	lpz2 = lpz2 + (y2 - lpz2) * dc;
-	str2.write(exc + lpz2 * gl2);
-	s = tanh((y1 + y2) * 0.6) * aenv * 0.7;
-} else if (engine < 3.5) {
-	// ---- Macro: 5 modelli con Timbre / Harmonics / Morph, poi passa-basso ----
-	@EFF mc
-	@COMMON
-	dt = f / samplerate;
-	md = x_model;
-	o = 0;
-	if (md < 0.5) {
-		// supersaw: 5 saw, Harmonics = apertura, Timbre = livello delle laterali, Morph = sub
-		sp = x_harm * 0.04;
+// motore spento (Ch MIDI della traccia acceso): la catena dei motori non viene calcolata
+if (active > 0.5) {
+	if (engine < 0.5) {
+		// ---- VA: 2 oscillatori (saw / quadra / triangolo), sub, rumore, filtro LP/BP/HP, drive ----
+		@EFF va
+		@COMMON
+		dt = f / samplerate;
 		ph1 = wrap(ph1 + dt, 0, 1);
-		ph2 = wrap(ph2 + dt * (1 + sp), 0, 1);
-		ph3 = wrap(ph3 + dt * (1 - sp), 0, 1);
-		ph4 = wrap(ph4 + dt * (1 + sp * 2.3), 0, 1);
-		ph5 = wrap(ph5 + dt * (1 - sp * 2.1), 0, 1);
-		ph6 = wrap(ph6 + dt * 0.5, 0, 1);
-		c = 2 * ph1 - 1 - blep(ph1, dt);
-		sd = (2 * ph2 - 1) + (2 * ph3 - 1) + (2 * ph4 - 1) + (2 * ph5 - 1);
-		o = (c + x_timbre * sd * 0.6) / (1 + x_timbre * 1.5) + x_morph * (ph6 < 0.5 ? 0.6 : -0.6);
-	} else if (md < 1.5) {
-		// wavefolder: Morph = sinusoide / triangolo, Timbre = guadagno del fold, Harmonics = asimmetria
-		ph1 = wrap(ph1 + dt, 0, 1);
-		b = mix(sin(twopi * ph1), 1 - 4 * abs(ph1 - 0.5), x_morph);
-		o = sin(pi * 0.5 * (b * (1 + x_timbre * 8) + x_harm * 2));
-	} else if (md < 2.5) {
-		// formanti: saw in due passa-banda (F1, F2) che seguono le vocali a-e-i-o-u
-		ph1 = wrap(ph1 + dt, 0, 1);
-		src = 2 * ph1 - 1 - blep(ph1, dt);
-		vi = x_timbre * 3.999;
-		i0 = floor(vi);
-		fr = vi - i0;
-		f1 = mix(selector(i0 + 1, 730, 530, 270, 570, 300), selector(i0 + 2, 730, 530, 270, 570, 300), fr);
-		f2 = mix(selector(i0 + 1, 1090, 1840, 2290, 840, 870), selector(i0 + 2, 1090, 1840, 2290, 840, 870), fr);
-		sh = pow(2, (x_harm - 0.5) * 2);
-		kf = 1 / (2 + x_morph * 18);
-		gf1 = tan(pi * min(f1 * sh, samplerate * 0.45) / samplerate);
-		af1 = 1 / (1 + gf1 * (gf1 + kf));
-		w3 = src - fa2;
-		w1 = af1 * fa1 + gf1 * af1 * w3;
-		w2 = fa2 + gf1 * af1 * fa1 + gf1 * gf1 * af1 * w3;
-		fa1 = 2 * w1 - fa1;
-		fa2 = 2 * w2 - fa2;
-		gf2 = tan(pi * min(f2 * sh, samplerate * 0.45) / samplerate);
-		af2 = 1 / (1 + gf2 * (gf2 + kf));
-		u3 = src - fb2;
-		u1 = af2 * fb1 + gf2 * af2 * u3;
-		u2 = fb2 + gf2 * af2 * fb1 + gf2 * gf2 * af2 * u3;
-		fb1 = 2 * u1 - fb1;
-		fb2 = 2 * u2 - fb2;
-		o = (w1 + u1 * 0.7) * (1 + x_morph * 2);
-	} else if (md < 3.5) {
-		// FM a 2 operatori: Harmonics = rapporto (0.5 .. 7), Timbre = indice, Morph = feedback
-		ri = floor(x_harm * 6.999) + 1;
-		rt = selector(ri, 0.5, 1, 2, 3, 4, 5, 7);
-		ph1 = wrap(ph1 + dt, 0, 1);
-		ph2 = wrap(ph2 + dt * rt, 0, 1);
-		m = sin(twopi * ph2 + x_morph * 3 * lo4);
-		lo4 = m;
-		o = sin(twopi * ph1 + x_timbre * 8 * m);
+		sw1 = 2 * ph1 - 1 - blep(ph1, dt);
+		sq1 = (ph1 < 0.5 ? 1 : -1) + blep(ph1, dt) - blep(wrap(ph1 + 0.5, 0, 1), dt);
+		tr1 = 1 - 4 * abs(ph1 - 0.5);
+		o1 = x_shape < 0.5 ? mix(sw1, sq1, x_shape * 2) : mix(sq1, tr1, x_shape * 2 - 1);
+		dt2 = dt * pow(2, x_detune / 1200);
+		ph2 = wrap(ph2 + dt2, 0, 1);
+		sw2 = 2 * ph2 - 1 - blep(ph2, dt2);
+		sq2 = (ph2 < 0.5 ? 1 : -1) + blep(ph2, dt2) - blep(wrap(ph2 + 0.5, 0, 1), dt2);
+		tr2 = 1 - 4 * abs(ph2 - 0.5);
+		o2 = x_shape < 0.5 ? mix(sw2, sq2, x_shape * 2) : mix(sq2, tr2, x_shape * 2 - 1);
+		ph3 = wrap(ph3 + dt * 0.5, 0, 1);
+		sb = ph3 < 0.5 ? 1 : -1;
+		fin = 0.5 * (o1 + o2) + x_sub * sb * 0.7 + x_noise * noise() * 0.6;
+		fc = clamp(x_cut * pow(2, x_fenv * aenv * 5), 20, 18000);
+		kq = 2 - 1.96 * x_reso;
+		@SVF
+		y = x_mode < 0.5 ? lp : (x_mode < 1.5 ? bp : hp);
+		s = tanh(y * x_drive) / tanh(x_drive) * aenv * 0.5;
+	} else if (engine < 1.5) {
+		// ---- FM: 4 operatori sinusoidali, 8 algoritmi, feedback sull'operatore 4 ----
+		@EFF fm
+		@COMMON
+		ienv = ienv * exp(-6.9 / mstosamps(x_idec));
+		ix = x_index * ((1 - x_ienv) + x_ienv * ienv);
+		ph1 = wrap(ph1 + f * x_r1 / samplerate, 0, 1);
+		ph2 = wrap(ph2 + f * x_r2 / samplerate, 0, 1);
+		ph3 = wrap(ph3 + f * x_r3 / samplerate, 0, 1);
+		ph4 = wrap(ph4 + f * x_r4 / samplerate, 0, 1);
+		// collegamenti modulatore > portante e portanti udibili per algoritmo
+		al = x_algo;
+		m43 = al == 1 || al == 3 || al == 4 || al == 5 || al == 6;
+		m42 = al == 2 || al == 5;
+		m41 = al == 5;
+		m32 = al == 1 || al == 2;
+		m31 = al == 3;
+		m21 = al == 1 || al == 2 || al == 3 || al == 4 || al == 7;
+		c2 = al == 5 || al == 6 || al == 8;
+		c3 = al == 4 || al == 5 || al == 6 || al == 7 || al == 8;
+		c4 = al == 7 || al == 8;
+		o4 = sin(twopi * ph4 + x_fb * 3 * 0.5 * (lo4 + lo2));
+		lo2 = lo4;
+		lo4 = o4;
+		o3 = sin(twopi * ph3 + ix * m43 * o4);
+		o2 = sin(twopi * ph2 + ix * (m42 * o4 + m32 * o3));
+		o1 = sin(twopi * ph1 + ix * (m41 * o4 + m31 * o3 + m21 * o2));
+		s = (o1 + c2 * o2 + c3 * o3 + c4 * o4) / (1 + c2 + c3 + c4) * aenv * 0.6;
+	} else if (engine < 2.5) {
+		// ---- Pluck: Karplus-Strong con eccitazione filtrata, posizione, smorzamento, seconda corda ----
+		@EFF pl
+		@COMMON
+		per = clamp(samplerate / f, 2, 9000);
+		per2 = clamp(per / pow(2, x_detune / 1200), 2, 9000);
+		// eccitazione: un periodo di rumore (Excite 0) o un colpo secco (Excite 1), poi filtrata da Color
+		ex = 0;
+		if (ecnt < per) {
+			ex = noise() * (1 - x_excite) + (ecnt < 2 ? 3 : 0) * x_excite;
+			ecnt = ecnt + 1;
+		}
+		elp = elp + (ex - elp) * (1 - exp(-twopi * x_color / samplerate));
+		pdl.write(elp);
+		exc = elp - pdl.read(max(x_pos * per, 1), interp="linear");
+		gl = exp(-6.9 * per / mstosamps(x_ring));
+		dc = 1 - x_damp * 0.95;
+		y1 = str.read(per, interp="linear");
+		lpz = lpz + (y1 - lpz) * dc;
+		str.write(exc + lpz * gl);
+		gl2 = exp(-6.9 * per2 / mstosamps(x_ring));
+		y2 = str2.read(per2, interp="linear");
+		lpz2 = lpz2 + (y2 - lpz2) * dc;
+		str2.write(exc + lpz2 * gl2);
+		s = tanh((y1 + y2) * 0.6) * aenv * 0.7;
+	} else if (engine < 3.5) {
+		// ---- Macro: 5 modelli con Timbre / Harmonics / Morph, poi passa-basso ----
+		@EFF mc
+		@COMMON
+		dt = f / samplerate;
+		md = x_model;
+		o = 0;
+		if (md < 0.5) {
+			// supersaw: 5 saw, Harmonics = apertura, Timbre = livello delle laterali, Morph = sub
+			sp = x_harm * 0.04;
+			ph1 = wrap(ph1 + dt, 0, 1);
+			ph2 = wrap(ph2 + dt * (1 + sp), 0, 1);
+			ph3 = wrap(ph3 + dt * (1 - sp), 0, 1);
+			ph4 = wrap(ph4 + dt * (1 + sp * 2.3), 0, 1);
+			ph5 = wrap(ph5 + dt * (1 - sp * 2.1), 0, 1);
+			ph6 = wrap(ph6 + dt * 0.5, 0, 1);
+			c = 2 * ph1 - 1 - blep(ph1, dt);
+			sd = (2 * ph2 - 1) + (2 * ph3 - 1) + (2 * ph4 - 1) + (2 * ph5 - 1);
+			o = (c + x_timbre * sd * 0.6) / (1 + x_timbre * 1.5) + x_morph * (ph6 < 0.5 ? 0.6 : -0.6);
+		} else if (md < 1.5) {
+			// wavefolder: Morph = sinusoide / triangolo, Timbre = guadagno del fold, Harmonics = asimmetria
+			ph1 = wrap(ph1 + dt, 0, 1);
+			b = mix(sin(twopi * ph1), 1 - 4 * abs(ph1 - 0.5), x_morph);
+			o = sin(pi * 0.5 * (b * (1 + x_timbre * 8) + x_harm * 2));
+		} else if (md < 2.5) {
+			// formanti: saw in due passa-banda (F1, F2) che seguono le vocali a-e-i-o-u
+			ph1 = wrap(ph1 + dt, 0, 1);
+			src = 2 * ph1 - 1 - blep(ph1, dt);
+			vi = x_timbre * 3.999;
+			i0 = floor(vi);
+			fr = vi - i0;
+			f1 = mix(selector(i0 + 1, 730, 530, 270, 570, 300), selector(i0 + 2, 730, 530, 270, 570, 300), fr);
+			f2 = mix(selector(i0 + 1, 1090, 1840, 2290, 840, 870), selector(i0 + 2, 1090, 1840, 2290, 840, 870), fr);
+			sh = pow(2, (x_harm - 0.5) * 2);
+			kf = 1 / (2 + x_morph * 18);
+			gf1 = tan(pi * min(f1 * sh, samplerate * 0.45) / samplerate);
+			af1 = 1 / (1 + gf1 * (gf1 + kf));
+			w3 = src - fa2;
+			w1 = af1 * fa1 + gf1 * af1 * w3;
+			w2 = fa2 + gf1 * af1 * fa1 + gf1 * gf1 * af1 * w3;
+			fa1 = 2 * w1 - fa1;
+			fa2 = 2 * w2 - fa2;
+			gf2 = tan(pi * min(f2 * sh, samplerate * 0.45) / samplerate);
+			af2 = 1 / (1 + gf2 * (gf2 + kf));
+			u3 = src - fb2;
+			u1 = af2 * fb1 + gf2 * af2 * u3;
+			u2 = fb2 + gf2 * af2 * fb1 + gf2 * gf2 * af2 * u3;
+			fb1 = 2 * u1 - fb1;
+			fb2 = 2 * u2 - fb2;
+			o = (w1 + u1 * 0.7) * (1 + x_morph * 2);
+		} else if (md < 3.5) {
+			// FM a 2 operatori: Harmonics = rapporto (0.5 .. 7), Timbre = indice, Morph = feedback
+			ri = floor(x_harm * 6.999) + 1;
+			rt = selector(ri, 0.5, 1, 2, 3, 4, 5, 7);
+			ph1 = wrap(ph1 + dt, 0, 1);
+			ph2 = wrap(ph2 + dt * rt, 0, 1);
+			m = sin(twopi * ph2 + x_morph * 3 * lo4);
+			lo4 = m;
+			o = sin(twopi * ph1 + x_timbre * 8 * m);
+		} else {
+			// hard sync: master a f, slave a f × (1 .. 8); Morph = saw / quadra, Harmonics = livello del master
+			ph1 = ph1 + dt;
+			rs = ph1 >= 1;
+			ph1 = wrap(ph1, 0, 1);
+			ph2 = rs ? 0 : wrap(ph2 + dt * (1 + x_timbre * 7), 0, 1);
+			sl = mix(2 * ph2 - 1, ph2 < 0.5 ? 1 : -1, x_morph);
+			o = sl + x_harm * (2 * ph1 - 1 - blep(ph1, dt));
+		}
+		fin = o;
+		fc = x_cut;
+		kq = 2 - 1.96 * x_reso;
+		@SVF
+		s = tanh(lp) * aenv * 0.5;
 	} else {
-		// hard sync: master a f, slave a f × (1 .. 8); Morph = saw / quadra, Harmonics = livello del master
-		ph1 = ph1 + dt;
-		rs = ph1 >= 1;
-		ph1 = wrap(ph1, 0, 1);
-		ph2 = rs ? 0 : wrap(ph2 + dt * (1 + x_timbre * 7), 0, 1);
-		sl = mix(2 * ph2 - 1, ph2 < 0.5 ? 1 : -1, x_morph);
-		o = sl + x_harm * (2 * ph1 - 1 - blep(ph1, dt));
+		// ---- FM6: 6 operatori sinusoidali, 28 algoritmi (tabella di routing del PreenFM2, Xavier Hosxe, GPL v3) ----
+		// e<m><p> = l'operatore m modula l'operatore p; k<n> = l'operatore n è una portante udibile.
+		// Gli archi verso un operatore con numero più alto (3>4, 4>6) usano il campione precedente (q3, q4).
+		// Feedback sull'operatore in cima: 3 (algoritmi 1-2), 4 (3-6), 6 (7-28).
+		@EFF f6
+		x_glide = 0;
+		@COMMON
+		ienv = ienv * exp(-6.9 / mstosamps(x_idec));
+		ix = x_index * ienv;   // l'indice segue sempre il suo inviluppo (I.Decay lungo = quasi statico)
+		ph1 = wrap(ph1 + f * x_r1 / samplerate, 0, 1);
+		ph2 = wrap(ph2 + f * x_r2 / samplerate, 0, 1);
+		ph3 = wrap(ph3 + f * x_r3 / samplerate, 0, 1);
+		ph4 = wrap(ph4 + f * x_r4 / samplerate, 0, 1);
+		ph5 = wrap(ph5 + f * x_r5 / samplerate, 0, 1);
+		ph6 = wrap(ph6 + f * x_r6 / samplerate, 0, 1);
+		al = x_algo;
+		e21 = al == 1 || al == 3 || al == 5 || al == 7 || al == 8 || al == 9 || al == 10 || al == 11 || al == 12 || al == 13 || al == 14 || al == 15 || al == 16 || al == 17 || al == 18 || al == 19 || al == 22 || al == 24;
+		e31 = al == 1 || al == 2 || al == 3 || al == 4 || al == 8 || al == 9 || al == 17 || al == 18 || al == 20 || al == 21;
+		e32 = al == 1 || al == 2 || al == 4 || al == 5 || al == 11 || al == 14 || al == 19 || al == 20 || al == 21;
+		e34 = al == 3;
+		e41 = al == 3 || al == 6 || al == 8 || al == 18;
+		e42 = al == 4 || al == 5 || al == 6;
+		e43 = al == 4 || al == 5 || al == 6 || al == 7 || al == 10 || al == 12 || al == 13 || al == 15 || al == 16 || al == 17 || al == 24 || al == 25 || al == 26;
+		e46 = al == 7;
+		e51 = al == 17;
+		e53 = al == 13 || al == 15;
+		e54 = al == 9 || al == 10 || al == 11 || al == 14 || al == 16 || al == 18 || al == 20 || al == 24 || al == 26;
+		e63 = al == 15 || al == 22 || al == 23;
+		e64 = al == 14 || al == 16 || al == 19 || al == 20 || al == 21 || al == 22 || al == 23;
+		e65 = al == 7 || al == 8 || al == 9 || al == 10 || al == 11 || al == 12 || al == 13 || al == 17 || al == 18 || al == 19 || al == 21 || al == 22 || al == 23 || al == 25 || al == 28;
+		k1 = 1;
+		k2 = al == 2 || al == 4 || al == 6 || al == 20 || al == 21 || al == 23 || al == 25 || al == 26 || al == 27 || al == 28;
+		k3 = al == 6 || al == 7 || al == 10 || al == 12 || al == 13 || al == 15 || al == 16 || al == 22 || al == 23 || al == 24 || al == 25 || al == 26 || al == 27 || al == 28;
+		k4 = al == 9 || al == 11 || al == 14 || al == 19 || al == 20 || al == 21 || al == 22 || al == 23 || al == 27 || al == 28;
+		k5 = al == 7 || al == 8 || al == 12 || al == 19 || al == 21 || al == 22 || al == 23 || al == 25 || al == 27 || al == 28;
+		k6 = al == 24 || al == 26 || al == 27;
+		fop = al <= 2 ? 3 : (al <= 6 ? 4 : 6);
+		fbt = x_fb * 3 * 0.5 * (lo4 + lo2);
+		o6 = sin(twopi * ph6 + ix * e46 * q4 + (fop == 6) * fbt);
+		o5 = sin(twopi * ph5 + ix * e65 * o6);
+		o4 = sin(twopi * ph4 + ix * (e54 * o5 + e64 * o6 + e34 * q3) + (fop == 4) * fbt);
+		o3 = sin(twopi * ph3 + ix * (e43 * o4 + e53 * o5 + e63 * o6) + (fop == 3) * fbt);
+		o2 = sin(twopi * ph2 + ix * (e32 * o3 + e42 * o4));
+		o1 = sin(twopi * ph1 + ix * (e21 * o2 + e31 * o3 + e41 * o4 + e51 * o5));
+		q3 = o3;
+		q4 = o4;
+		lo2 = lo4;
+		lo4 = fop == 3 ? o3 : (fop == 4 ? o4 : o6);
+		s = (o1 + k2 * o2 + k3 * o3 + k4 * o4 + k5 * o5 + k6 * o6) / (1 + k2 + k3 + k4 + k5 + k6) * aenv * 0.6;
 	}
-	fin = o;
-	fc = x_cut;
-	kq = 2 - 1.96 * x_reso;
-	@SVF
-	s = tanh(lp) * aenv * 0.5;
-} else {
-	// ---- FM6: 6 operatori sinusoidali, 28 algoritmi (tabella di routing del PreenFM2, Xavier Hosxe, GPL v3) ----
-	// e<m><p> = l'operatore m modula l'operatore p; k<n> = l'operatore n è una portante udibile.
-	// Gli archi verso un operatore con numero più alto (3>4, 4>6) usano il campione precedente (q3, q4).
-	// Feedback sull'operatore in cima: 3 (algoritmi 1-2), 4 (3-6), 6 (7-28).
-	@EFF f6
-	x_glide = 0;
-	@COMMON
-	ienv = ienv * exp(-6.9 / mstosamps(x_idec));
-	ix = x_index * ienv;   // l'indice segue sempre il suo inviluppo (I.Decay lungo = quasi statico)
-	ph1 = wrap(ph1 + f * x_r1 / samplerate, 0, 1);
-	ph2 = wrap(ph2 + f * x_r2 / samplerate, 0, 1);
-	ph3 = wrap(ph3 + f * x_r3 / samplerate, 0, 1);
-	ph4 = wrap(ph4 + f * x_r4 / samplerate, 0, 1);
-	ph5 = wrap(ph5 + f * x_r5 / samplerate, 0, 1);
-	ph6 = wrap(ph6 + f * x_r6 / samplerate, 0, 1);
-	al = x_algo;
-	e21 = al == 1 || al == 3 || al == 5 || al == 7 || al == 8 || al == 9 || al == 10 || al == 11 || al == 12 || al == 13 || al == 14 || al == 15 || al == 16 || al == 17 || al == 18 || al == 19 || al == 22 || al == 24;
-	e31 = al == 1 || al == 2 || al == 3 || al == 4 || al == 8 || al == 9 || al == 17 || al == 18 || al == 20 || al == 21;
-	e32 = al == 1 || al == 2 || al == 4 || al == 5 || al == 11 || al == 14 || al == 19 || al == 20 || al == 21;
-	e34 = al == 3;
-	e41 = al == 3 || al == 6 || al == 8 || al == 18;
-	e42 = al == 4 || al == 5 || al == 6;
-	e43 = al == 4 || al == 5 || al == 6 || al == 7 || al == 10 || al == 12 || al == 13 || al == 15 || al == 16 || al == 17 || al == 24 || al == 25 || al == 26;
-	e46 = al == 7;
-	e51 = al == 17;
-	e53 = al == 13 || al == 15;
-	e54 = al == 9 || al == 10 || al == 11 || al == 14 || al == 16 || al == 18 || al == 20 || al == 24 || al == 26;
-	e63 = al == 15 || al == 22 || al == 23;
-	e64 = al == 14 || al == 16 || al == 19 || al == 20 || al == 21 || al == 22 || al == 23;
-	e65 = al == 7 || al == 8 || al == 9 || al == 10 || al == 11 || al == 12 || al == 13 || al == 17 || al == 18 || al == 19 || al == 21 || al == 22 || al == 23 || al == 25 || al == 28;
-	k1 = 1;
-	k2 = al == 2 || al == 4 || al == 6 || al == 20 || al == 21 || al == 23 || al == 25 || al == 26 || al == 27 || al == 28;
-	k3 = al == 6 || al == 7 || al == 10 || al == 12 || al == 13 || al == 15 || al == 16 || al == 22 || al == 23 || al == 24 || al == 25 || al == 26 || al == 27 || al == 28;
-	k4 = al == 9 || al == 11 || al == 14 || al == 19 || al == 20 || al == 21 || al == 22 || al == 23 || al == 27 || al == 28;
-	k5 = al == 7 || al == 8 || al == 12 || al == 19 || al == 21 || al == 22 || al == 23 || al == 25 || al == 27 || al == 28;
-	k6 = al == 24 || al == 26 || al == 27;
-	fop = al <= 2 ? 3 : (al <= 6 ? 4 : 6);
-	fbt = x_fb * 3 * 0.5 * (lo4 + lo2);
-	o6 = sin(twopi * ph6 + ix * e46 * q4 + (fop == 6) * fbt);
-	o5 = sin(twopi * ph5 + ix * e65 * o6);
-	o4 = sin(twopi * ph4 + ix * (e54 * o5 + e64 * o6 + e34 * q3) + (fop == 4) * fbt);
-	o3 = sin(twopi * ph3 + ix * (e43 * o4 + e53 * o5 + e63 * o6) + (fop == 3) * fbt);
-	o2 = sin(twopi * ph2 + ix * (e32 * o3 + e42 * o4));
-	o1 = sin(twopi * ph1 + ix * (e21 * o2 + e31 * o3 + e41 * o4 + e51 * o5));
-	q3 = o3;
-	q4 = o4;
-	lo2 = lo4;
-	lo4 = fop == 3 ? o3 : (fop == 4 ? o4 : o6);
-	s = (o1 + k2 * o2 + k3 * o3 + k4 * o4 + k5 * o5 + k6 * o6) / (1 + k2 + k3 + k4 + k5 + k6) * aenv * 0.6;
 }
 
 out1 = s * amp;

@@ -5,6 +5,7 @@
 // La nota della traccia sposta le frequenze: 48 (C3) = valore della manopola, 2..10 kHz al massimo.
 // out1 audio
 
+Param active(1);   // 0 = motore spento (traccia sul MIDI esterno): niente calcolo, uscita a zero
 Param engine(0);
 Param trig(0);
 Param vel(1);
@@ -30,63 +31,66 @@ dr = 1;
 at = 0;
 hpf = 2000;
 
-if (engine < 0.5) {
-	// ---- 808: sei quadre metalliche + rumore, passa-alto risonante ----
-	@EFF h8
-	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
-	fb = clamp(x_tone * nt, 2000, 10000) / 7000 * x_spread;
-	p1 = wrap(p1 + 205.3 * fb * 1.4 / samplerate, 0, 1);
-	p2 = wrap(p2 + 304.4 * fb * 1.4 / samplerate, 0, 1);
-	p3 = wrap(p3 + 369.6 * fb * 1.4 / samplerate, 0, 1);
-	p4 = wrap(p4 + 522.7 * fb * 1.4 / samplerate, 0, 1);
-	p5 = wrap(p5 + 540.0 * fb * 1.4 / samplerate, 0, 1);
-	p6 = wrap(p6 + 800.0 * fb * 1.4 / samplerate, 0, 1);
-	sq = ((p1 < 0.5) + (p2 < 0.5) + (p3 < 0.5) + (p4 < 0.5) + (p5 < 0.5) + (p6 < 0.5)) / 3 - 1;
-	src = mix(noise(), sq, x_metal);
-	// passa-alto risonante (SVF)
-	fc = clamp(x_tone * nt, 2000, 10000);
-	g = tan(pi * min(fc, samplerate * 0.45) / samplerate);
-	kq = 2 - 2 * x_reso;
-	a1 = 1 / (1 + g * (g + kq));
-	v3 = src - h2;
-	v1 = a1 * h1 + g * a1 * v3;
-	v2 = h2 + g * a1 * h1 + g * g * a1 * v3;
-	h1 = 2 * v1 - h1;
-	h2 = 2 * v2 - h2;
-	s = (src - kq * v1 - v2) * aenv;
-	at = x_att;
-	dr = x_drive;
-	hpf = 2000;
-} else if (engine < 1.5) {
-	// ---- Noise: rumore in passa-banda + passa-alto, curva di decadimento regolabile ----
-	@EFF hn
-	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
-	fc = clamp(x_freq * nt, 2000, 10000);
-	g = tan(pi * min(fc, samplerate * 0.45) / samplerate);
-	kq = 1 / x_q;
-	a1 = 1 / (1 + g * (g + kq));
-	v3 = noise() - h2;
-	v1 = a1 * h1 + g * a1 * v3;
-	v2 = h2 + g * a1 * h1 + g * g * a1 * v3;
-	h1 = 2 * v1 - h1;
-	h2 = 2 * v2 - h2;
-	s = v1 * kq * 2 * pow(aenv, x_shape);
-	at = x_att;
-	dr = x_drive;
-	hpf = x_hp;
-} else {
-	// ---- FM: portante e modulatore inarmonici con feedback (verso il piatto) ----
-	@EFF hf
-	aenv = aenv * exp(-6.9 / mstosamps(x_decay));
-	fc = clamp(x_tone * nt, 2000, 10000);
-	ph = wrap(ph + fc / samplerate, 0, 1);
-	ph2 = wrap(ph2 + fc * x_ratio / samplerate, 0, 1);
-	m = sin(twopi * ph2 + x_fb * 2 * (lo + lo2));
-	lo2 = lo;
-	lo = m;
-	s = sin(twopi * ph + x_index * m) * aenv;
-	at = x_att;
-	hpf = x_hp;
+// motore spento (Ch MIDI della traccia acceso): la catena dei motori non viene calcolata
+if (active > 0.5) {
+	if (engine < 0.5) {
+		// ---- 808: sei quadre metalliche + rumore, passa-alto risonante ----
+		@EFF h8
+		aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+		fb = clamp(x_tone * nt, 2000, 10000) / 7000 * x_spread;
+		p1 = wrap(p1 + 205.3 * fb * 1.4 / samplerate, 0, 1);
+		p2 = wrap(p2 + 304.4 * fb * 1.4 / samplerate, 0, 1);
+		p3 = wrap(p3 + 369.6 * fb * 1.4 / samplerate, 0, 1);
+		p4 = wrap(p4 + 522.7 * fb * 1.4 / samplerate, 0, 1);
+		p5 = wrap(p5 + 540.0 * fb * 1.4 / samplerate, 0, 1);
+		p6 = wrap(p6 + 800.0 * fb * 1.4 / samplerate, 0, 1);
+		sq = ((p1 < 0.5) + (p2 < 0.5) + (p3 < 0.5) + (p4 < 0.5) + (p5 < 0.5) + (p6 < 0.5)) / 3 - 1;
+		src = mix(noise(), sq, x_metal);
+		// passa-alto risonante (SVF)
+		fc = clamp(x_tone * nt, 2000, 10000);
+		g = tan(pi * min(fc, samplerate * 0.45) / samplerate);
+		kq = 2 - 2 * x_reso;
+		a1 = 1 / (1 + g * (g + kq));
+		v3 = src - h2;
+		v1 = a1 * h1 + g * a1 * v3;
+		v2 = h2 + g * a1 * h1 + g * g * a1 * v3;
+		h1 = 2 * v1 - h1;
+		h2 = 2 * v2 - h2;
+		s = (src - kq * v1 - v2) * aenv;
+		at = x_att;
+		dr = x_drive;
+		hpf = 2000;
+	} else if (engine < 1.5) {
+		// ---- Noise: rumore in passa-banda + passa-alto, curva di decadimento regolabile ----
+		@EFF hn
+		aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+		fc = clamp(x_freq * nt, 2000, 10000);
+		g = tan(pi * min(fc, samplerate * 0.45) / samplerate);
+		kq = 1 / x_q;
+		a1 = 1 / (1 + g * (g + kq));
+		v3 = noise() - h2;
+		v1 = a1 * h1 + g * a1 * v3;
+		v2 = h2 + g * a1 * h1 + g * g * a1 * v3;
+		h1 = 2 * v1 - h1;
+		h2 = 2 * v2 - h2;
+		s = v1 * kq * 2 * pow(aenv, x_shape);
+		at = x_att;
+		dr = x_drive;
+		hpf = x_hp;
+	} else {
+		// ---- FM: portante e modulatore inarmonici con feedback (verso il piatto) ----
+		@EFF hf
+		aenv = aenv * exp(-6.9 / mstosamps(x_decay));
+		fc = clamp(x_tone * nt, 2000, 10000);
+		ph = wrap(ph + fc / samplerate, 0, 1);
+		ph2 = wrap(ph2 + fc * x_ratio / samplerate, 0, 1);
+		m = sin(twopi * ph2 + x_fb * 2 * (lo + lo2));
+		lo2 = lo;
+		lo = m;
+		s = sin(twopi * ph + x_index * m) * aenv;
+		at = x_att;
+		hpf = x_hp;
+	}
 }
 
 // attacco lineare e passa-alto finale a un polo

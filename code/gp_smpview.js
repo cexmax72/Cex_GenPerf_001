@@ -15,7 +15,9 @@ mgraphics.init();
 mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
-const COL = [0.114, 0.620, 0.459];   // verde acqua, come i sampler nel pannello
+const GREEN = [0.114, 0.620, 0.459];   // verde acqua, come i sampler nel pannello
+const GREY = [0.42, 0.42, 0.42];
+let COL = GREEN;
 let bufName = "", peaks = [], cuts = [], mk = [], ppos = -1, recOn = 0, frz = 0, modeName = "", fileName = "";
 const recTask = new Task(() => reload(), this);
 recTask.interval = 250;
@@ -56,6 +58,8 @@ function rec(v) {
 	mgraphics.redraw();
 }
 function freeze(v) { frz = v ? 1 : 0; mgraphics.redraw(); }
+// motore spento (traccia sul MIDI esterno): forma d'onda in grigio
+function dim(v) { COL = v ? GREY : GREEN; mgraphics.redraw(); }
 function mode(n) { modeName = String(n); mgraphics.redraw(); }
 function file(...n) { fileName = n.join(" "); mgraphics.redraw(); }
 

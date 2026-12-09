@@ -201,6 +201,8 @@ function ui(k, v) {
 }
 function tune(v) { S.tune = v; apply(); }
 function rev(v) { S.rev = v ? 1 : 0; apply(); }
+// motore spento (traccia sul MIDI esterno, gp_midi.js): niente colpi nuovi né grani, uscita a zero
+function active(v) { gen("active", v ? 1 : 0); }
 function freeze(v) {
 	S.freeze = v ? 1 : 0;
 	freezeOut();

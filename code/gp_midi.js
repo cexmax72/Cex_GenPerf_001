@@ -19,10 +19,13 @@
 // Outlet 2: bang / reset verso gp_engine.js (clock esterno)
 // Outlet 3: 0 / 1 verso il toggle Play
 // Outlet 4: BPM misurato verso il numero BPM
+// Outlet 5: <t> active <0|1> verso le voci e gli slot FX (route 1..8): una traccia con un canale MIDI
+//           spegne il suo motore interno (risparmio di CPU)
+// Outlet 6: midich <t> <canale> verso gp_sound.js (pannello Sound in grigio quando il canale è acceso)
 
 autowatch = 1;
 inlets = 2;
-outlets = 5;
+outlets = 7;
 
 const PATCHER = this.patcher;
 const NT = 8;
@@ -80,6 +83,7 @@ function init() {
 	if (mo) { mo.message("insert", 0, "none"); mo.message("setsymbol", cfg.nout || "none"); }
 	outlet(0, "port", cfg.cin || "none");   // rtin di partenza ascolta la prima porta: senza scelta, nessuna
 	if (cfg.nout) outlet(1, "port", cfg.nout);
+	for (let t = 1; t <= NT; t++) sendActive(t);
 	ready = true;
 }
 
@@ -107,6 +111,13 @@ function ch(t, c) {
 	t = Math.round(t); c = Math.max(0, Math.min(16, Math.round(c)));
 	if (t < 1 || t > NT) return;
 	if (c !== cfg.ch[t - 1]) { offTrack(t); cfg.ch[t - 1] = c; lastcc[t - 1] = -1; saveCfg(); }
+	sendActive(t);
+}
+// motore interno della traccia: spento quando la traccia ha un canale MIDI
+function sendActive(t) {
+	const c = cfg.ch[t - 1];
+	outlet(5, t, "active", c ? 0 : 1);
+	outlet(6, "midich", t, c);
 }
 function play(v) { if (!v) panic(); }
 

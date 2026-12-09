@@ -46,7 +46,7 @@ function io(text) {
 	if (c === 'v8' && text.includes('gp_roto')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_sound')) return [1, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_poly')) return [1, 2, ['', '']];
-	if (c === 'v8' && text.includes('gp_midi')) return [2, 5, new Array(5).fill('')];
+	if (c === 'v8' && text.includes('gp_midi')) return [2, 7, new Array(7).fill('')];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
 	const r = tab[c];
 	if (!r) throw new Error('oggetto sconosciuto nel generatore: ' + c);
@@ -620,6 +620,7 @@ function soundPanel(P, voices, eng) {
 			py += 20;
 		});
 	});
+	return snd;
 }
 
 // Slot FX di una traccia: gen~ gp_fx (code/gp_fx.genexpr) e i controlli fx<t>_type|a|b|mix in fondo
@@ -881,7 +882,8 @@ function main() {
 	[[RX, 'Rhythm · melody of the selected track'], [SX, 'Sound of the selected track'], [MX, 'Modulation (3rd CV) of the selected track']]
 		.forEach(([x, title], j) => {
 			P.panel([2300 + j * 160, 20, 150, 100], [x, MOD_Y, MOD_W, MOD_H]);
-			P.comment(title, 2300 + j * 160, 130, 150, [x + 8, MOD_Y + 4, MOD_W - 16, 20]);
+			const c = P.comment(title, 2300 + j * 160, 130, 150, [x + 8, MOD_Y + 4, MOD_W - 16, 20]);
+			if (x === SX) P.name(c, 'sndtitle');   // gp_sound.js lo riscrive quando il motore della traccia è spento
 		});
 	const ring = P.v8ui('gp_ring.js', 1, [1410, 20, 230, 264], [RX + 8, MOD_Y + 28, 210, 232]);
 	P.link(eng, 1, ov, 0); P.link(eng, 1, ring, 0); P.link(ov, 0, eng, 0);
@@ -950,7 +952,7 @@ function main() {
    // mix delle tracce: sorgente "mix" della registrazione del sampler
 
 	// per ogni traccia: voce, volume (live.gain~, accanto alla riga della panoramica), CV con le uscite scelte
-	const voices = [], browseOpen = [], cdpOpen = [];
+	const voices = [], fxs = [], browseOpen = [], cdpOpen = [];
 	TRACKS.forEach(([label, voice], i) => {
 		const x = 20 + i * 150;
 		const ry = 76 + i * 33;   // riga della traccia nella panoramica (8 righe da 33 px)
@@ -959,6 +961,7 @@ function main() {
 		P.link(rev, i, v, 0);
 		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [1146, ry + 1, 82, 31]), HINTS.vol);
 		const fx = fxSlot(P, i, x);   // slot FX della traccia, fra la voce e il volume
+		fxs.push(fx);
 		P.link(v, 0, fx, 0); P.link(fx, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);
@@ -975,7 +978,11 @@ function main() {
 	});
 	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16 · Ch = MIDI out channel',
 		20, 580, 640, [910, 342, 480, 20], { textcolor: GREY });
-	soundPanel(P, voices, eng);
+	const snd = soundPanel(P, voices, eng);
+	// motore interno spento sulle tracce con un canale MIDI (gp_midi.js): active 0/1 a voce e slot FX, grigio nel pannello
+	const mact = P.obj('route 1 2 3 4 5 6 7 8', 1200, 240);
+	P.link(midiObj, 5, mact, 0); P.link(midiObj, 6, snd, 0);
+	voices.forEach((v, i) => { P.link(mact, i, v, 0); P.link(mact, i, fxs[i], 0); });
 	sampleBrowser(P, browseOpen, rev, master);
 	cdpPanel(P, cdpOpen, rev, master, eng);
 	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use Load / Kit', 1100, 370, 600,

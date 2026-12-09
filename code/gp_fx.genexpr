@@ -12,6 +12,7 @@
 //
 // in1 audio della voce   out1 audio
 
+Param active(1);   // 0 = motore spento (traccia sul MIDI esterno): niente calcolo, uscita a zero
 Param type(0);
 Param a(0.5);
 Param b(0);
@@ -30,7 +31,7 @@ sm = sm + (fxmix - sm) * 0.002;
 // variabili locali dichiarate prima dei blocchi
 g = 0; k = 0; u = 0; r = 0; h = 0; hp = 0; bp = 0; lp = 0; n = 0; q = 0;
 x = in1;
-t = floor(type + 0.5);
+t = active > 0.5 ? floor(type + 0.5) : 0;   // traccia spenta: effetto saltato
 wet = x;
 
 freq = min(20 * pow(2, sa * 10), samplerate * 0.45);

@@ -16,6 +16,7 @@ Buffer smp("gp_smp_vuoto");
 Data gr(16, 5);   // grani: 0 attivo, 1 partenza (campioni), 2 fase (campioni), 3 lunghezza, 4 incremento
 Data vo(2, 6);    // voci: 0 stato (0 spenta, 1 suona, 2 sfuma), 1 posizione, 2 incremento, 3 inizio, 4 fine, 5 guadagno
 
+Param active(1);   // 0 = motore spento (traccia sul MIDI esterno): niente calcolo, uscita a zero
 Param mode(0);
 Param trig(0);      // contatore: ogni cambio è un colpo
 Param vel(1);
@@ -47,7 +48,7 @@ r0 = clamp(rs, 0, 1) * (len1 - 1);
 r1 = re > rs ? clamp(re, 0, 1) * len1 : len1;
 
 // ---------- colpo e inviluppo (attacco, tenuta per la durata del gate, rilascio) ----------
-t = trig != ltrig;
+t = trig != ltrig && active > 0.5;   // spento: niente colpi nuovi
 ltrig = trig;
 v = max(vel, 0.001);
 if (t) {
@@ -135,7 +136,7 @@ gs = fzown ? 150 : gsize;
 gd = fzown ? 25 : gdens;
 sp = fzown ? 0.01 : spray;
 gsum = 0;
-if (gmode || fz > 0.001) {
+if ((gmode || fz > 0.001) && active > 0.5) {
 	gacc = gacc + gd / sr;
 	if (gacc >= 1) {
 		gacc = gacc - 1;
@@ -190,4 +191,5 @@ else if (env <= 0) out2 = -1;
 else if (mode < 2.5) out2 = vposn;
 else if (mode > 3.5) out2 = (wst + wph * wl) / len1;
 else out2 = cp / len1;
+out1 = out1 * (active > 0.5);
 out3 = recon;
