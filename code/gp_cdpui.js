@@ -205,7 +205,12 @@ const SMP = ["label", "mode", "view", "drop", "A", "B", "C", "D", "tune", "rev",
 	"slices", "cut", "play", "bars", "browse", "kit", "cdp", "norm"];
 function panel(t, show) {
 	for (const n of SMP) { const o = PATCHER.getnamed("s" + t + "_" + n); if (o) o.hidden = show ? 0 : 1; }
-	for (const n of ["label", "type", "a", "b", "mix"]) { const o = PATCHER.getnamed("fx" + t + "_" + n); if (o) o.hidden = show ? 0 : 1; }   // slot FX
+	// slot FX: la quarta manopola e il sync si vedono solo con gli effetti a tempo (tipo 9 e oltre)
+	const ty = PATCHER.getnamed("fx" + t + "_type"), timed = ty && +[].concat(ty.getvalueof())[0] >= 9;
+	for (const n of ["label", "type", "a", "b", "mix", "c", "sync", "synclab"]) {
+		const o = PATCHER.getnamed("fx" + t + "_" + n), ext = n === "c" || n.startsWith("sync");
+		if (o) o.hidden = show && (!ext || timed) ? 0 : 1;
+	}
 }
 function cdp(t) {
 	track = Math.round(t) === 8 ? 8 : 7;

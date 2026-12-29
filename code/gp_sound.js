@@ -9,7 +9,7 @@
 //
 // Inlet 0: messaggi dell'outlet 1 di gp_engine.js (usa solo "sel <t>"),
 //          midich <t> <canale> da gp_midi.js (canale > 0 = motore interno spento: pannello in grigio),
-//          engsel <t> <e> dal menu Engine, init (al caricamento)
+//          engsel <t> <e> dal menu Engine, fxsel <t> dai menu tipo e sync dello slot FX, init (al caricamento)
 // Outlet 0: eng <t> <e> verso gp_engine.js (destinazioni della matrice)
 // Outlet 1: <t> engine <e> verso le voci (al caricamento, per allinearle ai menu)
 
@@ -26,7 +26,26 @@ const SMP = ["label", "mode", "view", "drop", "A", "B", "C", "D", "tune", "rev",
 const smpNames = t => SMP.map(n => "s" + t + "_" + n);
 // slot FX di ogni traccia (fxSlot() in genera_patch.js), in fondo al modulo
 const FX = ["label", "type", "a", "b", "mix"];
-const fxNames = t => FX.map(n => "fx" + t + "_" + n);
+const FXT = ["c", "sync", "synclab"];          // solo per gli effetti a tempo: delay, reverb, comb+, comb-
+const FX_TIMED = 9;                            // primo tipo a tempo nel menu
+const FX_LABELS = { 9: ["Time", "Feedbk", "Damp"], 10: ["Decay", "Size", "Damp"], 11: ["Freq", "Feedbk", "Sweep"], 12: ["Freq", "Feedbk", "Sweep"] };
+const fxAll = t => FX.concat(FXT).map(n => "fx" + t + "_" + n);
+function menuVal(name) { const m = obj(name); return m ? Math.round(+[].concat(m.getvalueof())[0]) || 0 : 0; }
+const fxNames = t => (menuVal("fx" + t + "_type") >= FX_TIMED ? fxAll(t) : FX.map(n => "fx" + t + "_" + n));
+// nomi delle manopole secondo il tipo; il delay a tempo non usa Time (il tempo è la divisione)
+function fxLabels(t) {
+	const ty = menuVal("fx" + t + "_type");
+	const l = (FX_LABELS[ty] || ["Amount", "Shape", "Damp"]).slice();
+	if (ty === 9 && menuVal("fx" + t + "_sync") > 0) l[0] = "synced";
+	["a", "b", "c"].forEach((k, i) => { const o = obj("fx" + t + "_" + k); if (o) o.message("_parameter_shortname", l[i]); });
+}
+function fxsel(t) {
+	t = Math.round(t);
+	if (!(t >= 1 && t <= 8)) return;
+	fxLabels(t);
+	const br = obj("smpbrowser"), cp = obj("smpcdp");   // con browser o CDP aperti il pannello resta nascosto
+	if (t === selT && !(t > NSND && ((br && !br.hidden) || (cp && !cp.hidden)))) show();
+}
 let selT = 1;
 let shown = [];          // controlli visibili ora
 
@@ -99,7 +118,7 @@ function init() {
 		outlet(0, "eng", t, e);
 	}
 	for (const t of [7, 8]) for (const n of smpNames(t)) setHidden(obj(n), true);
-	for (let t = 1; t <= 8; t++) for (const n of fxNames(t)) setHidden(obj(n), true);
+	for (let t = 1; t <= 8; t++) { for (const n of fxAll(t)) setHidden(obj(n), true); fxLabels(t); }
 	shown = [];
 	show();
 }

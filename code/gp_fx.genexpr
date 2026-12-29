@@ -5,9 +5,16 @@
 //
 // Param type: 0 off · 1 LP ladder (4 poli, saturato) · 2 HP · 3 BP · 4 notch (SVF a 2 poli)
 //             5 crush (bit e campionamento) · 6 fold · 7 wrap · 8 drive (tanh)
+//             9 delay · 10 reverb · 11 comb+ (retroazione positiva) · 12 comb- (retroazione negativa)
 // Param a:    filtri = frequenza (20 Hz .. 20 kHz, esponenziale) · crush = bit (16 .. 2)
 //             fold / wrap / drive = guadagno di ingresso (1 .. 11, drive 1 .. 21)
+//             delay = tempo con sync free (10 .. 2000 ms) · reverb = decadimento (0.25 .. 20 s) · comb = frequenza (20 .. 2560 Hz)
 // Param b:    filtri = risonanza · crush = riduzione del campionamento (1 .. 32) · fold / wrap / drive = offset
+//             delay e comb = retroazione · reverb = grandezza
+// Param fxc:  delay e reverb = smorzamento degli acuti · comb = profondità dello sweep (fino a +-1.5 ottave)
+// Param fxsync: 0 = free, 1 .. 15 = 1/64 .. 4 battute: tempo del delay, pre-delay del reverb, periodo dello sweep del comb
+//             (free: Amount per il delay, nessun pre-delay, sweep a 0.2 Hz)
+// Param stepms: durata di 1/16 in ms, dal BPM della patch o dal MIDI clock (Clock Ext)
 // Param fxmix: 0 = segnale originale, 1 = solo effetto (non "mix": è il nome di un operatore di gen~)
 //
 // in1 audio della voce   out1 audio
@@ -17,19 +24,42 @@ Param type(0);
 Param a(0.5);
 Param b(0);
 Param fxmix(1);
+Param fxc(0);
+Param fxsync(0);
+Param stepms(125);
+
+Delay dl(524288);                                       // delay, pre-delay e comb: 10.9 s a 48 kHz
+Delay ap1(4096);
+Delay ap2(4096);
+Delay ap3(4096);
+Delay ap4(4096);
+Delay rl1(32768);
+Delay rl2(32768);
+Delay rl3(32768);
+Delay rl4(32768);
+Delay rl5(32768);
+Delay rl6(32768);
+Delay rl7(32768);
+Delay rl8(32768);
 
 History sa(0.5), sb(0), sm(1);
 History l1(0), l2(0), l3(0), l4(0);
 History v1(0), v2(0);
 History hold(0), cnt(0);
+History sc(0), lty(0), fin(1), rc(0);                    // fin = dissolvenza al cambio di tipo, rc = pulizia del reverb
+History dc(1), dn(1), df(1), dlp(0);                    // tempo del delay: attuale, nuovo, dissolvenza fra i due
+History cph(0), clp(0), rph(0);
+History h1(0), h2(0), h3(0), h4(0), h5(0), h6(0), h7(0), h8(0);
 
 // parametri levigati (niente scatti girando le manopole)
 sa = sa + (a - sa) * 0.002;
 sb = sb + (b - sb) * 0.002;
 sm = sm + (fxmix - sm) * 0.002;
+sc = sc + (fxc - sc) * 0.002;
 
 // variabili locali dichiarate prima dei blocchi
 g = 0; k = 0; u = 0; r = 0; h = 0; hp = 0; bp = 0; lp = 0; n = 0; q = 0;
+st = 0; tg = 1; tap = 0; din = 0; z = 0; w = 0; per = 1; fb = 0;
 x = in1;
 t = active > 0.5 ? floor(type + 0.5) : 0;   // traccia spenta: effetto saltato
 wet = x;
@@ -74,4 +104,142 @@ if (t == 1) {
 	wet = dcblock(tanh(x * (1 + sa * 20) + sb)) * 0.8;
 }
 
-out1 = t == 0 ? x : mix(x, wet, sm);
+// ---------- effetti a tempo: delay, reverb, comb ----------
+if (t != lty) {
+	fin = 0;
+	if (lty == 10) rc = 33000;   // un giro intero delle linee
+}
+
+// divisione scelta, in sedicesimi
+if (fxsync > 0.5) {
+	n = floor(fxsync + 0.5);
+	if (n == 1) st = 0.25;            // 1/64
+	else if (n == 2) st = 0.5;        // 1/32
+	else if (n == 3) st = 0.666667;   // 1/16T
+	else if (n == 4) st = 1;          // 1/16
+	else if (n == 5) st = 1.333333;   // 1/8T
+	else if (n == 6) st = 1.5;        // 1/16.
+	else if (n == 7) st = 2;          // 1/8
+	else if (n == 8) st = 2.666667;   // 1/4T
+	else if (n == 9) st = 3;          // 1/8.
+	else if (n == 10) st = 4;         // 1/4
+	else if (n == 11) st = 6;         // 1/4.
+	else if (n == 12) st = 8;         // 1/2
+	else if (n == 13) st = 16;        // 1/1
+	else if (n == 14) st = 32;        // 2/1
+	else st = 64;                     // 4/1
+}
+
+if (t == 9 || t == 10) {
+	// un cambio di tempo passa dal vecchio al nuovo ritardo con una dissolvenza di 30 ms (niente glissando)
+	tg = st > 0 ? mstosamps(st * stepms) : mstosamps(10 * pow(200, a));
+	if (tg > 524000) tg = tg * 0.5;   // oltre la memoria: metà del tempo, sempre in griglia
+	if (tg > 524000) tg = tg * 0.5;
+	if (tg > 524000) tg = tg * 0.5;
+	if (tg > 524000) tg = tg * 0.5;
+	tg = clamp(tg, 1, 524000);
+	if (t != lty) {
+		dc = tg;
+		dn = tg;
+		df = 1;
+	}
+	if (df >= 1 && abs(tg - dc) > 1) {
+		dn = tg;
+		df = 0;
+	}
+	tap = dl.read(dc, interp="linear") * (1 - df) + dl.read(dn, interp="linear") * df;
+	if (df < 1) {
+		df = df + 1 / mstosamps(30);
+		if (df >= 1) {
+			df = 1;
+			dc = dn;
+		}
+	}
+	din = x;
+	if (t == 9) {
+		dlp = dlp + (1 - sc * 0.93) * (tap - dlp);
+		din = x + tanh(dlp * sb * 0.98);
+		wet = tap;
+	}
+} else if (t >= 11) {
+	per = st > 0 ? mstosamps(st * stepms) : samplerate * 5;
+	cph = wrap(cph + 1 / max(per, 1), 0, 1);
+	fb = 20 * pow(2, sa * 7 + sc * 1.5 * sin(cph * twopi));
+	z = dl.read(clamp(samplerate / fb, 2, 524000), interp="linear");
+	clp = clp + 0.8 * (z - clp);
+	k = sb * 0.98;
+	din = x + tanh(clp * k) * (t == 11 ? 1 : -1);
+	wet = din * sqrt(1 - k * k * 0.95);
+}
+dl.write(din);
+
+if (t == 10 || rc > 0) {
+	// reverb: 4 allpass di diffusione e 8 linee con matrice di Householder; anche a tipo cambiato, per un giro delle linee,
+	// scrive zeri nelle linee (keep = 0) così la coda vecchia non torna quando si riseleziona il reverb
+	keep = t == 10 ? 1 : 0;
+	ks = samplerate / 48000;
+	sz = ks * (0.35 + sb * 1.05);
+	dect = 0.25 * pow(2, sa * 6.3);
+	lk = -6.907755 / (dect * samplerate);
+	dmp = 0.75 - sc * 0.65;
+	xr = (fxsync > 0.5 ? tap : x) * keep;
+	z = ap1.read(229 * ks, interp="linear");
+	w = xr + z * 0.62;
+	ap1.write(w * keep);
+	xr = z - w * 0.62;
+	z = ap2.read(173 * ks, interp="linear");
+	w = xr + z * 0.62;
+	ap2.write(w * keep);
+	xr = z - w * 0.62;
+	z = ap3.read(613 * ks, interp="linear");
+	w = xr + z * 0.62;
+	ap3.write(w * keep);
+	xr = z - w * 0.62;
+	z = ap4.read(449 * ks, interp="linear");
+	w = xr + z * 0.62;
+	ap4.write(w * keep);
+	xr = z - w * 0.62;
+	rph = wrap(rph + 0.7 / samplerate, 0, 1);
+	mo = sin(rph * twopi) * 6 * ks;
+	y1 = rl1.read(1433 * sz + 10 * ks + mo, interp="linear");
+	y2 = rl2.read(1777 * sz + 1, interp="linear");
+	y3 = rl3.read(2011 * sz + 1, interp="linear");
+	y4 = rl4.read(2351 * sz + 1, interp="linear");
+	y5 = rl5.read(2657 * sz + 10 * ks - mo, interp="linear");
+	y6 = rl6.read(3001 * sz + 1, interp="linear");
+	y7 = rl7.read(3469 * sz + 1, interp="linear");
+	y8 = rl8.read(3943 * sz + 1, interp="linear");
+	h1 = h1 + dmp * (y1 - h1);
+	h2 = h2 + dmp * (y2 - h2);
+	h3 = h3 + dmp * (y3 - h3);
+	h4 = h4 + dmp * (y4 - h4);
+	h5 = h5 + dmp * (y5 - h5);
+	h6 = h6 + dmp * (y6 - h6);
+	h7 = h7 + dmp * (y7 - h7);
+	h8 = h8 + dmp * (y8 - h8);
+	q1 = h1 * exp(lk * 1433 * sz);
+	q2 = h2 * exp(lk * 1777 * sz);
+	q3 = h3 * exp(lk * 2011 * sz);
+	q4 = h4 * exp(lk * 2351 * sz);
+	q5 = h5 * exp(lk * 2657 * sz);
+	q6 = h6 * exp(lk * 3001 * sz);
+	q7 = h7 * exp(lk * 3469 * sz);
+	q8 = h8 * exp(lk * 3943 * sz);
+	hsum = (q1 + q2 + q3 + q4 + q5 + q6 + q7 + q8) * 0.25;
+	rl1.write((xr + q1 - hsum) * keep);
+	rl2.write((-xr + q2 - hsum) * keep);
+	rl3.write((xr + q3 - hsum) * keep);
+	rl4.write((-xr + q4 - hsum) * keep);
+	rl5.write((xr + q5 - hsum) * keep);
+	rl6.write((-xr + q6 - hsum) * keep);
+	rl7.write((xr + q7 - hsum) * keep);
+	rl8.write((-xr + q8 - hsum) * keep);
+	// livello costante al variare del decadimento
+	gl = exp(lk * 2600 * sz);
+	if (t == 10) wet = (y1 + y3 + y6 + y8 - y2 - y4 - y5 - y7) * 0.5 * sqrt(max(1 - gl * gl, 0.0004));
+	rc = max(rc - 1, 0);
+}
+lty = t;
+fin = min(fin + 1 / mstosamps(10), 1);
+
+out1 = t == 0 ? x : mix(x, wet, sm * fin);

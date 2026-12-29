@@ -532,18 +532,23 @@ const HINTS = {
 	pout: 'Pitch CV output of the track (1 V/oct, ES-8/ES-9): off or interface output 1-16',
 	gout: 'Gate CV output of the track (5 V): off or interface output 1-16',
 	mout: 'Mod CV output of the track (0-5 V): off or interface output 1-16',
-	midich: 'MIDI out channel of the track (port chosen in MIDI out at the top): notes with the gate length, mod as CC 1. off = nothing',
+	midisw: 'INT = internal sound of the track · MIDI = internal sound off, notes to the MIDI out port on the channel at the right (red = no MIDI out port chosen)',
+	midich: 'MIDI out channel of the track, remembered when the track is on INT: notes with the gate length, mod as CC 1. Choosing a channel switches the track to MIDI',
+	midiall: 'Switch all the tracks to the internal sound or to MIDI (each on its own channel)',
+	cvbtn: 'CV outputs of the track: shows the menus P (pitch), G (gate) and M (mod) in place of INT / MIDI. The letters are the outputs in use. CV works both with INT and with MIDI',
 	clockmode: 'Clock: Int = internal tempo (BPM); Ext = follow the MIDI clock of the "in" port (Start, Stop, tempo from Live, Bitwig…)',
 	clockin: 'MIDI input port of the external clock (used with Clock Ext)',
-	midiout: 'MIDI output port for the notes of the tracks (channels with Ch next to each track)',
+	midiout: 'MIDI output port for the notes of the tracks (tracks switched to MIDI)',
 	keys: 'Notes of the scale: click a key to add or remove it (dot = root)',
 	root: 'Root note of the scale',
 	scale: 'Scale preset: lights the keys from the root (custom = edited on the keyboard)',
 	engine: 'Engine of the selected track: each engine keeps its own settings',
 	rotopage: 'Roto-Control page, chosen with the arrows < > on the Roto-Control (banks 1-8 .. 25-32): rhythm = steps..range, sound 1 = sound knobs 1-8, sound 2 = sound knobs 9-14 + loop, lock, mod = matrix amounts, source, rate, volume',
-	fxtype: 'FX of the selected track, after the voice: LP ladder, HP, BP and notch filters, crush (bits and sample rate), fold, wrap and drive (ideas from PreenFM2)',
-	fxa: 'FX Amount: cutoff of the filters · bits of crush · input gain of fold, wrap and drive',
-	fxb: 'FX Shape: resonance of the filters · sample-rate reduction of crush · offset (asymmetry) of fold, wrap and drive',
+	fxtype: 'FX of the selected track, after the voice: LP ladder, HP, BP and notch filters, crush (bits and sample rate), fold, wrap and drive (ideas from PreenFM2) · delay, reverb, comb+ and comb- with tempo sync',
+	fxa: 'FX Amount: cutoff of the filters · bits of crush · input gain of fold, wrap and drive · delay time 10-2000 ms (Sync free) · reverb decay 0.25-20 s · comb frequency 20-2560 Hz',
+	fxb: 'FX Shape: resonance of the filters · sample-rate reduction of crush · offset (asymmetry) of fold, wrap and drive · feedback of delay and comb · size of the reverb',
+	fxc: 'Damp: darker repeats (delay) or tail (reverb) · Sweep: depth of the comb sweep, up to +-1.5 octaves (0 = still)',
+	fxsync: 'Tempo sync, on the BPM or on the MIDI clock (Clock Ext): delay time, reverb pre-delay, period of the comb sweep. T = triplet, . = dotted. free = Time knob (delay), no pre-delay (reverb), slow sweep of 5 s (comb)',
 	fxmix: 'FX Mix: 0 = dry voice, 1 = only the effect',
 	rotolabels: 'Knobs 1-8 of the Roto-Control on the current page for the selected track (the Roto-Control display shows fixed names such as Snd 1)',
 	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
@@ -562,6 +567,7 @@ const HINTS = {
 	rotobcc: 'CC of button 1 (buttons 1-8 = this CC .. +7, they select tracks 1-8)'
 };
 const CV_OUTS = n => ['off'].concat(Array.from({ length: 16 }, (_, i) => String(i + 1))).map(v => n + ' ' + v);
+const MIDI_CHANS = Array.from({ length: 16 }, (_, i) => 'ch ' + (i + 1));
 
 // Layout B: tre moduli sotto la panoramica, come le pagine del Roto-Control: Rhythm, Sound, Modulation.
 const MOD_Y = 362, MOD_H = 268, MOD_W = 450;
@@ -625,8 +631,10 @@ function soundPanel(P, voices, eng) {
 
 // Slot FX di una traccia: gen~ gp_fx (code/gp_fx.genexpr) e i controlli fx<t>_type|a|b|mix in fondo
 // al modulo Sound, uno strato per traccia (gp_sound.js mostra quello della traccia selezionata)
-const FX_TYPES = ['off', 'LP ladder', 'HP', 'BP', 'notch', 'crush', 'fold', 'wrap', 'drive'];
-function fxSlot(P, i, x) {
+const FX_TYPES = ['off', 'LP ladder', 'HP', 'BP', 'notch', 'crush', 'fold', 'wrap', 'drive', 'delay', 'reverb', 'comb+', 'comb-'];
+// divisioni del sync (stesso ordine in gp_fx.genexpr): T = terzina, . = puntato
+const FX_SYNC = ['free', '1/64', '1/32', '1/16T', '1/16', '1/8T', '1/16.', '1/8', '1/4T', '1/8.', '1/4', '1/4.', '1/2', '1/1', '2/1', '4/1'];
+function fxSlot(P, i, x, st) {
 	const t = i + 1, n = 'fx' + t + '_', X = SX + 8, Y = MOD_Y + 208;
 	const gen = P.obj('gen~ gp_fx', x, 415);
 	const first = P.boxes.length;
@@ -637,7 +645,17 @@ function fxSlot(P, i, x) {
 		const d = P.hint(P.dial(n + k, lab, 0, 1, x + j * 50, 1060, [X + 140 + j * 54, Y, 44, 48], { float: true, init, color: TEAL }), h);
 		ctl.push([d, k === 'mix' ? 'fxmix' : k]);
 	});
-	ctl.forEach(([o, m], j) => { const pp = P.obj('prepend ' + m, x + j * 35, 1120 + j * 22); P.link(o, 0, pp, 0); P.link(pp, 0, gen, 0); });
+	// effetti a tempo: quarta manopola e divisione (gp_sound.js li mostra solo con delay, reverb e comb)
+	ctl.push([P.hint(P.dial(n + 'c', 'Damp', 0, 1, x, 1500, [X + 302, Y, 44, 48], { float: true, init: 0, color: TEAL }), HINTS.fxc), 'fxc']);
+	P.name(P.comment('Sync', x + 50, 1500, 40, [X + 352, Y - 3, 60, 18], { textcolor: GREY, fontsize: 10.0 }), n + 'synclab');
+	const sy = P.hint(P.menu(n + 'sync', FX_SYNC, x + 50, 1525, [X + 354, Y + 15, 80, 18], 0), HINTS.fxsync);
+	ctl.push([sy, 'fxsync']);
+	const sms = P.obj('prepend stepms', x, 1560);   // durata di 1/16: BPM interno o misurato dal MIDI clock
+	P.link(st, 0, sms, 0); P.link(sms, 0, gen, 0);
+	const sel = P.msg('fxsel ' + t, x, 1590);       // aggiorna nomi e controlli visibili
+	P.link(ty, 0, sel, 0); P.link(sy, 0, sel, 0);
+	fxSel.push(sel);
+	ctl.forEach(([o, m], j) => { const pp = P.obj('prepend ' + m, x + j * 35 - (j > 3 ? 140 : 0), (j > 3 ? 1540 : 1120) + j * 22); P.link(o, 0, pp, 0); P.link(pp, 0, gen, 0); });
 	for (const b of P.boxes.slice(first)) if (b.box.presentation) b.box.hidden = 1;
 	return gen;
 }
@@ -767,7 +785,8 @@ function cdpPanel(P, opens, rev, master, eng) {
 	P.link(ui, 4, ply, 0); P.link(ply, 0, amp, 0); P.link(amp, 0, master, 0); P.link(amp, 0, master, 1);
 }
 
-let midiObj = null;   // v8 gp_midi.js della patch principale (per i menu Ch delle tracce)
+const fxSel = [];     // messaggi fxsel <t> degli slot FX verso gp_sound.js
+let midiObj = null;   // v8 gp_midi.js della patch principale (per INT / MIDI, canale e CV delle tracce)
 function main() {
 	const P = new Patcher([40, 60, 1440, 820], { presentation: true });
 
@@ -822,6 +841,13 @@ function main() {
 	const mlb = P.obj('t b b b', 1700, 20), mneg = P.msg('-1', 1700, 80), minit = P.msg('init', 1760, 80);
 	P.link(mlb, 2, mio, 0); P.link(mlb, 1, mneg, 0); P.link(mneg, 0, mii, 1); P.link(mlb, 0, minit, 0);
 	P.link(mio, 0, nout, 0); P.link(mii, 0, cin, 0); P.link(minit, 0, midi, 0);
+	// tutte le tracce su INT o su MIDI, e scritta di stato (gp_midi.js scrive testo e colore)
+	[['all INT', 0, 1318, 52], ['all MIDI', 1, 1373, 56]].forEach(([lab, v, xx, w], j) => {
+		const b = P.hint(P.lbutton('midiall_' + (v ? 'midi' : 'int'), lab, [1800 + j * 80, 20, w, 20], [xx, 47, w, 18]), HINTS.midiall);
+		const m = P.msg('all ' + v, 1800 + j * 80, 50);
+		P.link(b, 0, m, 0); P.link(m, 0, midi, 0);
+	});
+	P.name(P.comment('', 1800, 80, 280, [1142, 18, 290, 20], { textcolor: GREY }), 'midistatus');
 	const mpp = P.obj('prepend play', 1320, 120);
 	P.link(play, 0, mpp, 0); P.link(mpp, 0, midi, 0);
 	const mcb = P.obj('closebang', 1700, 120), mpan = P.msg('panic', 1700, 150);
@@ -960,25 +986,34 @@ function main() {
 		voices.push(v);
 		P.link(rev, i, v, 0);
 		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [1146, ry + 1, 82, 31]), HINTS.vol);
-		const fx = fxSlot(P, i, x);   // slot FX della traccia, fra la voce e il volume
+		const fx = fxSlot(P, i, x, ex);   // slot FX della traccia, fra la voce e il volume
 		fxs.push(fx);
 		P.link(v, 0, fx, 0); P.link(fx, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);
 		P.link(g, 0, mixs, 0);
 		[['P', 'pout'], ['G', 'gout'], ['M', 'mout']].forEach(([n, msg], k) => {
-			const m = P.hint(P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [1232 + k * 39, ry + 8, 36, 17]), HINTS[msg]);
+			const m = P.hint(P.menu('cv' + (i + 1) + '_' + msg, CV_OUTS(n), x + k * 46, 460, [1232 + k * 45, ry + 8, 43, 17]), HINTS[msg]);
+			P.hide(m);   // si vedono al posto di INT / MIDI premendo CV (gp_midi.js)
 			const pp = P.obj('prepend ' + msg, x + k * 46, 490);
 			P.link(m, 0, pp, 0); P.link(pp, 0, c, 0);
+			const pu = P.obj('prepend cvout ' + (i + 1) + ' ' + k, x + k * 46, 1240 + k * 24);
+			P.link(m, 0, pu, 0); P.link(pu, 0, midiObj, 0);
 		});
-		const mc = P.hint(P.menu('midi' + (i + 1) + '_ch', CV_OUTS('Ch'), x + 138, 460, [1349, ry + 8, 46, 17]), HINTS.midich);
-		const mcp = P.obj('prepend ch ' + (i + 1), x + 138, 490);
-		P.link(mc, 0, mcp, 0); P.link(mcp, 0, midiObj, 0);
+		// interruttore INT / MIDI, canale memorizzato e pulsante CV: li disegna e li legge gp_midi.js
+		const sw = P.hint(P.tab('midi' + (i + 1) + '_sw', ['INT', 'MIDI'], [x, 1320, 78, 18], [1232, ry + 8, 78, 18], 0), HINTS.midisw);
+		const mc = P.hint(P.menu('midi' + (i + 1) + '_ch', MIDI_CHANS, x, 1345, [1313, ry + 8, 50, 18], i), HINTS.midich);
+		const cb = P.hint(P.lbutton('cv' + (i + 1) + '_btn', 'CV off', [x, 1370, 62, 18], [1368, ry + 8, 62, 18]), HINTS.cvbtn);
+		const swp = P.obj('prepend sw ' + (i + 1), x, 1395), mcp = P.obj('prepend chsel ' + (i + 1), x, 1420);
+		const cbm = P.msg('cvopen ' + (i + 1), x, 1445);
+		P.link(sw, 0, swp, 0); P.link(swp, 0, midiObj, 0); P.link(mc, 0, mcp, 0); P.link(mcp, 0, midiObj, 0);
+		P.link(cb, 0, cbm, 0); P.link(cbm, 0, midiObj, 0);
 		if (voice.startsWith('gp.smp~')) { const [bo, co] = samplerPanel(P, i, label, v, st, lb, eng); browseOpen.push(bo); cdpOpen.push(co); }
 	});
-	P.comment('Vol (dB) · CV out: P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16 · Ch = MIDI out channel',
+	P.comment('Vol (dB) · INT = internal sound · MIDI = internal sound off, notes to MIDI out · CV = Eurorack outputs',
 		20, 580, 640, [910, 342, 480, 20], { textcolor: GREY });
 	const snd = soundPanel(P, voices, eng);
+	fxSel.forEach(m => P.link(m, 0, snd, 0));
 	// motore interno spento sulle tracce con un canale MIDI (gp_midi.js): active 0/1 a voce e slot FX, grigio nel pannello
 	const mact = P.obj('route 1 2 3 4 5 6 7 8', 1200, 240);
 	P.link(midiObj, 5, mact, 0); P.link(midiObj, 6, snd, 0);
@@ -987,8 +1022,8 @@ function main() {
 	cdpPanel(P, cdpOpen, rev, master, eng);
 	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use Load / Kit', 1100, 370, 600,
 		[10, 636, 600, 20], { textcolor: GREY });
-	P.comment('CV: pick the outputs with P / G / M next to each track (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,
-		[10, 652, 600, 20], { textcolor: GREY });
+	P.comment('CV: press CV next to a track, then P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16 (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,
+		[10, 652, 800, 20], { textcolor: GREY });
 	return P;
 }
 

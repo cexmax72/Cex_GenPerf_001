@@ -59,7 +59,7 @@ function val(o) {
 function uiNames() {
 	const n = ["bpm"];
 	for (let t = 1; t <= 8; t++) n.push("vol" + t);
-	for (let t = 1; t <= 8; t++) for (const k of ["type", "a", "b", "mix"]) n.push("fx" + t + "_" + k);   // slot FX
+	for (let t = 1; t <= 8; t++) for (const k of ["type", "a", "b", "mix", "c", "sync"]) n.push("fx" + t + "_" + k);   // slot FX
 	for (let t = 1; t <= 6; t++) {
 		n.push("snd" + t + "_engine");
 		for (let e = 0; e < 5; e++)
