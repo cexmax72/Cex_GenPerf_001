@@ -16,6 +16,8 @@
 //             (free: Amount per il delay, nessun pre-delay, sweep a 0.2 Hz)
 // Param stepms: durata di 1/16 in ms, dal BPM della patch o dal MIDI clock (Clock Ext)
 // Param fxmix: 0 = segnale originale, 1 = solo effetto (non "mix": è il nome di un operatore di gen~)
+// Param modv, m_fx*: matrice di modulazione (gp_engine.js): valore effettivo = manopola + amount * modv, su tutta la corsa;
+//             m_fxsync sposta la divisione (solo con sync acceso)
 //
 // in1 audio della voce   out1 audio
 
@@ -27,6 +29,12 @@ Param fxmix(1);
 Param fxc(0);
 Param fxsync(0);
 Param stepms(125);
+Param modv(0);
+Param m_fxa(0);
+Param m_fxb(0);
+Param m_fxmix(0);
+Param m_fxc(0);
+Param m_fxsync(0);
 
 Delay dl(524288);                                       // delay, pre-delay e comb: 10.9 s a 48 kHz
 Delay ap1(4096);
@@ -51,11 +59,18 @@ History dc(1), dn(1), df(1), dlp(0);                    // tempo del delay: attu
 History cph(0), clp(0), rph(0);
 History h1(0), h2(0), h3(0), h4(0), h5(0), h6(0), h7(0), h8(0);
 
+// valori effettivi: manopola + matrice
+ea = clamp(a + m_fxa * modv, 0, 1);
+eb = clamp(b + m_fxb * modv, 0, 1);
+em = clamp(fxmix + m_fxmix * modv, 0, 1);
+ec = clamp(fxc + m_fxc * modv, 0, 1);
+es = fxsync > 0.5 ? clamp(floor(fxsync + m_fxsync * modv * 14 + 0.5), 1, 15) : 0;
+
 // parametri levigati (niente scatti girando le manopole)
-sa = sa + (a - sa) * 0.002;
-sb = sb + (b - sb) * 0.002;
-sm = sm + (fxmix - sm) * 0.002;
-sc = sc + (fxc - sc) * 0.002;
+sa = sa + (ea - sa) * 0.002;
+sb = sb + (eb - sb) * 0.002;
+sm = sm + (em - sm) * 0.002;
+sc = sc + (ec - sc) * 0.002;
 
 // variabili locali dichiarate prima dei blocchi
 g = 0; k = 0; u = 0; r = 0; h = 0; hp = 0; bp = 0; lp = 0; n = 0; q = 0;
@@ -111,8 +126,8 @@ if (t != lty) {
 }
 
 // divisione scelta, in sedicesimi
-if (fxsync > 0.5) {
-	n = floor(fxsync + 0.5);
+if (es > 0.5) {
+	n = es;
 	if (n == 1) st = 0.25;            // 1/64
 	else if (n == 2) st = 0.5;        // 1/32
 	else if (n == 3) st = 0.666667;   // 1/16T
@@ -132,7 +147,7 @@ if (fxsync > 0.5) {
 
 if (t == 9 || t == 10) {
 	// un cambio di tempo passa dal vecchio al nuovo ritardo con una dissolvenza di 30 ms (niente glissando)
-	tg = st > 0 ? mstosamps(st * stepms) : mstosamps(10 * pow(200, a));
+	tg = st > 0 ? mstosamps(st * stepms) : mstosamps(10 * pow(200, ea));
 	if (tg > 524000) tg = tg * 0.5;   // oltre la memoria: metà del tempo, sempre in griglia
 	if (tg > 524000) tg = tg * 0.5;
 	if (tg > 524000) tg = tg * 0.5;
@@ -182,7 +197,7 @@ if (t == 10 || rc > 0) {
 	dect = 0.25 * pow(2, sa * 6.3);
 	lk = -6.907755 / (dect * samplerate);
 	dmp = 0.75 - sc * 0.65;
-	xr = (fxsync > 0.5 ? tap : x) * keep;
+	xr = (es > 0.5 ? tap : x) * keep;
 	z = ap1.read(229 * ks, interp="linear");
 	w = xr + z * 0.62;
 	ap1.write(w * keep);

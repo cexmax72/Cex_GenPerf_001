@@ -10,7 +10,7 @@
 // Inlet 0: messaggi dell'outlet 1 di gp_engine.js (usa solo "sel <t>"),
 //          midich <t> <canale> da gp_midi.js (canale > 0 = motore interno spento: pannello in grigio),
 //          engsel <t> <e> dal menu Engine, fxsel <t> dai menu tipo e sync dello slot FX, init (al caricamento)
-// Outlet 0: eng <t> <e> verso gp_engine.js (destinazioni della matrice)
+// Outlet 0: eng <t> <e> e fxlabels <t> <a> <b> <c> verso gp_engine.js (destinazioni della matrice)
 // Outlet 1: <t> engine <e> verso le voci (al caricamento, per allinearle ai menu)
 
 autowatch = 1;
@@ -36,6 +36,7 @@ const fxNames = t => (menuVal("fx" + t + "_type") >= FX_TIMED ? fxAll(t) : FX.ma
 function fxLabels(t) {
 	const ty = menuVal("fx" + t + "_type");
 	const l = (FX_LABELS[ty] || ["Amount", "Shape", "Damp"]).slice();
+	outlet(0, "fxlabels", t, l[0], l[1], ty >= FX_TIMED ? l[2] : "Damp / Sweep");   // nomi nei menu della matrice
 	if (ty === 9 && menuVal("fx" + t + "_sync") > 0) l[0] = "synced";
 	["a", "b", "c"].forEach((k, i) => { const o = obj("fx" + t + "_" + k); if (o) o.message("_parameter_shortname", l[i]); });
 }

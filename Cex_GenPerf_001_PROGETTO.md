@@ -309,3 +309,4 @@ node other/genera_patch.js
 - 09/12/2026: tracce con canale MIDI → motore interno e FX spenti (`active` nei gen~), pannello Sound grigio. CPU di Max 38% → 23% di un core con i tre synth sul MIDI.
 - 29/12/2026: sezione uscite accanto alle tracce rifatta: `midi<t>_sw`, `cv<t>_btn`, `midiall_*`, `midistatus`, `cfg.chan` in gp_midi.js. Test in Node ok; da provare in Max.
 - 29/12/2026: slot FX con delay, reverb, comb+ e comb- a tempo. Provati in Node, da compilare e ascoltare in Max.
+- 29/12/2026: matrice → slot FX: `FX_DESTS` in gp_engine.js, in fondo a `dests()` (gli slot salvano l'indice, quindi le destinazioni nuove vanno solo aggiunte in fondo). Messaggi `<t> fxm m_fx… <amount>` e `<t> fxm modv <v>`: in main `route fxm` li manda al gen~ gp_fx e il resto alla voce (i gen~ delle voci non conoscono questi Param). Nomi da gp_sound.js con `fxlabels <t> <a> <b> <c>`. `eng()` riallinea gli slot su Seq e FX quando cambia il numero di manopole.

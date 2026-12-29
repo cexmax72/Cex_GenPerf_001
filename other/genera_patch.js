@@ -984,10 +984,12 @@ function main() {
 		const ry = 76 + i * 33;   // riga della traccia nella panoramica (8 righe da 33 px)
 		const v = P.obj(voice, x, 400);
 		voices.push(v);
-		P.link(rev, i, v, 0);
+		const fr = P.obj('route fxm', x, 372);   // modulazioni dello slot FX: non devono arrivare alla voce
+		P.link(rev, i, fr, 0); P.link(fr, 1, v, 0);
 		const g = P.hint(P.gain('vol' + (i + 1), 'Vol ' + (i + 1), x, 430, [1146, ry + 1, 82, 31]), HINTS.vol);
 		const fx = fxSlot(P, i, x, ex);   // slot FX della traccia, fra la voce e il volume
 		fxs.push(fx);
+		P.link(fr, 0, fx, 0);
 		P.link(v, 0, fx, 0); P.link(fx, 0, g, 0); P.link(g, 0, master, 0); P.link(g, 0, master, 1);
 		const c = P.obj('gp.cv~ ' + (i + 1), x, 520);
 		P.link(rev, i, c, 0);

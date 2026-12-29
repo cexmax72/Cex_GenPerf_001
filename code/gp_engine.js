@@ -12,6 +12,7 @@
 //   rnd <t>              rimescola ritmo e registro della traccia t
 //   dlabels <t> <A> <B> <C> <D>   nomi delle manopole del sampler t nella modalità corrente (per i menu della matrice)
 //   eng <t> <e>          motore della voce della traccia t (1-6, pannello Sound): cambia le destinazioni della matrice
+//   fxlabels <t> <a> <b> <c>      nomi delle manopole dello slot FX secondo l'effetto (gp_sound.js)
 //   sel <t>              seleziona la traccia mostrata nel pannello di dettaglio
 //   ps <param> <v>       imposta un parametro della traccia selezionata
 //                        (m1d … m5d <i> = destinazione dello slot di modulazione, indice in dests();
@@ -28,6 +29,7 @@
 //             <t> mod <0..1>
 //             <t> m_<param> <amount>     matrice di modulazione: somma degli amount (-5..5) per parametro della voce
 //                                        (synth e drum: m_<motore>_<param>, sampler: m_A … m_freeze)
+//             <t> fxm <m_fxa|m_fxb|m_fxmix|m_fxc|m_fxsync> <amount>, <t> fxm modv <0..1>   verso lo slot FX
 //   outlet 1  (interfaccia)
 //             <t> <param> set <v>        valori di ogni traccia (panoramica)
 //             d <param> set <v>          valori della traccia selezionata (pannello di dettaglio)
@@ -103,6 +105,13 @@ const VOICE_DESTS = {
 	smp: [["A", "Knob A"], ["B", "Knob B"], ["C", "Knob C"], ["D", "Knob D"], ["tune", "Tune"], ["freeze", "Freeze"]]
 };
 const SEQ_DESTS = [["prob", "Seq prob"], ["gate", "Seq gate"], ["range", "Seq range"]];
+// slot FX della traccia (gp_fx.genexpr). In fondo all'elenco: gli slot dei preset salvano l'indice della destinazione
+const FX_DESTS = ["fxa", "fxb", "fxmix", "fxc", "fxsync"];
+const FX_LAB = ["Amount", "Shape", "Damp / Sweep"];
+function fxDests(i) {
+	const l = (tracks[i] && tracks[i].fxlab) || FX_LAB;
+	return [["fxa", "FX " + l[0]], ["fxb", "FX " + l[1]], ["fxmix", "FX Mix"], ["fxc", "FX " + l[2]], ["fxsync", "FX Sync"]];
+}
 const NSLOT = 5;
 // destinazioni della voce con i nomi da mostrare: per il sampler le manopole A-D prendono il nome
 // del parametro nella modalità corrente (dlabels dal sampler)
@@ -114,7 +123,7 @@ function voiceDests(i) {
 		return [n, lab && k >= 0 && lab[k] ? lab[k] : l];
 	});
 }
-function dests(i) { return [["none", "none"]].concat(voiceDests(i), SEQ_DESTS); }
+function dests(i) { return [["none", "none"]].concat(voiceDests(i), SEQ_DESTS, fxDests(i)); }
 
 const glob = { root: 0, scale: 0, mask: new Array(12).fill(1) };   // cromatica: tutte le note accese
 let stepms = 125;   // 120 BPM
@@ -245,6 +254,7 @@ function bang() {
 		updateMod(tr, hit);
 		if (Math.abs(tr.modv - tr.lastmod) > 0.001) {
 			outlet(0, i + 1, "mod", tr.modv);
+			outlet(0, i + 1, "fxm", "modv", tr.modv);
 			tr.lastmod = tr.modv;
 		}
 		if (hit) {
@@ -315,6 +325,7 @@ function modSums(tr) {
 function sendVoiceMods(i) {
 	const sums = modSums(tracks[i]);
 	for (const [n] of voiceDests(i)) outlet(0, i + 1, "m_" + n, sums[n] || 0);
+	for (const n of FX_DESTS) outlet(0, i + 1, "fxm", "m_" + n, sums[n] || 0);
 }
 
 function slot(t, name, v) {
@@ -421,16 +432,21 @@ function sendDestMenus() {
 }
 
 // motore della voce cambiato dal pannello Sound: azzera la matrice sui parametri del motore vecchio,
-// poi manda gli amount sui parametri del nuovo (gli slot tengono l'indice della destinazione)
+// poi manda gli amount sui parametri del nuovo (gli slot sulle manopole tengono la
+// posizione, quelli su sequencer e FX restano sulla loro destinazione)
 function eng(t, e) {
 	const i = t - 1, tr = tracks[i];
 	if (!tr || KIND[i] === "smp") return;
 	e = Math.round(e);
 	if (!SOUND_DESTS[KIND[i]][e] || e === tr.eng) return;
 	for (const [n] of voiceDests(i)) outlet(0, t, "m_" + n, 0);
+	const nOld = voiceDests(i).length;
 	tr.eng = e;
-	const nd = dests(i).length;
-	for (const sl of tr.slots) if (sl.d >= nd) sl.d = 0;
+	const nNew = voiceDests(i).length;
+	for (const sl of tr.slots) {
+		if (sl.d > nOld) sl.d += nNew - nOld;
+		else if (sl.d > nNew) sl.d = 0;
+	}
 	sendVoiceMods(i);
 	if (t === selected) sendDestMenus();
 }
@@ -439,6 +455,16 @@ function dlabels(t, ...labels) {
 	const tr = tracks[t - 1];
 	if (!tr || KIND[t - 1] !== "smp") return;
 	tr.dlab = labels.map(String);
+	if (t === selected) sendDestMenus();
+}
+
+// nomi delle manopole FX cambiati (tipo di effetto): aggiorna i menu della matrice
+function fxlabels(t, ...labels) {
+	const tr = tracks[t - 1];
+	if (!tr || labels.length < 3) return;
+	const l = labels.map(String);
+	if (tr.fxlab && l.every((x, k) => x === tr.fxlab[k])) return;
+	tr.fxlab = l;
 	if (t === selected) sendDestMenus();
 }
 
@@ -486,6 +512,7 @@ function newstate() {
 		const n = newTrack(i);
 		n.eng = tr.eng;
 		if (tr.dlab) n.dlab = tr.dlab;
+		if (tr.fxlab) n.fxlab = tr.fxlab;
 		return n;
 	});
 	glob.root = 0; glob.scale = 0; glob.mask = new Array(12).fill(1);
