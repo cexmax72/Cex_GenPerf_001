@@ -16,7 +16,7 @@ Le tracce pilotano synth e drum sintetizzate, con motori a scelta, e drum sample
 - Opzionale: un'interfaccia audio DC-coupled (tipo Expert Sleepers ES-8) per mandare i CV all'Eurorack.
 - Opzionale: un Novation Launchpad Mini MK3 e un Melbourne Instruments Roto-Control come controller.
 - Opzionale: Node.js, solo per rigenerare le patch con `other/genera_patch.js`.
-- Opzionale: i programmi di [CDP8](https://github.com/ComposersDesktop/CDP8) (Composers Desktop Project, Windows), cercati prima in `externals/cdp/` (copia locale dei 28 `.exe` usati dalle ricette più le DLL e la licenza LGPL, circa 20 MB, **esclusa da git**) e poi in `X:/Strumenti/CDP8/CDPR8/_cdp/_cdprogs`, per il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) dei sampler. Il motore gira nel Node interno di Max (`node.script`), non serve installare Node. Vedi [Installare CDP](#installare-cdp-per-il-pannello-cdp).
+- Opzionale: i programmi di [CDP8](https://github.com/ComposersDesktop/CDP8) (Composers Desktop Project, Windows), cercati prima in `externals/cdp/` (copia locale dei 28 `.exe` usati dalle ricette più le DLL e la licenza LGPL, circa 20 MB, **esclusa da git**) e poi in `D:/Musica Elettronica/Strumenti/CDP8/CDPR8/_cdp/_cdprogs`, per il [pannello CDP](#pannello-cdp-codegp_cdpuijs-e-codegp_cdpjs) dei sampler. Il motore gira nel Node interno di Max (`node.script`), non serve installare Node. Vedi [Installare CDP](#installare-cdp-per-il-pannello-cdp).
 
 ### Installare CDP per il pannello CDP
 
@@ -119,7 +119,7 @@ Gli slot sono salvati subito su disco in `data/presets/gp_presets.json` e ricari
 
 Slot salvati prima di questa versione: il campione resta in `data/presets/p<slot>_t<traccia>.wav` finché lo slot non viene salvato di nuovo.
 
-Apri il progetto **da `X:\`**, non dal percorso di rete `\\CexStation\WorkAI\...`. Da quel percorso Max apre due copie della patch, e il `buffer~` non legge né scrive i file audio del progetto (i preset funzionano lo stesso per i `.wav`, che lo script legge da sé, ma `.aiff`, `.flac`, `.mp3` e i file trascinati nel sampler da percorsi di rete no).
+Apri il progetto **dal disco locale (`D:\Musica Elettronica\Progetti\Max\Cex_GenPerf_001`)**, non da un percorso di rete `\\CexStation\WorkAI\...`. Da quel percorso Max apre due copie della patch, e il `buffer~` non legge né scrive i file audio del progetto (i preset funzionano lo stesso per i `.wav`, che lo script legge da sé, ma `.aiff`, `.flac`, `.mp3` e i file trascinati nel sampler da percorsi di rete no).
 
 Con **lock** a 100 la melodia richiamata è identica a quella salvata; con lock più basso riparte da lì e cambia come sempre.
 
@@ -475,7 +475,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
 | `media/` | immagini della documentazione: interfaccia della patch (`patch_ui.png`), pannello Sound dei synth e delle drum (`sound_synth.png`, `sound_drum.png`), schemi del Launchpad e del Roto-Control |
 | `data/` | setup del Roto-Control (`roto_setup.json`, più `roto_setup_originale.json`, quello precedente a un banco); banco dei preset in `presets/` (`gp_presets.json`); campioni dei preset in `samples/`, risultati del pannello CDP in `samples/cdp/`; ricette CDP in `cdp_recipes.json` |
-| `externals/` | `cdp/`: copia locale dei programmi CDP8 usati dal pannello CDP (esclusa da git; su un PC nuovo va copiata a mano insieme al progetto, o basta CDP8 installato in `X:/Strumenti/CDP8`) |
+| `externals/` | `cdp/`: copia locale dei programmi CDP8 usati dal pannello CDP (esclusa da git; su un PC nuovo va copiata a mano insieme al progetto, o basta CDP8 installato in `D:/Musica Elettronica/Strumenti/CDP8`) |
 | `Cex_GenPerf_001_PROGETTO.md` | note di progetto: architettura dettagliata e tabella dei parametri |
 
 ## Rigenerare le patch
@@ -667,7 +667,7 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **08/12/2026**: **browser dei campioni** (`code/gp_browse.js`) al posto di replace: sorgenti Library, Project e Recent, filtro da tastiera, preview automatico su un buffer separato, caricamento con doppio clic, Load o Invio. Verificato in Max: navigazione con mouse e frecce, filtro, preview con forma d'onda, caricamento nel sampler A, Recent e Project aggiornati, copia del file in `data/samples/` salvando un preset, console pulita.
 - **08/12/2026**: browser: niente più "dictwrap: file not found" in console quando `data/browser.json` non esiste ancora (prima cartella non ancora aggiunta). Verificato in Max: console pulita.
 - **08/12/2026**: **pannello CDP** dei sampler (bottone **cdp**): 36 ricette CDP8 in 7 gruppi, varianti sober / unstable / extreme, confronto A/B, Keep e Discard; risultati in `data/samples/cdp/` con il log dei comandi. Motore in `code/gp_cdp.js` (`node.script`), ricette in `data/cdp_recipes.json`. Verificato in Max: Blur, Stutter, Cross con l'altro sampler, Tune sulla scala, varianti, A/B, Keep e Discard; da riga di comando tutte le ricette con le tre varianti su un pad lungo e su un rullante di 0.47 s (Grain reverse vuole un suono a grani). Sostituisce l'external `cdp.distort~`, tolto.
-- **08/12/2026**: copia locale dei programmi CDP8 in `externals/cdp/` (28 `.exe` usati dalle ricette, DLL e licenza; esclusa da git): il pannello CDP la usa prima dell'installazione su `X:`, così il progetto copiato su un altro PC Windows funziona anche senza CDP installato.
+- **08/12/2026**: copia locale dei programmi CDP8 in `externals/cdp/` (28 `.exe` usati dalle ricette, DLL e licenza; esclusa da git): il pannello CDP la usa prima dell'installazione in `D:\Musica Elettronica\Strumenti\CDP8`, così il progetto copiato su un altro PC Windows funziona anche senza CDP installato.
 - **08/12/2026**: Roto-Control: sulla traccia 3 (synth polifonico) la manopola 8 della pagina sound 2 controlla **chord** al posto di lock; sulle altre tracce resta lock. Il nome sul display diventa `Lock/Chd`: per vederlo reimporta `data/roto_setup.json` in ROTO-SETUP (la mappatura funziona anche senza reimportare). Schema `media/roto_mappatura.svg` aggiornato.
 - **08/12/2026**: volumi delle 8 tracce e Master partono da **-6 dB** (prima -12 dB). I preset salvati prima mantengono i volumi che avevano.
 - **08/12/2026**: anche i synth delle tracce **1 e 2** possono suonare **accordi** con `chord`: usano la voce polifonica `gp.poly~` in modalità `mono` (con chord 1 suonano come prima, mono con glide). Sul Roto-Control la manopola 8 della pagina sound 2 è chord su tutte e tre le tracce synth. Verificato in Max: console pulita, accordi sulle tracce 1–2, glide con chord 1, livello degli accordi e chord sulla manopola 8 del Roto-Control.
