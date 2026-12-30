@@ -93,6 +93,11 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 | m1a … m5a | -100–100 | amount degli slot, in % |
 | mute | 0/1 | silenzia la traccia |
 | solo | 0/1 | se almeno una traccia è in solo, suonano solo le tracce in solo (anche più di una); il mute ha la precedenza |
+| phase, src | 0/1, 1–8 | phasing: la traccia copia `src`. `setPhase()` parte dall'unisono; `nearSource()` salta le tracce non valide (se stessa, le copie); una traccia seguita non può diventare copia |
+| every, slip, offs | 1–16, -4–4, 0–31 | ogni `every` giri `offs = mod(offs + slip, len dell'originale)` (`slide()`) |
+| hold, stay | 0/1 | sfasamento fermo; fermo da solo al ritorno a 0 |
+
+**Phasing.** In `bang()` le tracce normali (`stepOwn`) vanno prima, le copie (`stepPhase`) dopo, sullo stesso tick dell'originale. Ogni traccia normale scrive l'evento del passo (colpo, valore del registro, range, accordo o nota dell'arpeggio, ottava, accento) in `tr.hist` (anello di 64 passi) e in `tr.last` (ultimo evento per posizione). La copia legge `len - offs` passi indietro con `past()`: se l'evento manca (dopo reset o recall) usa `last`, altrimenti il pattern. Una traccia seguita genera anche in mute. `ps resync 1` = offs 0. `tr.cyc` = -1 significa "conta dal prossimo giro". Uscita `phnext <n>`: giri al prossimo slittamento della traccia selezionata, 0 = fermo. Nei preset senza questi parametri valgono i `DEFAULT`. `gp_phase.js` mostra e nasconde i controlli sovrapposti per varname (`src every slip offs hold resync stay phnext` al posto di `len hits rot div range loop lock chord arp`).
 
 Parametri globali e comandi:
 
@@ -260,9 +265,9 @@ node other/genera_patch.js
 
 ## Prossimi passi
 
-Da fare, non ancora iniziati (30/12/2026; idee da J. Anthony Allen, *Advanced Music Theory*, 2026). Le note tecniche sono un punto di partenza, da rivedere quando si implementa.
+Idee da fare (30/12/2026; idee da J. Anthony Allen, *Advanced Music Theory*, 2026). Le note tecniche sono un punto di partenza, da rivedere quando si implementa.
 
-- [ ] **Phasing** (cap. 12, Reich, *Piano Phase*): una traccia segue un'altra, ne copia le note e slitta di un passo ogni N giri, fino a riallinearsi. Oggi `rot` sposta solo i colpi e ogni traccia ha il suo registro Turing, quindi due tracce non suonano la stessa melodia: serve leggere colpi e note della traccia seguita con uno sfasamento che cresce. Da decidere: controlli (traccia seguita, giri per scatto) e dove metterli nel pannello.
+- [x] **Phasing**: fatto il 30/12/2026, vedi [Motore](#motore-codegp_enginejs). Provato dall'utente.
 - [ ] **Accordi non per terze** (cap. 10, insiemi di altezze): oggi `chord` impila i gradi +2, +4, +6 della scala (`noteFor` con `add`, usato anche da `arpNotes`). Aggiungere accordi da insiemi in semitoni come (014), (016) e (0247), con un insieme "casa" e uno "lontano" fra cui passare. Da decidere: se le note fuori dalla scala accesa sulla tastiera restano o vengono avvicinate alla scala.
 
 ## Note e cronologia
@@ -313,3 +318,4 @@ Da fare, non ancora iniziati (30/12/2026; idee da J. Anthony Allen, *Advanced Mu
 - 29/12/2026: sezione uscite accanto alle tracce rifatta: `midi<t>_sw`, `cv<t>_btn`, `midiall_*`, `midistatus`, `cfg.chan` in gp_midi.js. Test in Node ok; da provare in Max.
 - 29/12/2026: slot FX con delay, reverb, comb+ e comb- a tempo. Provati in Node, da compilare e ascoltare in Max.
 - 29/12/2026: matrice → slot FX: `FX_DESTS` in gp_engine.js, in fondo a `dests()` (gli slot salvano l'indice, quindi le destinazioni nuove vanno solo aggiunte in fondo). Messaggi `<t> fxm m_fx… <amount>` e `<t> fxm modv <v>`: in main `route fxm` li manda al gen~ gp_fx e il resto alla voce (i gen~ delle voci non conoscono questi Param). Nomi da gp_sound.js con `fxlabels <t> <a> <b> <c>`. `eng()` riallinea gli slot su Seq e FX quando cambia il numero di manopole.
+- 30/12/2026: phasing "In place" (mockup C). `other/test/phasing_test.js`: uscita identica al motore vecchio con phasing spento (60 sequenze, 454.379 messaggi), copia = originale spostato in 60 configurazioni. In Max: 88 passi su 88 corretti, clic veri, preset salvato e richiamato, console pulita. Max carica un `.maxproj` solo se la cartella ha lo stesso nome del progetto.

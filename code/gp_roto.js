@@ -7,6 +7,7 @@
 //
 // Le 8 manopole seguono la traccia selezionata, su quattro pagine:
 //   0 rhythm   steps, hits, rotate, prob, div, gate, octave, range
+//              (traccia in phasing: source, every, slip, prob, offset, gate, octave, -)
 //   1 sound 1  manopole 1-8 del motore della traccia nel pannello Sound (sampler: A B C D Tune)
 //   2 sound 2  manopole 9-14 del motore, poi loop e lock (synth 1-3 polifonici: chord al posto di lock)
 //   3 mod      amount degli slot 1-5 della matrice, sorgente, rate, volume della traccia
@@ -19,7 +20,7 @@
 // controllo (che manda il valore al motore come un clic del mouse); ogni 40 ms rilegge i controlli delle
 // pagine e rimanda il CC quando cambiano, così le manopole motorizzate seguono mouse, Launchpad e selezione.
 //
-// Inlet 0: messaggi dell'outlet 1 di gp_engine.js (usa solo "sel <t>"), più
+// Inlet 0: messaggi dell'outlet 1 di gp_engine.js (usa "sel <t>" e "<t> phase set <0/1>"), più
 //          page <0..3>, channel <1..16>, knobcc <n>, btncc <n>, refresh, release
 // Inlet 1: byte MIDI grezzi da [midiin]
 // Outlet 0: byte MIDI (liste) verso [midiout]
@@ -36,6 +37,7 @@ const KIND = ["synth", "synth", "synth", "kick", "snare", "hat", "smp", "smp"];
 const POLY = [1, 1, 1, 0, 0, 0, 0, 0];   // tracce polifoniche (come in gp_engine.js): chord al posto di lock
 const ECHO_MS = 300;        // dopo un movimento della manopola non le rimandiamo il valore (niente lotta col motore)
 
+const phase = new Array(9).fill(0);   // tracce in phasing
 let selT = 1, page = 0, chan = 16, knobcc = 70, btncc = 80;
 const grid = () => Array.from({ length: NP }, () => new Array(NK).fill(-1));
 let sentK = grid(), touched = grid();
@@ -55,7 +57,8 @@ function chanPage(c) {
 function knobNames(pg) {
 	const t = selT, k = KIND[t - 1];
 	let names;
-	if (pg === 0) names = ["len", "hits", "rot", "prob", "div", "gate", "oct", "range"];
+	if (pg === 0 && phase[t]) names = ["src", "every", "slip", "prob", "offs", "gate", "oct", null];
+	else if (pg === 0) names = ["len", "hits", "rot", "prob", "div", "gate", "oct", "range"];
 	else if (pg === 1 || pg === 2) {
 		// manopole del pannello Sound: snd<t>_<motore>_<k> (gp_sound.js), sampler: s<t>_A..D, s<t>_tune
 		let snd;
@@ -67,7 +70,8 @@ function knobNames(pg) {
 			for (let j = 1; j <= 14; j++) snd.push("snd" + t + "_" + e + "_" + j);
 		}
 		if (pg === 1) names = snd.slice(0, 8);
-		else names = snd.slice(8, 14).concat([null, null, null, null, null, null]).slice(0, 6).concat(["loop", POLY[t - 1] ? "chord" : "lock"]);
+		else names = snd.slice(8, 14).concat([null, null, null, null, null, null]).slice(0, 6)
+			.concat(phase[t] ? [null, null] : ["loop", POLY[t - 1] ? "chord" : "lock"]);   // una copia prende le note dall'originale
 	} else names = ["m1a", "m2a", "m3a", "m4a", "m5a", "mod", "ratei", "vol" + t];
 	while (names.length < NK) names.push(null);
 	return names;
@@ -124,8 +128,9 @@ function msg_int(b) {
 	}
 }
 function list() {
-	if (inlet !== 1) return;
 	const a = arrayfromargs(arguments);
+	if (inlet === 0 && a[1] === "phase" && a[2] === "set") { phase[a[0]] = a[3] ? 1 : 0; return; }
+	if (inlet !== 1) return;
 	if (a.length === 3 && (a[0] & 0xF0) === 0xB0) onCC(a[0] & 15, a[1], a[2]);
 }
 

@@ -1,10 +1,11 @@
 // gp_ring.js - Cex_GenPerf_001
 // Pannello di dettaglio per l'oggetto [v8ui], in due viste (messaggio "view ring|mod" dalla patch):
-//   ring  cerchio euclideo grande della traccia selezionata, con playhead, e nome della traccia
+//   ring  cerchio euclideo grande della traccia selezionata, con playhead, e nome della traccia;
+//         in phasing due cerchi: fuori l'originale, dentro la copia, e una linea fra i due inizi
 //   mod   anteprima della sorgente di modulazione (terzo CV), sopra la matrice del pannello Modulation
 //
 // Ingresso: i messaggi dell'outlet 1 di gp_engine.js
-//   d <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>  |  seq <16 valori>  |  seqpos <0..15>
+//   <t> <param> set <v>  |  d <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>  |  seq <16 valori>  |  seqpos <0..15>
 //   più   view ring|mod
 // Vista mod con la sorgente steps: 16 barre da disegnare col mouse (clic e trascinamento).
 // Outlet 0: modseq <passo> <valore> verso gp_engine.js
@@ -41,7 +42,12 @@ function rateName(v) {
 }
 
 let selected = 1;
-const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0, solo: 0 };
+const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0, solo: 0, phase: 0, src: 1, offs: 0 };
+// pattern di tutte le tracce: serve l'originale della traccia in phasing
+const T = Array.from({ length: 8 }, () => ({ len: 16, hits: 0, rot: 0 }));
+const AMBER = [0.94, 0.64, 0.11, 1];
+function patLen() { return P.phase ? T[P.src - 1].len : P.len; }
+function patHit(s) { return P.phase ? isHit(T[P.src - 1], s + P.offs) : isHit(P, s); }
 let pos = 0, flash = 0;
 let view = "ring";
 
@@ -58,6 +64,7 @@ function paint() {
 function paintRing(w, h) {
 	const g = mgraphics;
 	const t = selected;
+	if (P.phase) { paintPhase(w, h); return; }
 	// cerchio euclideo: tutta l'altezza meno la riga del nome
 	const ch = h - 30;
 	const cx = w / 2, cy = Math.min(w, ch) / 2 + 2;
@@ -90,7 +97,12 @@ function paintRing(w, h) {
 	g.set_font_size(12);
 	centered("rot " + P.rot + "  ·  " + P.prob + "%", cx, cy + 26);
 
-	// nome della traccia, in fondo
+	trackName(h, "");
+}
+
+// nome della traccia, in fondo
+function trackName(h, extra) {
+	const g = mgraphics, t = selected;
 	const ny = h - 12;
 	g.set_source_rgba(...rgba(t, 1));
 	g.rectangle_rounded(10, ny - 12, 6, 16, 2, 2);
@@ -98,7 +110,43 @@ function paintRing(w, h) {
 	g.set_source_rgba(0.95, 0.95, 0.95, 1);
 	g.set_font_size(13);
 	g.move_to(22, ny + 1);
-	g.show_text(t + " " + NAMES[t - 1] + (P.mute ? "  (mute)" : "") + (P.solo ? "  (solo)" : ""));
+	g.show_text(t + " " + NAMES[t - 1] + (P.mute ? "  (mute)" : "") + (P.solo ? "  (solo)" : "") + extra);
+}
+
+// phasing: originale fuori, copia dentro; la linea unisce il passo 1 dell'originale al suo posto nella copia
+function paintPhase(w, h) {
+	const g = mgraphics, so = T[P.src - 1], L = so.len;
+	const ch = h - 30, cx = w / 2, cy = Math.min(w, ch) / 2 + 2;
+	const R1 = Math.min(w, ch) / 2 - 12, R2 = R1 * 0.72;
+	const big = L > 20 ? 4.5 : 6.5;
+	for (const [r, copy] of [[R1, 0], [R2, 1]]) {
+		g.set_source_rgba(1, 1, 1, 0.12);
+		g.set_line_width(1);
+		g.arc(cx, cy, r, 0, 2 * Math.PI);
+		g.stroke();
+		for (let s = 0; s < L; s++) {
+			const a = -Math.PI / 2 + 2 * Math.PI * s / L, hit = isHit(so, copy ? s + P.offs : s);
+			if (hit && s === pos) g.set_source_rgba(1, 1, 1, 1);
+			else if (hit && copy) g.set_source_rgba(AMBER[0], AMBER[1], AMBER[2], P.mute ? 0.4 : 1);
+			else if (hit) g.set_source_rgba(...rgba(P.src, 1));
+			else g.set_source_rgba(0.45, 0.45, 0.45, 1);
+			g.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), hit ? big : (s === pos ? 3.5 : 2), 0, 2 * Math.PI);
+			g.fill();
+		}
+	}
+	const a = -Math.PI / 2 - 2 * Math.PI * P.offs / L;
+	g.set_source_rgba(...AMBER);
+	g.set_line_width(2);
+	g.move_to(cx, cy - R1 + 8);
+	g.line_to(cx + (R2 + 6) * Math.cos(a), cy + (R2 + 6) * Math.sin(a));
+	g.stroke();
+	g.set_source_rgba(0.95, 0.95, 0.95, 1);
+	g.set_font_size(26);
+	centered(P.offs ? "+" + P.offs : "0", cx, cy - 2);
+	g.set_source_rgba(0.6, 0.6, 0.6, 1);
+	g.set_font_size(11);
+	centered(P.offs ? "of " + L + " steps" : "unison", cx, cy + 18);
+	trackName(h, "  follows " + P.src);
 }
 
 // anteprima della modulazione: 64 passi, con sorgente e rate sotto
@@ -173,7 +221,7 @@ function modShape(i) {
 	switch (P.mod) {
 		case 0: { // S&H: nuovo valore a ogni colpo
 			let last = 0;
-			for (let s = 0; s <= i; s++) if (isHit(P, s % P.len)) last = s;
+			for (let s = 0; s <= i; s++) if (patHit(s % patLen())) last = s;
 			return prand(last);
 		}
 		case 1: { // random lento: interpolazione fra punti ogni r passi
@@ -181,11 +229,11 @@ function modShape(i) {
 			return prand(k) * (1 - f) + prand(k + 1) * f;
 		}
 		case 2: { const ph = (i % r) / r; return 1 - Math.abs(2 * ph - 1); }
-		case 3: return (i % P.len) / Math.max(1, P.len - 1);
+		case 3: return (i % patLen()) / Math.max(1, patLen() - 1);
 		case 5: return seqv[Math.floor(i * NSEQ / r) % NSEQ];
 		case 4: { // inviluppo: salta a 1 sui colpi, decade
 			let v = 0;
-			for (let s = 0; s <= i; s++) v = isHit(P, s % P.len) ? 1 : v * (1 - 1 / r);
+			for (let s = 0; s <= i; s++) v = patHit(s % patLen()) ? 1 : v * (1 - 1 / r);
 			return v;
 		}
 	}
@@ -215,8 +263,14 @@ function play(...a) {
 
 function onresize() { mgraphics.redraw(); }
 
+// "<t> <param> set <v>": pattern delle altre tracce
+function list(...a) {
+	const q = T[a[0] - 1];
+	if (!q || a[2] !== "set" || !(a[1] in q)) return;
+	q[a[1]] = a[3];
+	if (P.phase && P.src === a[0]) mgraphics.redraw();
+}
 // messaggi destinati ad altri: ignorati
-function list() {}
 function anything() {
 	if (messagename === "view") view_(arrayfromargs(arguments)[0]);
 	else if (messagename === "seqpos") seqpos_(arrayfromargs(arguments)[0]);

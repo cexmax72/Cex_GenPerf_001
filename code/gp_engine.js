@@ -18,6 +18,7 @@
 //                        (m1d … m5d <i> = destinazione dello slot di modulazione, indice in dests();
 //                         m1a … m5a <-100..100> = amount in %)
 //                        (ratei <0..11> = rate della mod come indice di RATES: 1/16 ... 4/1)
+//   ps resync 1          traccia in phasing: subito all'unisono con l'originale
 //   reset                riporta tutte le tracce al passo 0
 //   dump                 rimanda all'interfaccia tutti i valori correnti
 //   savestate | loadstate   preset (gp_preset.js): scrive / legge lo stato nel dict gp_engstate
@@ -38,6 +39,7 @@
 //             g keys <root> <12 x 0/1>   note accese della scala (tastiera)
 //             d m1d clear | append <nome> | set <i>   destinazioni del pannello Modulation
 //             play <pos1..pos8> <hit1..hit8>   passo corrente e colpi, a ogni bang
+//             phnext <n>                 phasing della traccia selezionata: giri al prossimo slittamento (0 = fermo)
 
 autowatch = 1;
 inlets = 1;
@@ -74,7 +76,15 @@ const LIMITS = {
 	mod:   [0, 5],    // sorgente mod: 0 S&H, 1 random lento, 2 LFO, 3 rampa, 4 inviluppo, 5 steps (16 passi disegnati)
 	rate:  [1, 64],   // velocità della sorgente mod (in passi)
 	mute:  [0, 1],
-	solo:  [0, 1]    // se almeno una traccia è in solo, suonano solo le tracce in solo
+	solo:  [0, 1],   // se almeno una traccia è in solo, suonano solo le tracce in solo
+	// phasing: la traccia copia colpi e note di un'altra (src) e slitta di slip passi ogni every giri
+	phase: [0, 1],
+	src:   [1, 8],   // traccia originale (mai se stessa, mai una traccia che è già una copia)
+	every: [1, 16],
+	slip:  [-4, 4],  // positivo = la copia va avanti
+	offs:  [0, 31],  // sfasamento corrente in passi, 0 = unisono (massimo len dell'originale - 1)
+	hold:  [0, 1],   // 1 = lo sfasamento resta fermo
+	stay:  [0, 1]    // 1 = si ferma da sola quando torna all'unisono
 };
 const PARAMS = Object.keys(LIMITS);
 
@@ -87,7 +97,9 @@ function rateIndex(v) {
 }
 
 // Valori di partenza: tutte le tracce uguali e vuote (nessun colpo, nessuna melodia, nessuna modulazione)
-const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, chord: 1, arp: 0, mod: 0, rate: 16, mute: 0, solo: 0 };
+const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, chord: 1, arp: 0, mod: 0, rate: 16, mute: 0, solo: 0,
+	phase: 0, src: 1, every: 4, slip: 1, offs: 0, hold: 0, stay: 0 };
+const PHASE_PARAMS = ["phase", "src", "every", "slip", "offs", "hold", "stay"];
 
 // Matrice di modulazione: per ogni traccia 5 slot destinazione + amount. Le destinazioni sono i parametri
 // del suono della voce (mandati come m_<nome> alla voce) e alcuni parametri del sequencer (applicati qui).
@@ -145,6 +157,9 @@ function newTrack(i) {
 		step: 0,                                   // passi eseguiti da questa traccia
 		reg: Math.floor(Math.random() * 65536),    // registro Turing
 		modv: 0,
+		hist: [],                                  // ultimi NHIST passi suonati (indice step % NHIST), per le copie in phasing
+		last: [],                                  // ultimo evento di ogni posizione del pattern: resta dopo un reset
+		cyc: -1,                                   // giri dall'ultimo slittamento (-1 = si conta dal prossimo giro)
 		eng: ENG_DEFAULT[i] || 0,                  // motore della voce (pannello Sound)
 		lastmod: -1
 	};
@@ -224,7 +239,10 @@ function updateMod(tr, hit) {
 			break;
 		}
 		case 3: // rampa sul pattern
-			tr.modv = (tr.step % p.len) / Math.max(1, p.len - 1);
+{
+			const L = patLen(tr);
+			tr.modv = (tr.step % L) / Math.max(1, L - 1);
+			}
 			break;
 		case 4: // inviluppo: 1 sul colpo, poi decade
 			tr.modv = hit ? 1 : tr.modv * (1 - 1 / p.rate);
@@ -235,49 +253,138 @@ function updateMod(tr, hit) {
 	}
 }
 
+// ---- phasing (idea da Steve Reich; Allen, Advanced Music Theory, cap. 12) ----
+// La copia non ricalcola niente: rilegge gli eventi già suonati dall'originale. Andare avanti di offs passi
+// equivale a leggere (len - offs) passi indietro, quindi se l'originale cambia melodia la copia fa un canone.
+const NHIST = 64;   // almeno il doppio di len massimo
+function mod(a, b) { return ((a % b) + b) % b; }
+function source(tr) { return tr.p.phase ? tracks[tr.p.src - 1] : null; }
+function patLen(tr) { const so = source(tr); return so ? so.p.len : tr.p.len; }
+function isFollowed(i) { return tracks.some(tr => tr.p.phase && tr.p.src === i + 1); }
+function validSource(i, v) { return !!tracks[v - 1] && v - 1 !== i && !tracks[v - 1].p.phase; }
+// originale valido più vicino a v, prima nella direzione dir (0 = nessuno)
+function nearSource(i, v, dir) {
+	for (const d of [dir, -dir]) for (let k = v; k >= 1 && k <= NT; k += d) if (validSource(i, k)) return k;
+	return 0;
+}
+
+// evento dell'originale d passi fa. Se non c'è (dopo un reset o un recall) vale l'ultimo suonato in quella
+// posizione, altrimenti il pattern con la nota del registro
+function past(so, n) {
+	const L = so.p.len, e = so.hist[mod(n, NHIST)];
+	if (n >= 0 && e && e.n === n) return e;
+	const s = mod(n, L), l = so.last[s];
+	if (l && l.len === L) return l;
+	const bits = Math.min(so.p.loop, 8), m = (1 << bits) - 1;
+	return { n, s, len: L, hit: isHit(so.p, s), v: (so.reg & m) / m, range: so.p.range, chord: 1, arp: -1,
+		oct: so.p.oct, vel: s % 4 === 0 ? 1.0 : 0.7 };
+}
+
+// inizio di un giro dell'originale: conta i giri e slitta
+function slide(i, L) {
+	const p = tracks[i].p, tr = tracks[i];
+	if (p.hold || p.slip === 0) { tr.cyc = 0; return; }
+	if (++tr.cyc < p.every) return;
+	tr.cyc = 0;
+	p.offs = mod(p.offs + p.slip, L);
+	echo(i + 1, "offs");
+	if (p.offs === 0 && p.stay) { p.hold = 1; echo(i + 1, "hold"); }
+}
+
+let lastNext = -1;
+function sendNext(force) {
+	const tr = tracks[selected - 1], p = tr.p;
+	const v = !p.phase || p.hold || p.slip === 0 ? 0 : Math.max(1, p.every - Math.max(0, tr.cyc));
+	if (force || v !== lastNext) { lastNext = v; outlet(1, "phnext", v); }
+}
+
+function sendMod(i, hit) {
+	const tr = tracks[i];
+	updateMod(tr, hit);
+	if (Math.abs(tr.modv - tr.lastmod) > 0.001) {
+		outlet(0, i + 1, "mod", tr.modv);
+		outlet(0, i + 1, "fxm", "modv", tr.modv);
+		tr.lastmod = tr.modv;
+	}
+}
+
+// passo di una traccia normale
+function stepOwn(i, live, pos, hits) {
+	const tr = tracks[i], p = tr.p;
+	const s = tr.step % p.len;
+	pos[i] = s;
+	// destinazioni del sequencer nella matrice: prob, gate e range seguono la mod del passo precedente
+	const ms = modSums(tr);
+	const prob = clamp(p.prob + (ms.prob || 0) * tr.modv * 100, 0, 100);
+	const gatep = clamp(p.gate + (ms.gate || 0) * tr.modv * 100, 1, 100);
+	const range = clamp(Math.round(p.range + (ms.range || 0) * tr.modv * 24), 0, 24);
+	// una traccia seguita continua a generare anche quando è in mute, così la copia non si ferma
+	const raw = isHit(p, s) && (live || isFollowed(i)) && Math.random() * 100 < prob;
+	const hit = raw && live;
+	sendMod(i, hit);
+	const ev = { n: tr.step, s, len: p.len, hit: raw, v: 0, range, chord: POLY[i] ? p.chord : 1, arp: -1, oct: p.oct,
+		vel: (s % 4 === 0) ? 1.0 : 0.7 };   // accento sui quarti del pattern
+	if (raw) {
+		if (hit && SMP[i]) outlet(0, i + 1, "stepnum", s);   // sampler: passo del pattern (slice in modo step)
+		if (POLY[i] && p.arp > 0) {
+			// arpeggiatore: ogni colpo suona la nota successiva dell'accordo; a fine giro accordo nuovo
+			if (!tr.arpN || tr.arpI >= tr.arpN.length) { tr.arpN = arpNotes(tr, turing(tr), range); tr.arpI = 0; }
+			ev.arp = tr.arpN[tr.arpI++];
+		} else ev.v = turing(tr);
+		if (hit) { play_(i, ev, stepms * p.div * gatep / 100); hits[i] = 1; }
+	}
+	tr.hist[tr.step % NHIST] = ev;
+	tr.last[s] = ev;
+	tr.step++;
+}
+
+// passo di una copia, dopo quello del suo originale
+function stepPhase(i, live, pos, hits) {
+	const tr = tracks[i], p = tr.p, so = source(tr);
+	const n = so.step - 1, L = so.p.len;
+	if (n % L === 0) slide(i, L);
+	pos[i] = n % L;
+	const ms = modSums(tr);
+	const prob = clamp(p.prob + (ms.prob || 0) * tr.modv * 100, 0, 100);
+	const gatep = clamp(p.gate + (ms.gate || 0) * tr.modv * 100, 1, 100);
+	const ev = past(so, n - mod(-p.offs, L));
+	const hit = ev.hit && live && Math.random() * 100 < prob;
+	sendMod(i, hit);
+	if (hit) {
+		if (SMP[i]) outlet(0, i + 1, "stepnum", ev.s);
+		play_(i, ev, stepms * so.p.div * gatep / 100);
+		hits[i] = 1;
+	}
+	tr.step++;
+}
+
+// suona l'evento con la voce i, nell'ottava della traccia i
+function play_(i, ev, dur) {
+	const tr = tracks[i];
+	if (ev.arp >= 0) outlet(0, i + 1, "note", clamp(ev.arp + 12 * (tr.p.oct - ev.oct), 0, 127));
+	else {
+		outlet(0, i + 1, "note", noteFor(tr, ev.v, ev.range));
+		if (POLY[i]) {
+			const ch = [];
+			for (let c = 0; c < ev.chord; c++) ch.push(noteFor(tr, ev.v, ev.range, 2 * c));
+			outlet(0, i + 1, "notes", ...ch);
+		}
+	}
+	outlet(0, i + 1, "gate", ev.vel, Math.max(5, dur));
+}
+
 function bang() {
 	const anySolo = tracks.some(tr => tr.p.solo);
+	const live = p => !p.mute && (!anySolo || !!p.solo);
 	const pos = new Array(NT).fill(-1);   // -1 = traccia ferma in questo tick (divisore)
 	const hits = new Array(NT).fill(0);
 	for (let i = 0; i < NT; i++) {
-		const tr = tracks[i];
-		const p = tr.p;
-		if (tick % p.div !== 0) continue;
-		const s = tr.step % p.len;
-		pos[i] = s;
-		// destinazioni del sequencer nella matrice: prob, gate e range seguono la mod del passo precedente
-		const ms = modSums(tr);
-		const prob = clamp(p.prob + (ms.prob || 0) * tr.modv * 100, 0, 100);
-		const gatep = clamp(p.gate + (ms.gate || 0) * tr.modv * 100, 1, 100);
-		const range = clamp(Math.round(p.range + (ms.range || 0) * tr.modv * 24), 0, 24);
-		const hit = isHit(p, s) && !p.mute && (!anySolo || p.solo) && Math.random() * 100 < prob;
-		updateMod(tr, hit);
-		if (Math.abs(tr.modv - tr.lastmod) > 0.001) {
-			outlet(0, i + 1, "mod", tr.modv);
-			outlet(0, i + 1, "fxm", "modv", tr.modv);
-			tr.lastmod = tr.modv;
-		}
-		if (hit) {
-			const vel = (s % 4 === 0) ? 1.0 : 0.7;   // accento sui quarti del pattern
-			const dur = Math.max(5, stepms * p.div * gatep / 100);
-			if (SMP[i]) outlet(0, i + 1, "stepnum", s);   // sampler: passo del pattern (slice in modo step)
-			if (POLY[i] && p.arp > 0) {
-				// arpeggiatore: ogni colpo suona la nota successiva dell'accordo; a fine giro accordo nuovo
-				if (!tr.arpN || tr.arpI >= tr.arpN.length) { tr.arpN = arpNotes(tr, turing(tr), range); tr.arpI = 0; }
-				outlet(0, i + 1, "note", tr.arpN[tr.arpI++]);
-			} else {
-			const v = turing(tr);
-			outlet(0, i + 1, "note", noteFor(tr, v, range));
-			if (POLY[i]) {
-				const ch = [];
-				for (let c = 0; c < p.chord; c++) ch.push(noteFor(tr, v, range, 2 * c));
-				outlet(0, i + 1, "notes", ...ch);
-			}
-			}
-			outlet(0, i + 1, "gate", vel, dur);
-			hits[i] = 1;
-		}
-		tr.step++;
+		const p = tracks[i].p;
+		if (!p.phase && tick % p.div === 0) stepOwn(i, live(p), pos, hits);
+	}
+	for (let i = 0; i < NT; i++) {        // le copie dopo tutti gli originali
+		const p = tracks[i].p;
+		if (p.phase && tick % source(tracks[i]).p.div === 0) stepPhase(i, live(p), pos, hits);
 	}
 	tick++;
 	outlet(1, "play", ...pos, ...hits);
@@ -285,6 +392,7 @@ function bang() {
 	// passo della sorgente steps appena usato (tr.step è già avanzato), per la vista del pannello Modulation
 	if (ts.p.mod === 5 && pos[selected - 1] >= 0)
 		outlet(1, "seqpos", Math.floor((ts.step - 1) * NSEQ / Math.max(1, ts.p.rate)) % NSEQ);
+	sendNext();
 }
 
 let selected = 1;
@@ -339,12 +447,45 @@ function slot(t, name, v) {
 
 function p(t, name, v) {
 	if (/^m[1-5][da]$/.test(name) && tracks[t - 1]) { slot(t, name, v); return; }
+	if (name === "resync") { p(t, "offs", 0); return; }
 	if (name === "ratei") { name = "rate"; v = RATES[Math.max(0, Math.min(RATES.length - 1, Math.round(v)))]; }
 	const tr = tracks[t - 1];
 	if (!tr || !(name in LIMITS)) { post("gp_engine: unknown parameter " + t + " " + name + "\n"); return; }
 	const lim = LIMITS[name];
-	tr.p[name] = clamp(Math.round(v), lim[0], lim[1]);
+	v = clamp(Math.round(v), lim[0], lim[1]);
+	if (name === "phase") { setPhase(t - 1, v); return; }
+	if (name === "src" && tr.p.phase) {
+		v = nearSource(t - 1, v, v >= tr.p.src ? 1 : -1) || tr.p.src;
+		if (v !== tr.p.src) { tr.p.src = v; tr.p.offs = 0; tr.cyc = -1; echo(t, "offs"); }   // originale nuovo: si riparte dall'unisono
+	}
+	if (name === "offs") { if (tr.p.phase) v = Math.min(v, patLen(tr) - 1); tr.cyc = -1; }
+	if (name === "hold") tr.cyc = -1;
+	tr.p[name] = v;
 	if (name === "arp" || name === "chord") tr.arpN = null;   // l'arpeggio riparte con l'accordo nuovo
+	echo(t, name);
+	if (name === "len")   // originale più corto: lo sfasamento delle copie resta dentro il pattern
+		tracks.forEach((f, i) => { if (source(f) === tr && f.p.offs >= v) { f.p.offs %= v; echo(i + 1, "offs"); } });
+	if (t === selected && PHASE_PARAMS.includes(name)) sendNext(true);
+}
+
+// accende o spegne il phasing: parte dall'unisono con src, o con la traccia valida più vicina
+function setPhase(i, on) {
+	const tr = tracks[i], p = tr.p;
+	if (on && !p.phase) {
+		const so = isFollowed(i) ? 0 : nearSource(i, p.src, 1);
+		if (so) {
+			p.phase = 1; p.src = so; p.offs = 0; p.hold = 0; tr.cyc = -1;
+		} else post("gp_engine: track " + (i + 1) + " is followed by another track, it cannot follow\n");
+	} else if (!on && p.phase) {
+		p.phase = 0;
+		tr.step = Math.ceil(tick / p.div);   // il pattern proprio riprende dove sarebbe arrivato
+	}
+	for (const n of PHASE_PARAMS) echo(i + 1, n);
+	if (i + 1 === selected) sendNext(true);
+}
+
+function echo(t, name) {
+	const tr = tracks[t - 1];
 	// l'eco aggiorna la panoramica; il pannello di dettaglio solo se la traccia è selezionata
 	outlet(1, t, name, "set", tr.p[name]);
 	if (t === selected) {
@@ -393,7 +534,7 @@ function g(name, v) {
 
 function rnd(t) {
 	const tr = tracks[t - 1];
-	if (!tr) return;
+	if (!tr || tr.p.phase) return;   // una copia non ha un pattern proprio da rimescolare
 	tr.p.hits = 1 + Math.floor(Math.random() * Math.max(1, tr.p.len - 1));
 	tr.p.rot = Math.floor(Math.random() * tr.p.len);
 	tr.reg = Math.floor(Math.random() * 65536);
@@ -403,7 +544,7 @@ function rnd(t) {
 
 function reset() {
 	tick = 0;
-	for (const tr of tracks) tr.step = 0;
+	for (const tr of tracks) { tr.step = 0; tr.hist = []; tr.cyc = -1; }   // gli sfasamenti restano
 }
 
 function dumpTrack(i) {
@@ -416,6 +557,7 @@ function dumpDetail() {
 	outlet(1, "d", "ratei", "set", rateIndex(tr.p.rate));
 	sendSeq();
 	sendDestMenus();
+	sendNext(true);
 }
 
 // pannello Modulation: destinazioni possibili per la voce della traccia selezionata, poi i valori degli slot
@@ -492,7 +634,8 @@ function loadstate() {
 		const tr = tracks[i];
 		if (!tr || !st) return;
 		for (const name of PARAMS)
-			if (st.p && st.p[name] !== undefined) tr.p[name] = clamp(Math.round(st.p[name]), LIMITS[name][0], LIMITS[name][1]);
+			if (st.p && st.p[name] === undefined && PHASE_PARAMS.includes(name)) tr.p[name] = DEFAULT[name];   // preset senza phasing
+			else if (st.p && st.p[name] !== undefined) tr.p[name] = clamp(Math.round(st.p[name]), LIMITS[name][0], LIMITS[name][1]);
 		const nd = dests(i).length;
 		tr.slots.forEach((sl, k) => {
 			const d = st.slots ? +st.slots[2 * k] : 0, a = st.slots ? +st.slots[2 * k + 1] : 0;
@@ -501,7 +644,10 @@ function loadstate() {
 		});
 		if (st.reg !== undefined) tr.reg = Math.round(st.reg) & 0xFFFF;
 		if (Array.isArray(st.seq) && st.seq.length === NSEQ) tr.seq = st.seq.map(v => clamp(+v || 0, 0, 1));
+		tr.hist = []; tr.last = []; tr.cyc = -1;
 	});
+	// file modificato a mano: una copia di se stessa o di un'altra copia torna una traccia normale
+	tracks.forEach((tr, i) => { if (tr.p.phase && !validSource(i, tr.p.src)) tr.p.phase = 0; });
 	dump();
 }
 

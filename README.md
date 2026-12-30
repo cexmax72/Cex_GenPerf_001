@@ -50,8 +50,32 @@ Funziona solo su Windows: i programmi sono `.exe`. Evita percorsi con spazi per 
 - **Accordi** sulle tre tracce synth (1 Bass, 2 Lead, 3 Poly): `chord` = note per colpo (1–4), impilate per terze della scala a partire dalla nota della melodia (1 = nota singola, 3 = triade, 4 = settima). Con la scala chrom le "terze" sono toni interi: per accordi veri scegli una scala.
 - **Arpeggiatore** sulle stesse tracce: `arp` (off, up, down, up/dn, rand, up x2, u/d x2) suona le note dell'accordo una per colpo invece che insieme, su una o due ottave (con `chord` 1 e i modi x2 alterna la nota e la sua ottava). Ogni giro prende una nuova nota della melodia come base. Il pattern riparte quando finisce o quando cambi `arp` o `chord`.
 - Terzo CV di **modulazione** con 6 sorgenti (S&H, random lento, LFO, rampa, inviluppo, **steps**: step sequencer a 16 passi disegnato a mano) e una **matrice** a 5 slot per traccia che la manda sui parametri del suono o del sequencer.
+- **Phasing**: una traccia segue un'altra e slitta di qualche passo ogni tot giri (vedi [Phasing](#phasing)).
 - Valori di partenza neutri e uguali per tutte le tracce: len 16, hits 0, rot 0, prob 100, div 1, gate 50, loop 8, lock 0, octave 4, range 0, chord 1, arp off, sorgente S&H con rate 1/1, slot vuoti. Root C, scala chrom (tutte le note accese).
 - Per ogni traccia: `mute`, `solo` e `rnd` per rimescolare ritmo e melodia. Il solo si può attivare su più tracce: suonano solo quelle in solo, e il mute ha comunque la precedenza. `reset` globale.
+
+#### Phasing
+
+Dall'idea di Steve Reich (*Piano Phase*; Allen, *Advanced Music Theory*, cap. 12). Il tasto **P** nella riga di una traccia la trasforma in una **copia**: suona gli stessi colpi e le stesse note di un'altra traccia, con il proprio suono, ottava, gate, probabilità, volume e modulazione. Parte dall'unisono e slitta finché ci ritorna.
+
+Le manopole che la copia non usa lasciano il posto a queste, nello stesso punto del modulo Rhythm:
+
+| Controllo | Funzione |
+|---|---|
+| **source** | traccia da seguire. Una traccia non può seguire se stessa né una copia: la manopola salta i numeri non validi |
+| **every** | giri dell'originale fra uno slittamento e il successivo (1–16) |
+| **slip** | passi di ogni slittamento, da -4 a +4: + va avanti, - resta indietro, 0 = fermo |
+| **offset** | sfasamento attuale in passi (0 = unisono); si può impostare a mano |
+| **Hold** | tiene lo sfasamento attuale |
+| **Resync** | torna subito all'unisono |
+| **Stop at 0** | si ferma da sola quando torna all'unisono |
+
+- La copia rilegge quello che l'originale ha già suonato: se la melodia cambia (`lock` sotto 100) diventa un canone.
+- Se l'originale è in mute, la copia continua. Una traccia seguita non può diventare una copia: il suo tasto P è spento.
+- Accordi e arpeggi si copiano sulle tracce synth 1–3; le altre voci suonano la nota base.
+- `reset` riporta le tracce al passo 1 e lascia gli sfasamenti come sono.
+- Il **ritmo** si riallinea prima se colpi e passi hanno divisori comuni: 8 colpi su 12 passi tornano uguali dopo 3 slittamenti di un passo e lì cambia solo la melodia. Per un percorso lungo usa numeri come 7 su 12 o 5 su 16.
+- Il phasing si salva nei preset. In quelli salvati prima resta spento.
 
 ### Interfaccia
 
@@ -62,7 +86,7 @@ Dall'alto in basso:
 | Zona | Contenuto |
 |---|---|
 | barra in alto | **Play**, **BPM**, **reset**; **New** (si riparte da capo, con conferma), **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off; nella seconda riga **Clock** (Int / Ext), porta **in** del clock, porta **MIDI out**, **all INT** / **all MIDI** (tutte le tracce insieme) e la scritta di stato in alto a destra (vedi [MIDI](#midi-clock-esterno-e-note-in-uscita-codegp_midijs)) |
-| panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **M** / **S** / **R** |
+| panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **P** / **M** / **S** / **R** |
 | volumi, uscite CV e MIDI (a destra delle righe) | per ogni traccia un fader di volume in dB con meter, l'interruttore **INT / MIDI** (suono interno o note in uscita), il menu del **canale** MIDI (1–16) e il pulsante **CV**, che apre nella riga i menu **P** / **G** / **M** (uscita della scheda per pitch, gate e mod: off o 1–16) |
 | modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord e arp (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
 | modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, Play, bar di registrazione; barra Load, Kit, Norm, CDP sopra la forma d'onda); in fondo lo **slot FX** della traccia (tipo, Amount, Shape, Mix, più una manopola e Sync per delay, reverb e comb). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
@@ -79,10 +103,11 @@ Il pannello è diviso in tre zone.
   - colore del tipo di voce: viola synth, corallo drum sintetizzate, verde drum sampler;
   - cerchio euclideo;
   - step con intensità proporzionale alla probabilità e playhead;
-  - pulsanti **M** (mute), **S** (solo, anche su più tracce) e **R** (rimescola). Le tracce escluse appaiono attenuate.
+  - nelle tracce in phasing, l'originale in piccolo sopra la copia;
+  - pulsanti **P** (phasing), **M** (mute), **S** (solo, anche su più tracce) e **R** (rimescola). Le tracce escluse appaiono attenuate.
 
   Un clic sulla riga seleziona la traccia.
-- **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead, nel modulo Rhythm. Lo stesso script, in vista `mod`, disegna l'anteprima della modulazione nel modulo Modulation.
+- **Dettaglio** (`code/gp_ring.js`): cerchio euclideo grande della traccia selezionata, con playhead, nel modulo Rhythm; in phasing due cerchi, l'originale fuori e la copia dentro. Lo stesso script, in vista `mod`, disegna l'anteprima della modulazione nel modulo Modulation.
 - **Sampler** (tracce 7 e 8): il pannello del sampler compare nel modulo Sound quando selezioni la traccia. Vedi [Sampler](#sampler-gpsmp).
 - **Volumi**: un `live.gain~` per traccia (da -70 a +6 dB, iniziale -6 dB) accanto alla sua riga, con il meter del livello. Va al Master e al mix che il sampler può registrare.
 - **Master**: `live.gain~` stereo (da -70 a +6 dB, iniziale -6 dB), come i volumi delle tracce.
@@ -463,6 +488,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_fx.genexpr` | slot FX per traccia: filtri, crush, fold, wrap, drive, delay, reverb, comb (inserito in `patchers/gp_fx.gendsp`) |
 | `code/gp_midi.js` | MIDI con l'esterno (v8): clock esterno (Int / Ext) e note in uscita per traccia; scelte in `data/midi.json` |
 | `code/gp_poly.js` | allocatore di voci delle tracce synth `gp.poly~` (v8, MC) |
+| `code/gp_phase.js` | phasing (v8): scambia le manopole del modulo Rhythm quando la traccia selezionata è una copia |
 | `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
 | `code/gp_smp.js`, `code/gp_smpview.js` | controllo del sampler (v8) e vista della forma d'onda (v8ui) |
@@ -470,6 +496,8 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_cdpui.js`, `code/gp_cdp.js` | pannello CDP dei sampler (v8ui) e motore che lancia i programmi CDP8 (`node.script`) |
 | `data/cdp_recipes.json` | ricette del pannello CDP |
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
+| `other/test/phasing_test.js` | prova del motore fuori da Max: `node other/test/phasing_test.js [motore vecchio]` |
+| `other/mockup_phasing.html` | le tre proposte di interfaccia per il phasing (scelta: C, In place) |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
 | `other/genera_roto_setup.js` | generatore del setup del Roto-Control (`data/roto_setup.json`, da importare in ROTO-SETUP) |
 | `other/genera_schema_roto.js` | generatore dello schema del Roto-Control (`media/roto_mappatura.svg`) |
@@ -497,7 +525,7 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - [x] Accordi sui tre synth (`chord`, anche dal Roto-Control)
 - [x] CDP: catene di ricette e "Render ×8" per preparare un kit
 - [x] Idee da PreenFM2 (Xavier Hosxe, GPL v3): sorgente di modulazione **steps** (step sequencer a 16 passi), **arpeggiatore** per gli accordi dei synth, **slot FX** per traccia (filtri e distorsioni), motore **FM6** a 6 operatori con 28 algoritmi
-- [ ] **Phasing** alla Steve Reich: una traccia copia le note di un'altra e slitta di un passo ogni N giri, fino a riallinearsi (idea da Allen, *Advanced Music Theory*, cap. 12)
+- [x] **Phasing** alla Steve Reich: una traccia copia le note di un'altra e slitta di qualche passo ogni N giri, fino a riallinearsi (idea da Allen, *Advanced Music Theory*, cap. 12)
 - [ ] **Accordi non per terze**: `chord` costruito anche da insiemi come (014), (016) e (0247), con un insieme "casa" e uno "lontano" per creare tensione senza tonalità (Allen, cap. 10)
 
 ## Controller hardware
@@ -540,7 +568,7 @@ Mute e Solo funzionano come Shift: agiscono solo finché li tieni premuti, quind
 | 1 **Play** | avvia / ferma il sequencer; resta allineato con Play nel pannello (verde = in riproduzione) |
 | 2 **Reset** | riporta tutte le tracce al passo 1 · con Solo tenuto: toglie tutti i solo |
 | 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) |
-| 4 **Edit** | passa alla vista Edit |
+| 4 **Edit** | passa alla vista Edit · premuto di nuovo: vista Phase (ambra) |
 | 5 **Solo** | da tenere premuto: la colonna destra mette in solo le tracce |
 | 6 **<** | Pattern: pagina precedente · Edit: traccia precedente |
 | 7 **>** | Pattern: pagina successiva · Edit: traccia successiva |
@@ -578,6 +606,20 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 - **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**. Anche qui puoi tenere premuto Mute o Solo per mettere in mute o in solo le tracce.
 - Valori diversi da quelli degli 8 pad, per esempio 9 colpi o 20 passi, si impostano con le manopole del pannello. Il Launchpad mostra la barra fino al valore più vicino per difetto.
 - Gate, sorgente e velocità della modulazione, mute e solo non sono in questa vista: si regolano dal pannello, oppure dalla vista Pattern per mute e solo.
+
+#### Vista Phase
+
+Si apre premendo **Edit** quando sei già in Edit (premuto ancora, torna a Edit). Regola il [phasing](#phasing) della traccia selezionata.
+
+| Riga | Funzione | Pad |
+|---|---|---|
+| 1 | source | tracce 1–8: premi quella da seguire (bianco = attuale, spento = non valida); premi quella attuale per spegnere il phasing |
+| 2 | every | 1 · 2 · 3 · 4 · 6 · 8 · 12 · 16 |
+| 3 | slip | -4 · -3 · -2 · -1 · +1 · +2 · +3 · +4 |
+| 4–7 | offset | 0–31, fino alla lunghezza dell'originale (bianco = attuale) |
+| 8 | comandi | **Hold** · **Resync** · **Stop at 0** |
+
+Nella vista Edit di una copia restano accese solo le righe che usa: prob % e octave.
 
 #### Note tecniche
 
@@ -624,6 +666,7 @@ Le **pagine** si scelgono con le **frecce < >** del Roto-Control, che cambiano b
 | Pagina | Manopole 1–8 |
 |---|---|
 | **rhythm** | steps · hits · rotate · prob % · div · gate % · octave · range |
+| **rhythm**, traccia in phasing | source · every · slip · prob % · offset · gate % · octave · (libera). Il display mostra ancora i nomi fissi; quelli veri sono nella riga Roto-Control della patch |
 | **sound 1** | manopole 1–8 del pannello Sound (motore della traccia); sampler = A, B, C, D, Tune |
 | **sound 2** | manopole 9–14 del pannello Sound · loop · lock; sulle tracce synth 1–3 la manopola 8 è **chord** al posto di lock (lock dei synth resta sul pannello e sul Launchpad) |
 | **mod** | amount degli slot 1–5 della matrice · sorgente · rate · volume della traccia |
@@ -685,3 +728,4 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **29/12/2026**: nuova sezione delle uscite accanto alle tracce: interruttore **INT / MIDI** con canale memorizzato, **all INT** / **all MIDI**, avviso quando manca la porta MIDI out, menu CV **P** / **G** / **M** dietro il pulsante **CV**. I `data/midi.json` di prima restano validi. Verificato con un test in Node (stati, riapertura, note off, posizioni dei controlli); da provare in Max. Le immagini dell'interfaccia sono ancora quelle di prima.
 - **29/12/2026**: slot FX: **delay**, **reverb**, **comb+** e **comb-** con sync al BPM o al MIDI clock (`fx<t>_c`, `fx<t>_sync`, salvati nei preset). Verificati fuori da Max eseguendo il codice in Node (tempi degli echi, decadimento, risonanze, stabilità con feedback al massimo); compilazione e suono da provare in Max.
 - **29/12/2026**: i parametri dello slot FX sono destinazioni della matrice di modulazione (Amount, Shape, Mix, Damp / Sweep, Sync). Cambiando Engine gli slot su Seq e FX non si spostano più su un'altra destinazione. I preset di prima restano validi. Verificato in Node, da provare in Max.
+- **30/12/2026**: **phasing** (tasto P, source, every, slip, offset, Hold, Resync, Stop at 0), vista Phase del Launchpad, pagina rhythm del Roto-Control. Con il phasing spento il motore dà gli stessi messaggi di prima. Verificato in Node e in Max con clic veri; Provato poi dall'utente: funziona tutto.

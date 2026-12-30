@@ -45,6 +45,7 @@ function io(text) {
 	if (c === 'v8' && text.includes('gp_launchpad')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_roto')) return [2, 3, ['', '', '']];
 	if (c === 'v8' && text.includes('gp_sound')) return [1, 2, ['', '']];
+	if (c === 'v8' && text.includes('gp_phase')) return [1, 1, ['']];
 	if (c === 'v8' && text.includes('gp_poly')) return [1, 2, ['', '']];
 	if (c === 'v8' && text.includes('gp_midi')) return [2, 7, new Array(7).fill('')];
 	if (c === 'v8' && text.includes('gp_smp')) return [3, 6, new Array(6).fill('')];
@@ -491,7 +492,10 @@ const GROUPS = [
 ];
 // valori della traccia selezionata che il motore manda al pannello (d <nome> ...); m1d..m5a = matrice di modulazione
 const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'chord', 'arp', 'mod', 'ratei',
-	'm1d', 'm2d', 'm3d', 'm4d', 'm5d', 'm1a', 'm2a', 'm3a', 'm4a', 'm5a'];
+	'm1d', 'm2d', 'm3d', 'm4d', 'm5d', 'm1a', 'm2a', 'm3a', 'm4a', 'm5a',
+	'src', 'every', 'slip', 'offs', 'hold', 'stay'];
+// phasing: stesso posto di steps, hits, rotate e div [nome, etichetta, min, max, colonna, riga]
+const PHASE_DIALS = [['src', 'source', 1, 8, 0, 0], ['every', 'every', 1, 16, 1, 0], ['slip', 'slip', -4, 4, 2, 0], ['offs', 'offset', 0, 31, 0, 1]];
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const SCALE_NAMES = ['chrom', 'major', 'minor', 'dorian', 'phryg', 'pent M', 'pent m', 'harm', 'whole', 'custom'];
 const MOD_NAMES = ['S&H', 'random', 'LFO', 'ramp', 'env', 'steps'];
@@ -500,6 +504,7 @@ const RATE_NAMES = ['1/16', '1/8', '3/16', '1/4', '3/8', '1/2', '3/4', '1/1', '3
 const GREY = [0.6, 0.6, 0.6, 1];
 
 const SMP_MODES = ['one-shot', 'slice', 'kit', 'grain', 'wave'];
+const AMBER = [0.94, 0.64, 0.11, 1];
 const TEAL = [0.114, 0.62, 0.459, 1];
 const CORAL = [0.847, 0.353, 0.188, 1];
 
@@ -517,6 +522,13 @@ const HINTS = {
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
 	chord: 'Chord: notes per hit, stacked in thirds of the scale (1 = single note). Synth tracks 1-3 only',
 	arp: 'Arpeggiator (synth tracks 1-3): each hit plays the next note of the chord instead of the whole chord, a new chord at every turn · up, down, up/dn, rand, up x2 and u/d x2 (two octaves)',
+	src: 'Phasing: the track to follow. This track plays its hits and notes with its own sound, octave, gate, probability and modulation',
+	every: 'Phasing: cycles of the original between two slips',
+	slip: 'Phasing: steps moved at every slip (+ = ahead, - = behind, 0 = no movement)',
+	offs: 'Phasing: current offset in steps (0 = unison)',
+	hold: 'Hold: keep the current offset',
+	resync: 'Resync: back to unison now',
+	stay: 'Stop at 0: hold when the copy comes back to unison',
 	A: 'Start (one-shot) · Slice: which slice or kit sample plays, see Play (slice, kit) · Position (grain, wave)',
 	B: 'Length (one-shot, slice, kit) · Grain size 10-500 ms (grain) · Window 64-4096 samples (wave)',
 	C: 'Attack · Density 1-100 grains/s (grain)',
@@ -909,6 +921,7 @@ function main() {
 		.forEach(([x, title], j) => {
 			P.panel([2300 + j * 160, 20, 150, 100], [x, MOD_Y, MOD_W, MOD_H]);
 			const c = P.comment(title, 2300 + j * 160, 130, 150, [x + 8, MOD_Y + 4, MOD_W - 16, 20]);
+			if (x === RX) P.name(c, 'rhytitle');   // gp_phase.js lo riscrive sulle tracce in phasing
 			if (x === SX) P.name(c, 'sndtitle');   // gp_sound.js lo riscrive quando il motore della traccia è spento
 		});
 	const ring = P.v8ui('gp_ring.js', 1, [1410, 20, 230, 264], [RX + 8, MOD_Y + 28, 210, 232]);
@@ -919,7 +932,7 @@ function main() {
 	const mvb = P.obj('loadbang', 1650, 260);
 	const mvm = P.msg('view mod', 1650, 290);
 	P.link(mvb, 0, mvm, 0); P.link(mvm, 0, modv, 0);
-	P.comment('click a row = select  |  M = mute  |  S = solo (several allowed)  |  R = randomize', 760, 290, 400, [10, 342, 400, 20],
+	P.comment('click a row = select  |  P = phase (follow another track)  |  M = mute  |  S = solo (several allowed)  |  R = randomize', 760, 290, 620, [10, 342, 640, 20],
 		{ textcolor: GREY });
 
 	// ---- pannello di dettaglio della traccia selezionata ----
@@ -938,6 +951,18 @@ function main() {
 		ui[name] = P.hint(P.dial(name, label, lo, hi, gx + i * 60, 450,
 			[DX + (i % 4) * 54, DY + Math.floor(i / 4) * 54, 44, 48], opts), HINTS[name]);
 	});
+	// phasing "in place": controlli nascosti finché la traccia selezionata non segue un'altra (gp_phase.js)
+	PHASE_DIALS.forEach(([name, label, lo, hi, col, row], i) => {
+		ui[name] = P.hide(P.hint(P.dial(name, label, lo, hi, gx + i * 60, 1700, [DX + col * 54, DY + row * 54, 44, 48], { color: AMBER }), HINTS[name]));
+	});
+	ui.hold = P.hide(P.hint(P.ltext('hold', 'Hold', [gx + 260, 1700, 50, 20], [DX, DY + 112, 60, 20], AMBER), HINTS.hold));
+	const rsy = P.hide(P.hint(P.lbutton('resync', 'Resync', [gx + 320, 1700, 50, 20], [DX + 66, DY + 112, 60, 20]), HINTS.resync));
+	ui.stay = P.hide(P.hint(P.ltext('stay', 'Stop at 0', [gx + 380, 1700, 60, 20], [DX + 132, DY + 112, 78, 20], AMBER), HINTS.stay));
+	const rsm = P.msg('ps resync 1', gx + 320, 1730);
+	P.link(rsy, 0, rsm, 0); P.link(rsm, 0, eng, 0);
+	const phs = P.obj('v8 gp_phase.js', gx + 460, 1700);
+	const phn = P.hide(P.name(P.comment('', gx + 460, 1730, 200, [DX, DY + 138, 200, 20], { textcolor: AMBER }), 'phnext'));
+	P.link(eng, 1, phs, 0); P.link(phs, 0, phn, 0);
 	gx += 12 * 60 + 20;
 	// tastiera: le note accese sono la scala della melodia (globale)
 	P.comment('Notes of the scale (click to add / remove)', gx, 420, 300, [DX, DY + 164, 216, 20], { textcolor: GREY, fontsize: 10.0 });

@@ -86,6 +86,10 @@
 				"kind": "javascript",
 				"local": 1
 			},
+			"gp_phase.js": {
+				"kind": "javascript",
+				"local": 1
+			},
 			"gp_sound.js": {
 				"kind": "javascript",
 				"local": 1

@@ -10,6 +10,9 @@
 //   Pattern  ogni riga = traccia (1 in alto). 8 pad = 8 passi della pagina corrente
 //            (colore pieno = colpo, bianco = playhead). Pad = seleziona la traccia.
 //   Edit     traccia selezionata: ogni riga = parametro con 8 valori a barra.
+//   Phase    traccia selezionata in phasing (si apre premendo Edit una seconda volta):
+//            riga 1 originale (8 tracce; di nuovo sullo stesso pad = phasing spento), riga 2 every,
+//            riga 3 slip -4..-1 e +1..+4, righe 4-7 offset 0-31, riga 8 Hold, Resync, Stop at 0.
 // Colonna destra (entrambe le viste): seleziona la traccia (bianco = selezionata),
 //   doppio tocco = apre la vista Edit su quella traccia.
 //   Tenendo premuto Mute o Solo, la colonna destra fa mute (rosso) o solo (ambra).
@@ -48,7 +51,14 @@ const EDIT_ROWS = [
 ];
 
 const T = [];
-for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, div: 1, oct: 3, range: 0, lock: 100, mute: 0, solo: 0 });
+for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, div: 1, oct: 3, range: 0, lock: 100, mute: 0, solo: 0,
+	phase: 0, src: 1, every: 4, slip: 1, offs: 0, hold: 0, stay: 0 });
+// vista Phase
+const EVERY = [1, 2, 3, 4, 6, 8, 12, 16], SLIP = [-4, -3, -2, -1, 1, 2, 3, 4];
+const UNUSED = ["len", "hits", "rot", "div", "range", "lock"];   // righe della vista Edit che una copia non usa
+function orig(i) { return T[i].phase ? T[T[i].src - 1] : T[i]; }
+function isFollowed(t) { return T.some(q => q.phase && q.src === t); }
+function canFollow(t, s) { return s !== t && !T[s - 1].phase && !isFollowed(t); }
 let selT = 1, view = "pat", page = 0, playing = 0;
 let holdMute = false, holdSolo = false;       // modificatori tenuti premuti
 let lastTap = { t: 0, time: 0 };              // per il doppio tocco sulla colonna destra
@@ -76,16 +86,21 @@ function frame() {
 		if (view === "pat") {
 			const live = !(p.mute || (anySolo && !p.solo));
 			const dim = live ? 1 : 0.3;
+			const o = orig(r), sh = p.phase ? p.offs : 0;   // una copia mostra l'originale spostato
 			for (let c = 0; c < 8; c++) {
 				const s = page * 8 + c;
 				let col = OFF;
-				if (s < p.len) {
+				if (s < o.len) {
 					if (s === pos[r] && playing) col = flash[r] ? WHITE : scale(WHITE, 0.25);
-					else if (isHit(p, s)) col = tcol(t, (0.35 + 0.65 * p.prob / 100) * dim);
+					else if (isHit(o, s + sh)) col = tcol(t, (0.35 + 0.65 * p.prob / 100) * dim);
 					else col = tcol(t, 0.07 * dim);
 				}
 				F[padIndex(r, c)] = col;
 			}
+		} else if (view === "phase") {
+			for (let c = 0; c < 8; c++) F[padIndex(r, c)] = phaseColor(r, c);
+		} else if (T[selT - 1].phase && UNUSED.includes(EDIT_ROWS[r][0])) {
+			for (let c = 0; c < 8; c++) F[padIndex(r, c)] = OFF;
 		} else {
 			const [name, vals] = EDIT_ROWS[r];
 			const v = T[selT - 1][name];
@@ -107,13 +122,46 @@ function frame() {
 	F[91] = playing ? GREEN : scale(GREEN, 0.15);
 	F[92] = GREY;
 	F[93] = view === "pat" ? WHITE : GREY;
-	F[94] = view === "edit" ? WHITE : GREY;
+	F[94] = view === "edit" ? WHITE : view === "phase" ? AMBER : GREY;
 	F[95] = holdSolo ? AMBER : scale(AMBER, anySolo ? 0.45 : 0.12);   // più acceso se c'è un solo attivo
 	F[96] = GREY;
 	F[97] = GREY;
 	F[98] = holdMute ? RED : scale(RED, T.some(p => p.mute) ? 0.45 : 0.12);
 	F[99] = tcol(selT, 1);   // logo: colore della traccia selezionata
 	return F;
+}
+
+// colore del pad nella vista Phase
+function phaseColor(r, c) {
+	const p = T[selT - 1], on = p.phase, low = scale(AMBER, 0.12);
+	if (r === 0) {   // originale
+		if (on && p.src === c + 1) return WHITE;
+		return canFollow(selT, c + 1) ? tcol(c + 1, 0.35) : OFF;
+	}
+	if (!on) return OFF;
+	if (r === 1) return EVERY[c] === p.every ? WHITE : EVERY[c] < p.every ? scale(AMBER, 0.7) : low;
+	if (r === 2) return SLIP[c] === p.slip ? WHITE : c < 4 ? scale(RED, 0.12) : scale(GREEN, 0.25);
+	if (r < 7) {
+		const o = (r - 3) * 8 + c;
+		return o >= orig(selT - 1).len ? OFF : o === p.offs ? WHITE : o === 0 ? scale(AMBER, 0.6) : low;
+	}
+	return c === 0 ? (p.hold ? AMBER : low) : c === 1 ? GREY : c === 2 ? (p.stay ? AMBER : low) : OFF;
+}
+function phasePad(r, c) {
+	const p = T[selT - 1];
+	const send = (n, v) => outlet(1, "p", selT, n, v);
+	if (r === 0) {
+		if (p.phase && p.src === c + 1) send("phase", 0);
+		else if (canFollow(selT, c + 1)) { send("src", c + 1); if (!p.phase) send("phase", 1); }
+		return;
+	}
+	if (!p.phase) return;
+	if (r === 1) send("every", EVERY[c]);
+	else if (r === 2) send("slip", SLIP[c]);
+	else if (r < 7) { const o = (r - 3) * 8 + c; if (o < orig(selT - 1).len) send("offs", o); }
+	else if (c === 0) send("hold", p.hold ? 0 : 1);
+	else if (c === 1) send("resync", 1);
+	else if (c === 2) send("stay", p.stay ? 0 : 1);
 }
 
 function render(force) {
@@ -200,8 +248,10 @@ function pad(note) {
 	const row = 8 - Math.floor(note / 10), col = (note % 10) - 1;
 	if (row < 0 || row > 7 || col < 0 || col > 7) return;
 	if (view === "pat") outlet(1, "sel", row + 1);
+	else if (view === "phase") phasePad(row, col);
 	else {
 		const [name, vals] = EDIT_ROWS[row];
+		if (T[selT - 1].phase && UNUSED.includes(name)) return;
 		outlet(1, "p", selT, name, vals[col]);
 	}
 }
@@ -236,7 +286,7 @@ function button(cc) {
 			else outlet(1, "reset");
 			break;
 		case 93: view = "pat"; render(); break;
-		case 94: view = "edit"; render(); break;
+		case 94: view = view === "edit" ? "phase" : "edit"; render(); break;
 		case 95: holdSolo = true; holdMute = false; render(); break;
 		case 98: holdMute = true; holdSolo = false; render(); break;
 		case 96:
@@ -245,7 +295,7 @@ function button(cc) {
 			break;
 		case 97:
 			if (view === "pat") {
-				const maxLen = Math.max(...T.map(p => p.len));
+				const maxLen = Math.max(...T.map((p, i) => orig(i).len));
 				page = Math.min(Math.ceil(maxLen / 8) - 1, page + 1);
 				render();
 			} else outlet(1, "sel", selT < NT ? selT + 1 : 1);
