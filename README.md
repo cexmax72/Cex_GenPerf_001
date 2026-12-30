@@ -497,6 +497,8 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - [x] Accordi sui tre synth (`chord`, anche dal Roto-Control)
 - [x] CDP: catene di ricette e "Render ×8" per preparare un kit
 - [x] Idee da PreenFM2 (Xavier Hosxe, GPL v3): sorgente di modulazione **steps** (step sequencer a 16 passi), **arpeggiatore** per gli accordi dei synth, **slot FX** per traccia (filtri e distorsioni), motore **FM6** a 6 operatori con 28 algoritmi
+- [ ] **Phasing** alla Steve Reich: una traccia copia le note di un'altra e slitta di un passo ogni N giri, fino a riallinearsi (idea da Allen, *Advanced Music Theory*, cap. 12)
+- [ ] **Accordi non per terze**: `chord` costruito anche da insiemi come (014), (016) e (0247), con un insieme "casa" e uno "lontano" per creare tensione senza tonalità (Allen, cap. 10)
 
 ## Controller hardware
 

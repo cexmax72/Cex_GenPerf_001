@@ -260,7 +260,10 @@ node other/genera_patch.js
 
 ## Prossimi passi
 
-- Nessuno in sospeso: le idee aperte sono nella roadmap del README.
+Da fare, non ancora iniziati (30/12/2026; idee da J. Anthony Allen, *Advanced Music Theory*, 2026). Le note tecniche sono un punto di partenza, da rivedere quando si implementa.
+
+- [ ] **Phasing** (cap. 12, Reich, *Piano Phase*): una traccia segue un'altra, ne copia le note e slitta di un passo ogni N giri, fino a riallinearsi. Oggi `rot` sposta solo i colpi e ogni traccia ha il suo registro Turing, quindi due tracce non suonano la stessa melodia: serve leggere colpi e note della traccia seguita con uno sfasamento che cresce. Da decidere: controlli (traccia seguita, giri per scatto) e dove metterli nel pannello.
+- [ ] **Accordi non per terze** (cap. 10, insiemi di altezze): oggi `chord` impila i gradi +2, +4, +6 della scala (`noteFor` con `add`, usato anche da `arpNotes`). Aggiungere accordi da insiemi in semitoni come (014), (016) e (0247), con un insieme "casa" e uno "lontano" fra cui passare. Da decidere: se le note fuori dalla scala accesa sulla tastiera restano o vengono avvicinate alla scala.
 
 ## Note e cronologia
 
