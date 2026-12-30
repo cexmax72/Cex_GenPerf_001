@@ -86,6 +86,7 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 | oct | 0–9 | ottava base |
 | range | 0–24 | ampiezza melodica in gradi di scala (0 = nota fissa, adatto ai drum) |
 | chord | 1–4 | note per colpo, impilate per terze della scala (gradi +2, +4, +6) sopra la nota della melodia; solo le tracce `POLY` (la 3), che ricevono `N notes n1 … n4` dopo `N note n1`. Con range 0 l'accordo sale per gli intervalli della scala dalla nota fissa |
+| sets | 0/1 | accordo delle tracce `POLY`: 0 terze della scala, 1 insieme di note (sotto, **Armonia**). Sulle altre tracce torna a 0; se `chord` è 1 passa a 4 |
 | arp | 0–6 | arpeggiatore delle tracce `POLY`: 0 off, 1 up, 2 down, 3 up/down, 4 random, 5 up su 2 ottave, 6 up/down su 2 ottave. `arpNotes(tr, v, range)` costruisce le note dell'accordo (`noteFor` con add 2c, per 1 o 2 ottave, senza doppioni, ordinate) a ogni giro, con un nuovo valore del registro Turing; a ogni colpo esce una nota (`tr.arpN[tr.arpI++]`) con `note` invece di `notes`. Cambiare `arp` o `chord` azzera il giro (`tr.arpN = null`) |
 | mod | 0–5 | sorgente del terzo CV: 0 S&H sui colpi, 1 random lento, 2 LFO triangolare, 3 rampa sul pattern, 4 inviluppo, 5 steps (`tr.seq`, 16 valori 0–1, `seqIndex(tr) = floor(step·16/rate) % 16`) |
 | rate | 1–64 | velocità della sorgente mod, in passi. Dal pannello si sceglie fra valori a tempo (messaggio `ratei` 0–11): 1/16, 1/8, 3/16, 1/4, 3/8, 1/2, 3/4, 1/1, 3/2, 2/1, 3/1, 4/1 = 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64 passi |
@@ -96,6 +97,8 @@ Gira nell'oggetto [v8] di Max 9. Per ogni traccia:
 | phase, src | 0/1, 1–8 | phasing: la traccia copia `src`. `setPhase()` parte dall'unisono; `nearSource()` salta le tracce non valide (se stessa, le copie); una traccia seguita non può diventare copia |
 | every, slip, offs | 1–16, -4–4, 0–31 | ogni `every` giri `offs = mod(offs + slip, len dell'originale)` (`slide()`) |
 | hold, stay | 0/1 | sfasamento fermo; fermo da solo al ritorno a 0 |
+
+**Armonia.** `SETS` = 20 insiemi in semitoni (i preset salvano l'indice: aggiungere solo in fondo; stessa tabella in `gp_harmony.js`, `NSETS` in `gp_launchpad.js`). Stato globale `harm`: home, away (indici), where (0 Home, 1 Away), hb, ab (battute, 0 = a mano), open, flip, fit; messaggi `h <param> <v>` e `h toggle`. `newSet(tr)` fissa insieme e opzioni nell'evento (`ev.st`, null = terze), così le copie in phasing rileggono lo stesso accordo; `tr.flips` conta gli accordi per lo specchio. `chordNotes()` costruisce le note, anche per l'arpeggio; la nota della melodia resta sempre com'è e con fit `toScale()` evita le classi già usate. `harmBar()` a inizio battuta (16 tick) applica il cambio in attesa (`hpend`) o quello automatico (`hbar`). Clock fermo = nessun `bang` da 3 passi (almeno 400 ms): il cambio è immediato. Uscite: `h <param> set <v>`, `hleft`, `hpend`, `hchord <t> <note>`.
 
 **Phasing.** In `bang()` le tracce normali (`stepOwn`) vanno prima, le copie (`stepPhase`) dopo, sullo stesso tick dell'originale. Ogni traccia normale scrive l'evento del passo (colpo, valore del registro, range, accordo o nota dell'arpeggio, ottava, accento) in `tr.hist` (anello di 64 passi) e in `tr.last` (ultimo evento per posizione). La copia legge `len - offs` passi indietro con `past()`: se l'evento manca (dopo reset o recall) usa `last`, altrimenti il pattern. Una traccia seguita genera anche in mute. `ps resync 1` = offs 0. `tr.cyc` = -1 significa "conta dal prossimo giro". Uscita `phnext <n>`: giri al prossimo slittamento della traccia selezionata, 0 = fermo. Nei preset senza questi parametri valgono i `DEFAULT`. `gp_phase.js` mostra e nasconde i controlli sovrapposti per varname (`src every slip offs hold resync stay phnext` al posto di `len hits rot div range loop lock chord arp`).
 
@@ -131,6 +134,8 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 | colonna destra | CC 19–89 |
 | riga in alto | CC 91–98 |
 | logo | indice 99 |
+
+Vista **Harmony** (`view = "harm"`, tasto Pattern premuto due volte): righe 1–3 Home set, 4–6 Away set, 7 opzioni e thirds / sets, 8 Home / Away (`harmColor()`, `harmPad()`).
 
 `gp_launchpad.js` ha due inlet: 0 riceve i messaggi del motore più `transport` e `init`, 1 i byte di `[midiin]`. Ha tre outlet: 0 i byte verso `[midiout]`, 1 i messaggi verso il motore, 2 `transport` verso il toggle Play.
 
@@ -268,7 +273,7 @@ node other/genera_patch.js
 Idee da fare (30/12/2026; idee da J. Anthony Allen, *Advanced Music Theory*, 2026). Le note tecniche sono un punto di partenza, da rivedere quando si implementa.
 
 - [x] **Phasing**: fatto il 30/12/2026, vedi [Motore](#motore-codegp_enginejs). Provato dall'utente.
-- [ ] **Accordi non per terze** (cap. 10, insiemi di altezze): oggi `chord` impila i gradi +2, +4, +6 della scala (`noteFor` con `add`, usato anche da `arpNotes`). Aggiungere accordi da insiemi in semitoni come (014), (016) e (0247), con un insieme "casa" e uno "lontano" fra cui passare. Da decidere: se le note fuori dalla scala accesa sulla tastiera restano o vengono avvicinate alla scala.
+- [x] **Accordi non per terze**: fatto il 30/12/2026, vedi **Armonia** in [Motore](#motore-codegp_enginejs). Provato dall'utente.
 
 ## Note e cronologia
 
@@ -319,3 +324,4 @@ Idee da fare (30/12/2026; idee da J. Anthony Allen, *Advanced Music Theory*, 202
 - 29/12/2026: slot FX con delay, reverb, comb+ e comb- a tempo. Provati in Node, da compilare e ascoltare in Max.
 - 29/12/2026: matrice → slot FX: `FX_DESTS` in gp_engine.js, in fondo a `dests()` (gli slot salvano l'indice, quindi le destinazioni nuove vanno solo aggiunte in fondo). Messaggi `<t> fxm m_fx… <amount>` e `<t> fxm modv <v>`: in main `route fxm` li manda al gen~ gp_fx e il resto alla voce (i gen~ delle voci non conoscono questi Param). Nomi da gp_sound.js con `fxlabels <t> <a> <b> <c>`. `eng()` riallinea gli slot su Seq e FX quando cambia il numero di manopole.
 - 30/12/2026: phasing "In place" (mockup C). `other/test/phasing_test.js`: uscita identica al motore vecchio con phasing spento (60 sequenze, 454.379 messaggi), copia = originale spostato in 60 configurazioni. In Max: 88 passi su 88 corretti, clic veri, preset salvato e richiamato, console pulita. Max carica un `.maxproj` solo se la cartella ha lo stesso nome del progetto.
+- 30/12/2026: accordi da insiemi, "Harmony strip" (mockup A). `other/test/harmony_test.js`: 9.600 accordi giusti sui 20 insiemi, scala, cambi, arpeggio, phasing, preset, Launchpad. `phasing_test.js` con il motore di 8dd5bd9: uscita identica con thirds. In Max: 56 accordi giusti, cambi a inizio battuta, clic veri, preset nuovo e vecchio, console pulita. Le righe di aiuto su sampler e CV sono passate nei tooltip.

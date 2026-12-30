@@ -1,6 +1,6 @@
 // gp_phase.js - Cex_GenPerf_001
 // Phasing "in place" (oggetto [v8]): quando la traccia selezionata è una copia, le manopole del modulo Rhythm
-// che non usa (steps, hits, rotate, div, range, loop, lock, chord, arp) lasciano il posto a quelle del phasing.
+// che non usa (steps, hits, rotate, div, range, loop, lock, chord, arp, thirds / sets) lasciano il posto a quelle del phasing.
 // I controlli sono sovrapposti nella patch: questo script li trova per nome e li mostra o nasconde.
 //
 // Inlet 0: messaggi dell'outlet 1 di gp_engine.js: d phase|src set <v>, phnext <giri>
@@ -10,7 +10,7 @@ autowatch = 1;
 inlets = 1;
 outlets = 1;
 
-const OWN = ["len", "hits", "rot", "div", "range", "loop", "lock", "chord", "arp"];
+const OWN = ["len", "hits", "rot", "div", "range", "loop", "lock", "chord", "arp", "sets"];
 const PHASE = ["src", "every", "slip", "offs", "hold", "resync", "stay", "phnext"];
 const PATCHER = this.patcher;
 let on = -1, src = 1, next = 0;

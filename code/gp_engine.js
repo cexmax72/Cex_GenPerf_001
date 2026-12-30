@@ -9,6 +9,10 @@
 //   g root <0..11>       tonica globale
 //   g scale <0..9>       scala globale (vedi SCALES; 9 = custom, le note scelte sulla tastiera)
 //   g key <0..11>        accende o spegne una nota della scala (tastiera dell'interfaccia, C = 0)
+//   h home|away <i>      armonia: insieme "casa" e insieme "lontano" (indice in SETS)
+//   h where <0|1>        0 = Home, 1 = Away: dalla prossima battuta (subito se il clock è fermo); h toggle = l'altro
+//   h hb|ab <0..16>      battute di Home e di Away prima del cambio automatico (0 in uno dei due = cambio solo a mano)
+//   h open|flip|fit <0|1>   accordo largo · un accordo su due a specchio · note avvicinate alla scala
 //   rnd <t>              rimescola ritmo e registro della traccia t
 //   dlabels <t> <A> <B> <C> <D>   nomi delle manopole del sampler t nella modalità corrente (per i menu della matrice)
 //   eng <t> <e>          motore della voce della traccia t (1-6, pannello Sound): cambia le destinazioni della matrice
@@ -39,6 +43,9 @@
 //             g keys <root> <12 x 0/1>   note accese della scala (tastiera)
 //             d m1d clear | append <nome> | set <i>   destinazioni del pannello Modulation
 //             play <pos1..pos8> <hit1..hit8>   passo corrente e colpi, a ogni bang
+//             h <param> set <v>          armonia (home away where hb ab open flip fit)
+//             hleft <n>                  battute al prossimo cambio automatico (0 = a mano), hpend <-1|0|1> cambio in attesa
+//             hchord <t> <n1> …          accordo da insieme appena suonato dalla traccia t
 //             phnext <n>                 phasing della traccia selezionata: giri al prossimo slittamento (0 = fermo)
 
 autowatch = 1;
@@ -72,6 +79,7 @@ const LIMITS = {
 	oct:   [0, 9],    // ottava base (nota = 12 * oct + ...)
 	range: [0, 24],   // ampiezza melodica in gradi di scala (0 = nota fissa)
 	chord: [1, 4],    // note per colpo, impilate per terze nella scala (solo le tracce polifoniche, POLY)
+	sets:  [0, 1],    // accordo (tracce POLY): 0 = terze della scala, 1 = insieme di note (SETS)
 	arp:   [0, 6],    // arpeggiatore (tracce POLY): 0 off, 1 up, 2 down, 3 up/down, 4 random, 5 up 2 ottave, 6 up/down 2 ottave
 	mod:   [0, 5],    // sorgente mod: 0 S&H, 1 random lento, 2 LFO, 3 rampa, 4 inviluppo, 5 steps (16 passi disegnati)
 	rate:  [1, 64],   // velocità della sorgente mod (in passi)
@@ -97,9 +105,10 @@ function rateIndex(v) {
 }
 
 // Valori di partenza: tutte le tracce uguali e vuote (nessun colpo, nessuna melodia, nessuna modulazione)
-const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, chord: 1, arp: 0, mod: 0, rate: 16, mute: 0, solo: 0,
+const DEFAULT = { len: 16, hits: 0, rot: 0, prob: 100, div: 1, gate: 50, loop: 8, lock: 0, oct: 4, range: 0, chord: 1, sets: 0, arp: 0, mod: 0, rate: 16, mute: 0, solo: 0,
 	phase: 0, src: 1, every: 4, slip: 1, offs: 0, hold: 0, stay: 0 };
 const PHASE_PARAMS = ["phase", "src", "every", "slip", "offs", "hold", "stay"];
+const LATER = PHASE_PARAMS.concat("sets");   // parametri che i preset più vecchi non hanno
 
 // Matrice di modulazione: per ogni traccia 5 slot destinazione + amount. Le destinazioni sono i parametri
 // del suono della voce (mandati come m_<nome> alla voce) e alcuni parametri del sequencer (applicati qui).
@@ -138,6 +147,17 @@ function voiceDests(i) {
 function dests(i) { return [["none", "none"]].concat(voiceDests(i), SEQ_DESTS, fxDests(i)); }
 
 const glob = { root: 0, scale: 0, mask: new Array(12).fill(1) };   // cromatica: tutte le note accese
+
+// ---- armonia: accordi da insiemi di note, in semitoni sopra la nota della melodia (Allen, Advanced Music Theory, cap. 10) ----
+// I preset salvano l'indice: gli insiemi nuovi vanno in fondo. Stessa tabella in gp_harmony.js
+const SETS = [[0, 1, 2], [0, 1, 3], [0, 1, 4], [0, 1, 5], [0, 1, 6], [0, 2, 4], [0, 2, 5], [0, 2, 6], [0, 2, 7], [0, 3, 6],
+	[0, 3, 7], [0, 4, 8], [0, 1, 3, 7], [0, 1, 4, 6], [0, 1, 4, 8], [0, 1, 6, 7], [0, 2, 4, 7], [0, 2, 5, 7], [0, 2, 6, 8], [0, 3, 6, 9]];
+const HLIM = { home: SETS.length - 1, away: SETS.length - 1, where: 1, hb: 16, ab: 16, open: 1, flip: 1, fit: 1 };
+const HDEF = { home: 4, away: 16, where: 0, hb: 2, ab: 2, open: 1, flip: 1, fit: 0 };   // (016) e (0247)
+const BAR = 16;
+let harm = Object.assign({}, HDEF);
+let hbar = -1, hpend = -1;   // battute già suonate dall'ultimo cambio (-1 = si conta dalla prossima), cambio in attesa
+let lastBang = 0;
 let stepms = 125;   // 120 BPM
 let tick = 0;
 let tracks = [];
@@ -159,6 +179,7 @@ function newTrack(i) {
 		modv: 0,
 		hist: [],                                  // ultimi NHIST passi suonati (indice step % NHIST), per le copie in phasing
 		last: [],                                  // ultimo evento di ogni posizione del pattern: resta dopo un reset
+		flips: 0,                                  // accordi da insieme già suonati (uno su due a specchio)
 		cyc: -1,                                   // giri dall'ultimo slittamento (-1 = si conta dal prossimo giro)
 		eng: ENG_DEFAULT[i] || 0,                  // motore della voce (pannello Sound)
 		lastmod: -1
@@ -200,11 +221,11 @@ function scaleSteps() {
 // nota del colpo; add = gradi di scala sopra la nota (accordi: 2, 4, 6 = terza, quinta, settima)
 // note di un giro dell'arpeggio (idea dall'arpeggiatore di PreenFM2 / midipal): l'accordo della traccia
 // (chord note per terze), su 1 o 2 ottave, nell'ordine del modo
-function arpNotes(tr, v, range) {
+function arpNotes(tr, v, range, st) {
 	const m = tr.p.arp, oct = m >= 5 ? 2 : 1;
 	let up = [];
 	for (let o = 0; o < oct; o++)
-		for (let c = 0; c < tr.p.chord; c++) up.push(clamp(noteFor(tr, v, range, 2 * c) + 12 * o, 0, 127));
+		for (const n of chordNotes(tr, v, range, tr.p.chord, st)) up.push(clamp(n + 12 * o, 0, 127));
 	up = [...new Set(up)].sort((a, b) => a - b);
 	if (m === 2) return up.reverse();
 	if (m === 3 || m === 6) return up.concat(up.slice(1, -1).reverse());
@@ -222,6 +243,39 @@ function noteFor(tr, v, range, add = 0) {
 	const deg = Math.min(Math.floor(v * (range + 1)), range) + add;
 	const n = glob.root + 12 * p.oct + 12 * Math.floor(deg / sc.length) + sc[deg % sc.length];
 	return clamp(n, 0, 127);
+}
+
+// insieme da usare per un accordo nuovo della traccia (null = terze). Resta nell'evento: una copia in phasing lo rilegge
+function newSet(tr) {
+	if (!tr.p.sets) return null;
+	return { i: harm.where ? harm.away : harm.home, flip: harm.flip ? tr.flips++ % 2 : 0, open: harm.open, fit: harm.fit };
+}
+// nota della scala accesa più vicina (prima sotto, poi sopra), possibilmente non ancora usata nell'accordo (used):
+// altrimenti due note a un semitono finirebbero sulla stessa e l'accordo si svuoterebbe
+function toScale(n, used) {
+	for (const again of [false, true]) for (let d = 0; d <= 6; d++) for (const x of [n - d, n + d]) {
+		const pc = mod(x, 12);
+		if (glob.mask[pc] && (again || !used.includes(pc))) return x;
+	}
+	return n;
+}
+// le note di un accordo di cnt note: terze della scala, o l'insieme trasportato sulla nota della melodia.
+// Oltre le note dell'insieme si ricomincia un'ottava sopra; open alza di un'ottava una nota su due
+function chordNotes(tr, v, range, cnt, st) {
+	const ch = [];
+	if (!st) {
+		for (let c = 0; c < cnt; c++) ch.push(noteFor(tr, v, range, 2 * c));
+		return ch;
+	}
+	const root = noteFor(tr, v, range), set = SETS[st.i], L = set.length, top = set[L - 1];
+	const tones = [], used = [];
+	for (let k = 0; k < L; k++) {
+		let n = root + (st.flip ? top - set[L - 1 - k] : set[k]);
+		if (k && st.fit) n = toScale(n, used);   // la nota della melodia resta com'è
+		tones.push(n); used.push(mod(n, 12));
+	}
+	for (let c = 0; c < cnt; c++) ch.push(clamp(tones[c % L] + 12 * Math.floor(c / L) + (st.open && c % 2 ? 12 : 0), 0, 127));
+	return [...new Set(ch)].sort((a, b) => a - b);
 }
 
 function updateMod(tr, hit) {
@@ -322,15 +376,18 @@ function stepOwn(i, live, pos, hits) {
 	const raw = isHit(p, s) && (live || isFollowed(i)) && Math.random() * 100 < prob;
 	const hit = raw && live;
 	sendMod(i, hit);
-	const ev = { n: tr.step, s, len: p.len, hit: raw, v: 0, range, chord: POLY[i] ? p.chord : 1, arp: -1, oct: p.oct,
+	const ev = { n: tr.step, s, len: p.len, hit: raw, v: 0, range, chord: POLY[i] ? p.chord : 1, arp: -1, st: null, oct: p.oct,
 		vel: (s % 4 === 0) ? 1.0 : 0.7 };   // accento sui quarti del pattern
 	if (raw) {
 		if (hit && SMP[i]) outlet(0, i + 1, "stepnum", s);   // sampler: passo del pattern (slice in modo step)
 		if (POLY[i] && p.arp > 0) {
 			// arpeggiatore: ogni colpo suona la nota successiva dell'accordo; a fine giro accordo nuovo
-			if (!tr.arpN || tr.arpI >= tr.arpN.length) { tr.arpN = arpNotes(tr, turing(tr), range); tr.arpI = 0; }
+			if (!tr.arpN || tr.arpI >= tr.arpN.length) { tr.arpN = arpNotes(tr, turing(tr), range, newSet(tr)); tr.arpI = 0; }
 			ev.arp = tr.arpN[tr.arpI++];
-		} else ev.v = turing(tr);
+		} else {
+			ev.v = turing(tr);
+			if (POLY[i]) ev.st = newSet(tr);
+		}
 		if (hit) { play_(i, ev, stepms * p.div * gatep / 100); hits[i] = 1; }
 	}
 	tr.hist[tr.step % NHIST] = ev;
@@ -365,15 +422,60 @@ function play_(i, ev, dur) {
 	else {
 		outlet(0, i + 1, "note", noteFor(tr, ev.v, ev.range));
 		if (POLY[i]) {
-			const ch = [];
-			for (let c = 0; c < ev.chord; c++) ch.push(noteFor(tr, ev.v, ev.range, 2 * c));
+			const ch = chordNotes(tr, ev.v, ev.range, ev.chord, ev.st);
 			outlet(0, i + 1, "notes", ...ch);
+			if (ev.st) outlet(1, "hchord", i + 1, ...ch);
 		}
 	}
 	outlet(0, i + 1, "gate", ev.vel, Math.max(5, dur));
 }
 
+// ---- Home e Away ----
+function setWhere(v) {
+	hpend = -1;
+	if (v === harm.where) return;
+	harm.where = v;
+	newArps();
+	outlet(1, "h", "where", "set", v);
+}
+function newArps() { for (const tr of tracks) if (tr.p.sets) tr.arpN = null; }   // l'arpeggio riparte con l'insieme nuovo
+// inizio di una battuta: cambio chiesto a mano, oppure automatico
+function harmBar() {
+	if (hpend >= 0) { setWhere(hpend); hbar = 0; }
+	else if (++hbar > 0 && harm.hb && harm.ab && hbar >= (harm.where ? harm.ab : harm.hb)) { setWhere(1 - harm.where); hbar = 0; }
+	sendLeft();
+}
+let lastLeft = "";
+function sendLeft(force) {
+	const n = harm.hb && harm.ab ? Math.max(1, (harm.where ? harm.ab : harm.hb) - Math.max(0, hbar)) : 0;
+	if (!force && lastLeft === n + " " + hpend) return;
+	lastLeft = n + " " + hpend;
+	outlet(1, "hleft", n);
+	outlet(1, "hpend", hpend);
+}
+function sendHarm() {
+	for (const n in HLIM) outlet(1, "h", n, "set", harm[n]);
+	sendLeft(true);
+}
+function h(name, v) {
+	if (name === "toggle") { name = "where"; v = 1 - (hpend >= 0 ? hpend : harm.where); }
+	if (!(name in HLIM)) { post("gp_engine: unknown harmony parameter " + name + "\n"); return; }
+	v = clamp(Math.round(+v) || 0, 0, HLIM[name]);
+	if (name === "where") {
+		if (v === harm.where) hpend = -1;                                                  // ripensamento
+		else if (Date.now() - lastBang > Math.max(400, 3 * stepms)) { setWhere(v); hbar = -1; }   // clock fermo: subito
+		else hpend = v;
+	} else {
+		harm[name] = v;
+		if (name !== "hb" && name !== "ab") newArps();
+		outlet(1, "h", name, "set", v);
+	}
+	sendLeft();
+}
+
 function bang() {
+	lastBang = Date.now();
+	if (tick % BAR === 0) harmBar();
 	const anySolo = tracks.some(tr => tr.p.solo);
 	const live = p => !p.mute && (!anySolo || !!p.solo);
 	const pos = new Array(NT).fill(-1);   // -1 = traccia ferma in questo tick (divisore)
@@ -460,8 +562,12 @@ function p(t, name, v) {
 	}
 	if (name === "offs") { if (tr.p.phase) v = Math.min(v, patLen(tr) - 1); tr.cyc = -1; }
 	if (name === "hold") tr.cyc = -1;
+	if (name === "sets") {
+		if (!POLY[t - 1]) v = 0;
+		else if (v && !tr.p.sets && tr.p.chord === 1) { tr.p.chord = 4; echo(t, "chord"); }   // con una nota sola l'insieme non si sente
+	}
 	tr.p[name] = v;
-	if (name === "arp" || name === "chord") tr.arpN = null;   // l'arpeggio riparte con l'accordo nuovo
+	if (name === "sets" || name === "arp" || name === "chord") tr.arpN = null;   // l'arpeggio riparte con l'accordo nuovo
 	echo(t, name);
 	if (name === "len")   // originale più corto: lo sfasamento delle copie resta dentro il pattern
 		tracks.forEach((f, i) => { if (source(f) === tr && f.p.offs >= v) { f.p.offs %= v; echo(i + 1, "offs"); } });
@@ -544,7 +650,10 @@ function rnd(t) {
 
 function reset() {
 	tick = 0;
-	for (const tr of tracks) { tr.step = 0; tr.hist = []; tr.cyc = -1; }   // gli sfasamenti restano
+	for (const tr of tracks) { tr.step = 0; tr.hist = []; tr.cyc = -1; tr.flips = 0; }   // gli sfasamenti restano
+	if (harm.hb && harm.ab) setWhere(0);   // con il cambio automatico si riparte da casa
+	hbar = -1; hpend = -1;
+	sendLeft();
 }
 
 function dumpTrack(i) {
@@ -617,6 +726,7 @@ const STATE = new Dict("gp_engstate");
 function savestate() {
 	const s = {
 		glob: { root: glob.root, scale: glob.scale, mask: glob.mask.slice() },
+		harm: Object.assign({}, harm),
 		tracks: tracks.map(tr => ({ p: Object.assign({}, tr.p), slots: tr.slots.flatMap(sl => [sl.d, sl.a]), reg: tr.reg, seq: tr.seq.slice() }))
 	};
 	STATE.set("json", JSON.stringify(s));
@@ -630,11 +740,13 @@ function loadstate() {
 		glob.scale = clamp(Math.round(s.glob.scale) || 0, 0, CUSTOM);
 		if (Array.isArray(s.glob.mask) && s.glob.mask.length === 12) glob.mask = s.glob.mask.map(v => (v ? 1 : 0));
 	}
+	for (const n in HLIM) harm[n] = s.harm && isFinite(s.harm[n]) ? clamp(Math.round(s.harm[n]), 0, HLIM[n]) : HDEF[n];
+	hbar = -1; hpend = -1;
 	(s.tracks || []).forEach((st, i) => {
 		const tr = tracks[i];
 		if (!tr || !st) return;
 		for (const name of PARAMS)
-			if (st.p && st.p[name] === undefined && PHASE_PARAMS.includes(name)) tr.p[name] = DEFAULT[name];   // preset senza phasing
+			if (st.p && st.p[name] === undefined && LATER.includes(name)) tr.p[name] = DEFAULT[name];   // preset salvato prima di phasing o insiemi
 			else if (st.p && st.p[name] !== undefined) tr.p[name] = clamp(Math.round(st.p[name]), LIMITS[name][0], LIMITS[name][1]);
 		const nd = dests(i).length;
 		tr.slots.forEach((sl, k) => {
@@ -644,7 +756,8 @@ function loadstate() {
 		});
 		if (st.reg !== undefined) tr.reg = Math.round(st.reg) & 0xFFFF;
 		if (Array.isArray(st.seq) && st.seq.length === NSEQ) tr.seq = st.seq.map(v => clamp(+v || 0, 0, 1));
-		tr.hist = []; tr.last = []; tr.cyc = -1;
+		tr.hist = []; tr.last = []; tr.cyc = -1; tr.flips = 0;
+		if (tr.p.sets) tr.arpN = null;
 	});
 	// file modificato a mano: una copia di se stessa o di un'altra copia torna una traccia normale
 	tracks.forEach((tr, i) => { if (tr.p.phase && !validSource(i, tr.p.src)) tr.p.phase = 0; });
@@ -662,6 +775,7 @@ function newstate() {
 		return n;
 	});
 	glob.root = 0; glob.scale = 0; glob.mask = new Array(12).fill(1);
+	harm = Object.assign({}, HDEF); hbar = -1; hpend = -1;
 	tick = 0;
 	dump();
 }
@@ -670,6 +784,7 @@ function dump() {
 	for (let i = 0; i < NT; i++) dumpTrack(i);
 	outlet(1, "g", "root", "set", glob.root);
 	sendKeys();
+	sendHarm();
 	for (let i = 0; i < NT; i++) sendVoiceMods(i);
 	outlet(1, "sel", selected);
 	dumpDetail();

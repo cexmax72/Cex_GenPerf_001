@@ -5,7 +5,7 @@
 // Una traccia in phasing mostra il pattern dell'originale spostato, con l'originale in piccolo sopra.
 //
 // Ingresso: i messaggi dell'outlet 1 di gp_engine.js
-//   <t> <param> set <v>  |  sel <t>  |  play <pos1..8> <hit1..8>
+//   <t> <param> set <v>  |  h where set <0|1>  |  sel <t>  |  play <pos1..8> <hit1..8>
 // Uscita (verso gp_engine.js):
 //   sel <t>  |  p <t> phase <0/1>  |  p <t> mute <0/1>  |  p <t> solo <0/1>  |  rnd <t>
 
@@ -31,8 +31,9 @@ function rgba(t, a) { const c = COLORS[KIND[t - 1]]; return [c[0], c[1], c[2], a
 
 const NT = 8;
 const T = [];
-for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, mute: 0, solo: 0, phase: 0, src: 1, offs: 0 });
-const AMBER = [0.94, 0.64, 0.11];
+for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, mute: 0, solo: 0, phase: 0, src: 1, offs: 0, sets: 0 });
+const AMBER = [0.94, 0.64, 0.11], TEAL = [0.18, 0.71, 0.54];
+let away = 0;   // armonia: 0 Home, 1 Away
 // originale di una copia (o la traccia stessa) e tracce seguite da altre
 function orig(i) { return T[i].phase ? T[T[i].src - 1] : T[i]; }
 function isFollowed(i) { return T.some(q => q.phase && q.src === i + 1); }
@@ -81,8 +82,13 @@ function paint() {
 		g.set_font_size(12);
 		g.move_to(L.nameX, cy - 2);
 		g.show_text(t + " " + NAMES[i]);
-		g.set_source_rgba(0.6, 0.6, 0.6, dim);
 		g.set_font_size(10);
+		if (o.sets && KIND[i] === 0) {   // accordi da insiemi: insieme in uso
+			g.set_source_rgba(...(away ? TEAL : AMBER), dim);
+			g.move_to(L.ringX - 46, cy - 2);
+			g.show_text(away ? "away" : "home");
+		}
+		g.set_source_rgba(0.6, 0.6, 0.6, dim);
 		g.move_to(L.nameX, cy + 11);
 		if (p.phase) {
 			g.set_source_rgba(...AMBER, dim);
@@ -159,6 +165,9 @@ function list(...a) {
 	if (!T[t - 1] || a[2] !== "set") return;
 	if (a[1] in T[t - 1]) { T[t - 1][a[1]] = a[3]; mgraphics.redraw(); }
 }
+
+// h where set <0|1>
+function h(name, s, v) { if (name === "where" && s === "set") { away = v; mgraphics.redraw(); } }
 
 function sel(t) { selected = t; mgraphics.redraw(); }
 

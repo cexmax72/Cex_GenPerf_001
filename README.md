@@ -48,6 +48,7 @@ Funziona solo su Windows: i programmi sono `.exe`. Evita percorsi con spazi per 
 - **Probabilità** dei colpi, **divisore di clock** e durata del **gate** in % del passo.
 - Melodia da un registro tipo **Turing machine** (`loop`, `lock`), quantizzata sulle **note accese della tastiera** (globale): le 9 scale preset (Scale) accendono i tasti partendo da Root, poi puoi aggiungere o togliere note e la scala diventa **custom**.
 - **Accordi** sulle tre tracce synth (1 Bass, 2 Lead, 3 Poly): `chord` = note per colpo (1–4), impilate per terze della scala a partire dalla nota della melodia (1 = nota singola, 3 = triade, 4 = settima). Con la scala chrom le "terze" sono toni interi: per accordi veri scegli una scala.
+- **Accordi da insiemi** sulle stesse tracce, al posto delle terze: un insieme "casa" e uno "lontano" fra cui passare (vedi [Harmony](#harmony-accordi-da-insiemi)).
 - **Arpeggiatore** sulle stesse tracce: `arp` (off, up, down, up/dn, rand, up x2, u/d x2) suona le note dell'accordo una per colpo invece che insieme, su una o due ottave (con `chord` 1 e i modi x2 alterna la nota e la sua ottava). Ogni giro prende una nuova nota della melodia come base. Il pattern riparte quando finisce o quando cambi `arp` o `chord`.
 - Terzo CV di **modulazione** con 6 sorgenti (S&H, random lento, LFO, rampa, inviluppo, **steps**: step sequencer a 16 passi disegnato a mano) e una **matrice** a 5 slot per traccia che la manda sui parametri del suono o del sequencer.
 - **Phasing**: una traccia segue un'altra e slitta di qualche passo ogni tot giri (vedi [Phasing](#phasing)).
@@ -77,6 +78,26 @@ Le manopole che la copia non usa lasciano il posto a queste, nello stesso punto 
 - Il **ritmo** si riallinea prima se colpi e passi hanno divisori comuni: 8 colpi su 12 passi tornano uguali dopo 3 slittamenti di un passo e lì cambia solo la melodia. Per un percorso lungo usa numeri come 7 su 12 o 5 su 16.
 - Il phasing si salva nei preset. In quelli salvati prima resta spento.
 
+#### Harmony: accordi da insiemi
+
+Dall'idea di Allen (*Advanced Music Theory*, cap. 10): un gruppo di note ripetuto finché suona come casa, uno diverso che suona lontano, e il ritorno. Crea tensione e riposo anche senza tonalità.
+
+Nel titolo del modulo Rhythm scegli **thirds** (terze della scala, come prima) o **sets** per ognuna delle tracce synth 1–3. Con sets l'accordo è un insieme fisso di note, scritto in semitoni e trasportato sulla nota della melodia: (016) = la nota, un semitono sopra, un tritono sopra. Se `chord` è a 1 passa da solo a 4, perché con una nota sola l'insieme non si sente. La **fascia Harmony** in basso vale per tutte le tracce su sets:
+
+| Controllo | Funzione |
+|---|---|
+| **Home set**, **Away set** | i due insiemi, fra 20 di tre o quattro note: frecce < >, oppure trascina il nome in verticale |
+| **Home**, **Away** | insieme in uso; il cambio arriva alla battuta successiva (subito a sequencer fermo) |
+| **home bars**, **away bars** | battute prima del cambio automatico (1–16); **off** in uno dei due = cambi solo a mano |
+| **Open** | alza di un'ottava una nota su due: accordo più largo e meno impastato |
+| **Mirror** | un accordo su due è capovolto: stessi intervalli, disposti al contrario |
+| **In scale** | porta le note sulla scala accesa, senza doppioni quando la scala lo permette. L'accordo perde parte del suo colore |
+| **Contrast** | quanto sono diversi gli intervalli dei due insiemi |
+
+- `chord` decide quante note suonano: con meno note dell'insieme l'accordo è incompleto, con di più si ricomincia un'ottava sopra.
+- L'**arpeggiatore** suona le note dell'insieme e riparte a ogni cambio fra Home e Away. Una copia in **phasing** ripete gli accordi dell'originale, quindi arriva "lontano" in ritardo.
+- `reset` torna a Home se il cambio è automatico. Insiemi e battute si salvano nei preset; quelli salvati prima restano su thirds.
+
 ### Interfaccia
 
 ![Interfaccia della patch Cex_GenPerf_001 in modalità presentazione](media/patch_ui.png)
@@ -88,10 +109,11 @@ Dall'alto in basso:
 | barra in alto | **Play**, **BPM**, **reset**; **New** (si riparte da capo, con conferma), **Store** e i 16 slot dei **preset** (vedi [Preset](#preset-codegp_presetjs)); **Root** (C … B) e **Scale** (chrom, major, minor, dorian, phryg, pent M, pent m, harm, whole, custom); **Master** stereo in dB con meter (iniziale -6 dB, circa 0.5) e audio on/off; nella seconda riga **Clock** (Int / Ext), porta **in** del clock, porta **MIDI out**, **all INT** / **all MIDI** (tutte le tracce insieme) e la scritta di stato in alto a destra (vedi [MIDI](#midi-clock-esterno-e-note-in-uscita-codegp_midijs)) |
 | panoramica (tutta la larghezza) | le 8 tracce: nome, passi/colpi e rotazione, cerchio euclideo, step, probabilità, **P** / **M** / **S** / **R** |
 | volumi, uscite CV e MIDI (a destra delle righe) | per ogni traccia un fader di volume in dB con meter, l'interruttore **INT / MIDI** (suono interno o note in uscita), il menu del **canale** MIDI (1–16) e il pulsante **CV**, che apre nella riga i menu **P** / **G** / **M** (uscita della scheda per pitch, gate e mod: off o 1–16) |
-| modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord e arp (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
+| modulo **Rhythm** | cerchio grande della traccia selezionata (playhead, colpi/passi, rotazione, probabilità, nome); manopole steps, hits, rotate, prob %, div, gate %, octave, range, loop, lock, chord (**thirds** / **sets** nel titolo) e arp (solo tracce synth 1–3); tastiera **Notes**: le note accese (gialle) sono la scala della melodia per tutte le tracce, il pallino segna la tonica |
 | modulo **Sound** | suono della traccia selezionata: per le tracce 1–6 menu **Engine** e fino a 14 manopole del motore (7 per riga), per le tracce 7–8 il pannello del sampler (modalità, forma d'onda con i marker, manopole A–D, Tune, Rev, Freeze, Rec in / mix, fette, Play, bar di registrazione; barra Load, Kit, Norm, CDP sopra la forma d'onda); in fondo lo **slot FX** della traccia (tipo, Amount, Shape, Mix, più una manopola e Sync per delay, reverb e comb). Vedi [Pannello Sound e motori](#pannello-sound-e-motori) e [Sampler](#sampler-gpsmp) |
 | modulo **Modulation** | sorgente e rate del terzo CV della traccia selezionata, anteprima della forma d'onda, matrice a 5 slot **destinazione + amount**. Vedi [Matrice di modulazione](#matrice-di-modulazione) |
-| fondo | aiuto per il sampler e per le uscite CV, pulsante **init** del Launchpad, riga **Roto-Control** (pagina delle manopole, canale e CC). Vedi [Roto-Control](#roto-control-codegp_rotojs) |
+| fascia **Harmony** | i due insiemi di note degli accordi, Home / Away, battute e disposizione. Vedi [Harmony](#harmony-accordi-da-insiemi) |
+| fondo | riga **Roto-Control** (pagina delle manopole, canale e CC) e pulsante **init** del Launchpad. Vedi [Roto-Control](#roto-control-codegp_rotojs) |
 
 I tre moduli corrispondono alle pagine del Roto-Control: rhythm, sound 1 / sound 2, mod.
 
@@ -120,7 +142,7 @@ Nella barra in alto, accanto a **reset**, ci sono il pulsante **Store** e **16 s
 
 | Parte | Cosa salva |
 |---|---|
-| sequencer | per ogni traccia steps, hits, rotate, prob, div, gate, octave, range, loop, lock, chord, sorgente e rate della mod, mute e solo; i 5 slot della matrice; il **registro Turing**, cioè la frase melodica in corso. Più Root, Scale e le note accese sulla tastiera |
+| sequencer | per ogni traccia steps, hits, rotate, prob, div, gate, octave, range, loop, lock, chord, sorgente e rate della mod, mute e solo; i 5 slot della matrice; il **registro Turing**, cioè la frase melodica in corso. Più Root, Scale, le note accese sulla tastiera, thirds / sets di ogni traccia e la fascia Harmony |
 | synth e drum (tracce 1–6) | motore scelto e manopole di **tutti** i motori, così cambiando motore dopo il richiamo ritrovi anche gli altri suoni |
 | sampler (tracce 7–8) | modalità, manopole A–D di ogni modalità, Tune, Rev, Freeze, sorgente, fette, taglio, battute, e il **contenuto del buffer**: file caricato, kit o registrazione |
 | mix | volumi delle 8 tracce e BPM |
@@ -488,6 +510,7 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `code/gp_fx.genexpr` | slot FX per traccia: filtri, crush, fold, wrap, drive, delay, reverb, comb (inserito in `patchers/gp_fx.gendsp`) |
 | `code/gp_midi.js` | MIDI con l'esterno (v8): clock esterno (Int / Ext) e note in uscita per traccia; scelte in `data/midi.json` |
 | `code/gp_poly.js` | allocatore di voci delle tracce synth `gp.poly~` (v8, MC) |
+| `code/gp_harmony.js` | fascia Harmony (v8ui): insiemi, Home / Away, battute e opzioni |
 | `code/gp_phase.js` | phasing (v8): scambia le manopole del modulo Rhythm quando la traccia selezionata è una copia |
 | `code/gp_sound.js` | pannello Sound (v8): mostra il menu Engine e le manopole della traccia selezionata |
 | `other/gp_sounds_def.js` | tabella dei motori: parametri, intervalli, valori iniziali, scala della modulazione, tooltip |
@@ -497,6 +520,8 @@ Gli stessi segnali restano disponibili come `send~`: `N_gpcv_pitch`, `N_gpcv_gat
 | `data/cdp_recipes.json` | ricette del pannello CDP |
 | `other/genera_patch.js` | generatore delle `.maxpat` e dei `.gendsp` |
 | `other/test/phasing_test.js` | prova del motore fuori da Max: `node other/test/phasing_test.js [motore vecchio]` |
+| `other/test/harmony_test.js` | prova fuori da Max degli accordi da insiemi e della vista Harmony |
+| `other/mockup_accordi.html` | le tre proposte di interfaccia per gli accordi da insiemi (scelta: A, Harmony strip) |
 | `other/mockup_phasing.html` | le tre proposte di interfaccia per il phasing (scelta: C, In place) |
 | `other/genera_schema_launchpad.js` | generatore dello schema del Launchpad (`media/launchpad_mappatura.svg`) |
 | `other/genera_roto_setup.js` | generatore del setup del Roto-Control (`data/roto_setup.json`, da importare in ROTO-SETUP) |
@@ -526,7 +551,7 @@ Lo script **sovrascrive** le `.maxpat` e i `.gendsp` in `patchers/`: il codice d
 - [x] CDP: catene di ricette e "Render ×8" per preparare un kit
 - [x] Idee da PreenFM2 (Xavier Hosxe, GPL v3): sorgente di modulazione **steps** (step sequencer a 16 passi), **arpeggiatore** per gli accordi dei synth, **slot FX** per traccia (filtri e distorsioni), motore **FM6** a 6 operatori con 28 algoritmi
 - [x] **Phasing** alla Steve Reich: una traccia copia le note di un'altra e slitta di qualche passo ogni N giri, fino a riallinearsi (idea da Allen, *Advanced Music Theory*, cap. 12)
-- [ ] **Accordi non per terze**: `chord` costruito anche da insiemi come (014), (016) e (0247), con un insieme "casa" e uno "lontano" per creare tensione senza tonalità (Allen, cap. 10)
+- [x] **Accordi non per terze**: `chord` costruito anche da insiemi come (014), (016) e (0247), con un insieme "casa" e uno "lontano" per creare tensione senza tonalità (Allen, cap. 10)
 
 ## Controller hardware
 
@@ -542,7 +567,7 @@ Il Launchpad Novation Mini MK3 è un controller del sequencer. La griglia mostra
 
 1. Collega il Launchpad via USB **prima** di aprire il progetto.
 2. Apri `Cex_GenPerf_001.maxproj`. La patch mette il Launchpad in modalità Programmer e accende la griglia.
-3. Se la griglia resta spenta, o se hai ricollegato il Launchpad a patch aperta, premi **init** in fondo al pannello.
+3. Se la griglia resta spenta, o se hai ricollegato il Launchpad a patch aperta, premi **init** in basso a destra.
 4. Chiudendo la patch, il Launchpad torna alla **configurazione di fabbrica**: tutti i LED si spengono e il controller passa dalla modalità Programmer alla modalità Live (quella che usano i DAW). Lo fa un `closebang` che manda il messaggio `release` a `gp_launchpad.js`.
 
 La patch usa la **seconda** interfaccia USB del Launchpad: `MIDIIN2 (LPMiniMK3 MIDI)` e `MIDIOUT2 (LPMiniMK3 MIDI)`. Devono essere attive in *Options → MIDI Setup*. La prima interfaccia (`LPMiniMK3 MIDI`) serve ai DAW e resta libera, per esempio per Ableton Live.
@@ -567,7 +592,7 @@ Mute e Solo funzionano come Shift: agiscono solo finché li tieni premuti, quind
 |---|---|
 | 1 **Play** | avvia / ferma il sequencer; resta allineato con Play nel pannello (verde = in riproduzione) |
 | 2 **Reset** | riporta tutte le tracce al passo 1 · con Solo tenuto: toglie tutti i solo |
-| 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) |
+| 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) · premuto di nuovo: vista Harmony (ambra) |
 | 4 **Edit** | passa alla vista Edit · premuto di nuovo: vista Phase (ambra) |
 | 5 **Solo** | da tenere premuto: la colonna destra mette in solo le tracce |
 | 6 **<** | Pattern: pagina precedente · Edit: traccia precedente |
@@ -606,6 +631,17 @@ Modifica la **traccia selezionata**. Ogni riga è un parametro con 8 valori a ba
 - **Colonna destra**: sceglie la traccia da modificare (bianco = selezionata). In alternativa usa **<** e **>**. Anche qui puoi tenere premuto Mute o Solo per mettere in mute o in solo le tracce.
 - Valori diversi da quelli degli 8 pad, per esempio 9 colpi o 20 passi, si impostano con le manopole del pannello. Il Launchpad mostra la barra fino al valore più vicino per difetto.
 - Gate, sorgente e velocità della modulazione, mute e solo non sono in questa vista: si regolano dal pannello, oppure dalla vista Pattern per mute e solo.
+
+#### Vista Harmony
+
+Si apre premendo **Pattern** quando sei già in Pattern (premuto ancora, torna a Pattern). Regola la fascia [Harmony](#harmony-accordi-da-insiemi).
+
+| Riga | Funzione | Pad |
+|---|---|---|
+| 1–3 | Home set | i 20 insiemi, nell'ordine delle frecce (bianco = attuale) |
+| 4–6 | Away set | come sopra, in verde |
+| 7 | opzioni | 1–3 **Open** · **Mirror** · **In scale**; 6–8 thirds / sets sulle tracce synth 1–3 (acceso = sets) |
+| 8 | cambio | 1–4 **Home** · 5–8 **Away** (a mezza luce = arriva alla prossima battuta) |
 
 #### Vista Phase
 
@@ -729,3 +765,4 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **29/12/2026**: slot FX: **delay**, **reverb**, **comb+** e **comb-** con sync al BPM o al MIDI clock (`fx<t>_c`, `fx<t>_sync`, salvati nei preset). Verificati fuori da Max eseguendo il codice in Node (tempi degli echi, decadimento, risonanze, stabilità con feedback al massimo); compilazione e suono da provare in Max.
 - **29/12/2026**: i parametri dello slot FX sono destinazioni della matrice di modulazione (Amount, Shape, Mix, Damp / Sweep, Sync). Cambiando Engine gli slot su Seq e FX non si spostano più su un'altra destinazione. I preset di prima restano validi. Verificato in Node, da provare in Max.
 - **30/12/2026**: **phasing** (tasto P, source, every, slip, offset, Hold, Resync, Stop at 0), vista Phase del Launchpad, pagina rhythm del Roto-Control. Con il phasing spento il motore dà gli stessi messaggi di prima. Verificato in Node e in Max con clic veri; Provato poi dall'utente: funziona tutto.
+- **30/12/2026**: **accordi da insiemi** (thirds / sets), **fascia Harmony** con Home e Away al posto delle righe di aiuto, vista Harmony del Launchpad. Il pulsante init del Launchpad è ora in basso a destra. Con thirds il motore dà gli stessi messaggi di prima. Verificato in Node e in Max con clic veri; Provato poi dall'utente: funziona tutto.

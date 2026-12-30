@@ -42,7 +42,10 @@ function rateName(v) {
 }
 
 let selected = 1;
-const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0, solo: 0, phase: 0, src: 1, offs: 0 };
+const P = { len: 16, hits: 0, rot: 0, prob: 100, mod: 0, rate: 8, mute: 0, solo: 0, phase: 0, src: 1, offs: 0, sets: 0 };
+const PC = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+const chords = Array.from({ length: 8 }, () => "");   // ultimo accordo da insieme di ogni traccia
+let away = 0;
 // pattern di tutte le tracce: serve l'originale della traccia in phasing
 const T = Array.from({ length: 8 }, () => ({ len: 16, hits: 0, rot: 0 }));
 const AMBER = [0.94, 0.64, 0.11, 1];
@@ -96,6 +99,11 @@ function paintRing(w, h) {
 	g.set_source_rgba(0.6, 0.6, 0.6, 1);
 	g.set_font_size(12);
 	centered("rot " + P.rot + "  ·  " + P.prob + "%", cx, cy + 26);
+	if (P.sets && chords[t - 1]) {   // note dell'accordo, nel colore di Home o Away
+		if (away) g.set_source_rgba(0.18, 0.71, 0.54, 1); else g.set_source_rgba(...AMBER);
+		g.set_font_size(13);
+		centered(chords[t - 1], cx, cy + 46);
+	}
 
 	trackName(h, "");
 }
@@ -273,5 +281,12 @@ function list(...a) {
 // messaggi destinati ad altri: ignorati
 function anything() {
 	if (messagename === "view") view_(arrayfromargs(arguments)[0]);
-	else if (messagename === "seqpos") seqpos_(arrayfromargs(arguments)[0]);
+	else if (messagename === "hchord") {
+		const [t, ...n] = arrayfromargs(arguments);
+		chords[t - 1] = [...new Set(n.map(x => PC[x % 12]))].join(" ");
+		if (t === selected && view === "ring") mgraphics.redraw();
+	} else if (messagename === "h") {
+		const [n, , v] = arrayfromargs(arguments);
+		if (n === "where") { away = v; mgraphics.redraw(); }
+	} else if (messagename === "seqpos") seqpos_(arrayfromargs(arguments)[0]);
 }

@@ -37,8 +37,8 @@ const set = (e, t, o) => { for (const k in o) e.c.p(t, k, o[k]); };
 // 1. phasing spento = motore vecchio
 if (process.argv[2]) {
 	let same = 0, N = 60, msgs = 0;
-	const KNOWN = new Set(['phase', 'src', 'every', 'slip', 'offs', 'hold', 'stay']);
-	const clean = o => o.filter(m => !(m[0] === 1 && (KNOWN.has(m[2]) || m[1] === 'phnext')));
+	const KNOWN = new Set(['sets', 'phase', 'src', 'every', 'slip', 'offs', 'hold', 'stay']);
+	const clean = o => o.filter(m => !(m[0] === 1 && (KNOWN.has(m[2]) || m[1] === 'phnext' || /^h(left|pend|chord)?$/.test(m[1]))));
 	for (let k = 0; k < N; k++) {
 		const A = load(path.resolve(process.argv[2]), k), B = load(NEW, k);
 		let q = k * 7919 + 1; const rnd = n => (q = (q * 48271) % 2147483647) % n;

@@ -493,7 +493,7 @@ const GROUPS = [
 // valori della traccia selezionata che il motore manda al pannello (d <nome> ...); m1d..m5a = matrice di modulazione
 const DETAIL = ['len', 'hits', 'rot', 'prob', 'div', 'gate', 'oct', 'range', 'loop', 'lock', 'chord', 'arp', 'mod', 'ratei',
 	'm1d', 'm2d', 'm3d', 'm4d', 'm5d', 'm1a', 'm2a', 'm3a', 'm4a', 'm5a',
-	'src', 'every', 'slip', 'offs', 'hold', 'stay'];
+	'src', 'every', 'slip', 'offs', 'hold', 'stay', 'sets'];
 // phasing: stesso posto di steps, hits, rotate e div [nome, etichetta, min, max, colonna, riga]
 const PHASE_DIALS = [['src', 'source', 1, 8, 0, 0], ['every', 'every', 1, 16, 1, 0], ['slip', 'slip', -4, 4, 2, 0], ['offs', 'offset', 0, 31, 0, 1]];
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -520,7 +520,10 @@ const HINTS = {
 	range: 'Melodic range in scale degrees (0 = fixed note)',
 	loop: 'Length of the melodic phrase in notes (bits of the Turing register)',
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
-	chord: 'Chord: notes per hit, stacked in thirds of the scale (1 = single note). Synth tracks 1-3 only',
+	chord: 'Chord: notes per hit, stacked in thirds of the scale or taken from a set, see thirds / sets (1 = single note). Synth tracks 1-3 only',
+	sets: 'Chord built from thirds of the scale, or from the Home / Away sets of the Harmony strip. Synth tracks 1-3 only',
+	harmony: 'Harmony: chords from note sets, in semitones above the melody note · < > or drag the name = choose the set · Home / Away = change at the next bar · - + = bars before the automatic change (off = by hand) · Open = wide voicing · Mirror = every other chord upside down · In scale = notes moved to the scale',
+	lpinit: 'Launchpad Mini MK3 (port MIDIIN2/MIDIOUT2): press init after reconnecting it',
 	arp: 'Arpeggiator (synth tracks 1-3): each hit plays the next note of the chord instead of the whole chord, a new chord at every turn · up, down, up/dn, rand, up x2 and u/d x2 (two octaves)',
 	src: 'Phasing: the track to follow. This track plays its hits and notes with its own sound, octave, gate, probability and modulation',
 	every: 'Phasing: cycles of the original between two slips',
@@ -547,7 +550,7 @@ const HINTS = {
 	midisw: 'INT = internal sound of the track · MIDI = internal sound off, notes to the MIDI out port on the channel at the right (red = no MIDI out port chosen)',
 	midich: 'MIDI out channel of the track, remembered when the track is on INT: notes with the gate length, mod as CC 1. Choosing a channel switches the track to MIDI',
 	midiall: 'Switch all the tracks to the internal sound or to MIDI (each on its own channel)',
-	cvbtn: 'CV outputs of the track: shows the menus P (pitch), G (gate) and M (mod) in place of INT / MIDI. The letters are the outputs in use. CV works both with INT and with MIDI',
+	cvbtn: 'CV outputs of the track: shows the menus P (pitch 1 V/oct), G (gate 5 V) and M (mod 0-5 V), also on send~ <t>_gpcv_pitch|gate|mod, in place of INT / MIDI. The letters are the outputs in use. CV works both with INT and with MIDI',
 	clockmode: 'Clock: Int = internal tempo (BPM); Ext = follow the MIDI clock of the "in" port (Start, Stop, tempo from Live, Bitwig…)',
 	clockin: 'MIDI input port of the external clock (used with Clock Ext)',
 	midiout: 'MIDI output port for the notes of the tracks (tracks switched to MIDI)',
@@ -565,7 +568,7 @@ const HINTS = {
 	rotolabels: 'Knobs 1-8 of the Roto-Control on the current page for the selected track (the Roto-Control display shows fixed names such as Snd 1)',
 	rotoch: 'MIDI channel of bank 1 of the Roto-Control setup (banks 2, 3, 4 = this channel -1, -2, -3)',
 	rotokcc: 'CC of knob 1 (knobs 1-8 = this CC .. +7)',
-	kit: 'Kit: load a folder of samples as a kit (one sample per slice)',
+	kit: 'Kit: load a folder of samples as a kit (one sample per slice). You can also drop a file or a folder on the waveform',
 	norm: 'Normalize the sample (peak -0.4 dB)',
 	slices: 'Slice and kit modes: number of slices',
 	cut: 'Slices of equal length or cut on the transients',
@@ -877,9 +880,8 @@ function main() {
 	const lp = P.obj('v8 gp_launchpad.js', 20, 720);
 	const lpin = P.obj('midiin @name MIDIIN2', 20, 680);
 	const lpout = P.obj('midiout @name MIDIOUT2', 20, 760);
-	const lpinit = P.msg('init', 160, 680, [10, 672, 40, 22]);
-	P.comment('Launchpad Mini MK3 (port MIDIIN2/MIDIOUT2): press init after reconnecting it', 160, 650, 460,
-		[54, 673, 500, 20], { textcolor: GREY });
+	const lpinit = P.hint(P.msg('init', 160, 680, [1340, 698, 40, 22]), HINTS.lpinit);
+	P.comment('Launchpad', 160, 650, 70, [1270, 698, 70, 20], { textcolor: GREY });
 	const lptr = P.obj('route transport', 160, 760);
 	const lppre = P.obj('prepend transport', 300, 720);
 	P.link(eng, 1, lp, 0); P.link(lpin, 0, lp, 1); P.link(lp, 0, lpout, 0);
@@ -900,7 +902,7 @@ function main() {
 	P.comment('Roto-Control', 680, 650, 90, [10, 698, 90, 20]);
 	const rpage = P.hint(P.tab('rotopage', ['rhythm', 'sound 1', 'sound 2', 'mod'], [680, 680, 180, 20], [100, 698, 180, 20], 0), HINTS.rotopage);
 	// nomi veri delle 8 manopole della pagina corrente (il display del Roto-Control mostra quelli fissi del setup)
-	const rlab = P.hint(P.comment('', 520, 790, 500, [610, 698, 780, 20], { textcolor: GREY }), HINTS.rotolabels);
+	const rlab = P.hint(P.comment('', 520, 790, 500, [610, 698, 650, 20], { textcolor: GREY }), HINTS.rotolabels);
 	P.link(ro, 2, rlab, 0);
 	const rpp = P.obj('prepend page', 680, 710);
 	P.link(rpage, 0, rpp, 0); P.link(rpp, 0, ro, 0);
@@ -964,6 +966,10 @@ function main() {
 	const phn = P.hide(P.name(P.comment('', gx + 460, 1730, 200, [DX, DY + 138, 200, 20], { textcolor: AMBER }), 'phnext'));
 	P.link(eng, 1, phs, 0); P.link(phs, 0, phn, 0);
 	gx += 12 * 60 + 20;
+	// chord per terze o da insiemi, nel titolo del modulo; fascia Harmony sotto i tre moduli (gp_harmony.js)
+	ui.sets = P.hint(P.tab('sets', ['thirds', 'sets'], [gx + 100, 1760, 100, 18], [RX + 342, MOD_Y + 4, 100, 18], 0), HINTS.sets);
+	const hst = P.hint(P.v8ui('gp_harmony.js', 1, [760, 1800, 1370, 58], [RX, MOD_Y + MOD_H + 5, 1370, 58]), HINTS.harmony);
+	P.link(eng, 1, hst, 0); P.link(hst, 0, eng, 0);
 	// tastiera: le note accese sono la scala della melodia (globale)
 	P.comment('Notes of the scale (click to add / remove)', gx, 420, 300, [DX, DY + 164, 216, 20], { textcolor: GREY, fontsize: 10.0 });
 	const keys = P.hint(P.v8ui('gp_keys.js', 1, [gx, 450, 250, 48], [DX, DY + 184, 216, 48]), HINTS.keys);
@@ -1047,10 +1053,6 @@ function main() {
 	voices.forEach((v, i) => { P.link(mact, i, v, 0); P.link(mact, i, fxs[i], 0); });
 	sampleBrowser(P, browseOpen, rev, master);
 	cdpPanel(P, cdpOpen, rev, master, eng);
-	P.comment('Sampler: drop an audio file (or a folder = kit) on the waveform, or use Load / Kit', 1100, 370, 600,
-		[10, 636, 600, 20], { textcolor: GREY });
-	P.comment('CV: press CV next to a track, then P pitch 1 V/oct, G gate 5 V, M mod 0-5 V -> output 1-16 (also on send~ <t>_gpcv_pitch|gate|mod)', 20, 700, 600,
-		[10, 652, 800, 20], { textcolor: GREY });
 	return P;
 }
 
