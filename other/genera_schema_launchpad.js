@@ -1,110 +1,111 @@
 // genera_schema_launchpad.js - Cex_GenPerf_001
-// Disegna lo schema della mappatura del Launchpad Mini MK3 (viste Pattern ed Edit)
+// Disegna lo schema della mappatura del Launchpad Mini MK3 (viste Pattern, Edit, Harmony e Phase)
 // in ../media/launchpad_mappatura.svg, usato nel README.
-// Uso:  node genera_schema_launchpad.js
+// Le luci vengono da ../code/gp_launchpad.js, eseguito qui con un finto Launchpad: se cambiano i colori basta
+// rilanciare. Le scritte sui pad sono qui sotto. Ogni pad e ogni tasto viene anche premuto: uno che fa qualcosa
+// e non ha una scritta, o il contrario, è un errore.
+// Uso:  node genera_schema_launchpad.js            disegno e controllo
+//       node genera_schema_launchpad.js --check    solo controllo, con i messaggi mandati da ogni riga
 'use strict';
-const fs = require('fs');
-const path = require('path');
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const CODE = path.resolve(__dirname, '..', 'code'), OUT = path.resolve(__dirname, '..', 'media', 'launchpad_mappatura.svg');
+const SCRIPT = fs.readFileSync(path.join(CODE, 'gp_launchpad.js'), 'utf8'), CHECK = process.argv.includes('--check');
+const SETS = vm.runInNewContext(/const SETS = (\[\[[\s\S]*?\]\]);/.exec(fs.readFileSync(path.join(CODE, 'gp_engine.js'), 'utf8'))[1]).map(s => '(' + s.join('') + ')');
+let errors = 0;
+const error = s => { errors++; console.log('ERRORE ' + s); };
 
-const OUT = path.resolve(__dirname, '..', 'media', 'launchpad_mappatura.svg');
-
-const KCOL = ['#7F77DD', '#7F77DD', '#7F77DD', '#D85A30', '#D85A30', '#D85A30', '#1D9E75', '#1D9E75'];
+// ---------- stato di esempio e scritte ----------
 const NAMES = ['1 Bass synth', '2 Lead synth', '3 Poly synth', '4 Kick', '5 Snare', '6 Hihat', '7 Sampler A', '8 Sampler B'];
-// pattern di default (len, hits, rot) come in gp_engine.js
-const TR = [[16, 5, 0], [13, 5, 2], [12, 7, 0], [16, 4, 0], [16, 2, 4], [16, 11, 0], [12, 5, 1], [7, 3, 0]];
-const EDIT = [
-	['steps', [4, 6, 8, 10, 12, 16, 24, 32], 16],
-	['hits', [1, 2, 3, 4, 5, 6, 7, 8], 4],
-	['rotate', [0, 1, 2, 3, 4, 5, 6, 7], 0],
-	['prob %', [12, 25, 37, 50, 62, 75, 87, 100], 100],
-	['div', [1, 2, 3, 4, 6, 8, 12, 16], 1],
-	['octave', [1, 2, 3, 4, 5, 6, 7, 8], 3],
-	['range', [0, 2, 4, 7, 10, 12, 16, 24], 0],
-	['lock %', [0, 15, 30, 45, 60, 75, 90, 100], 100]
+const TR = [[16, 5, 0], [13, 5, 2], [12, 7, 0], [16, 4, 0], [16, 2, 4], [16, 11, 0], [12, 5, 1], [7, 3, 0]];   // steps, hits, rotate
+const TOP = ['Play', 'Reset', 'Pattern', 'Edit', 'Solo', '<', '>', 'Mute'];
+const row = (l, s, p) => ({ l, s, p }), none = n => new Array(n).fill(null), nums = (a, n) => Array.from({ length: n }, (_, i) => String(a + i));
+const setRows = l => [0, 8, 16].map((o, i) => row(i ? '' : l, `sets ${o + 1}-${Math.min(o + 8, SETS.length)}`, Array.from({ length: 8 }, (_, c) => SETS[o + c] || null)));
+const VIEWS = [
+	{ title: 'Pattern', sub: 'steps of the eight tracks', press: [], sel: 4, rows: NAMES.map(n => row(n, 'steps 1-8', new Array(8).fill(''))),
+		foot: ['white = playhead · full colour = hit · dim = empty step · dark = after the end', 'any pad = select the track · < > = pages of 8 steps'] },
+	{ title: 'Edit', sub: 'selected track, here 4 Kick', press: [94], sel: 4, rows: [
+		row('steps', '', ['4', '6', '8', '10', '12', '16', '24', '32']), row('hits', '', nums(1, 8)), row('rotate', '', nums(0, 8)),
+		row('prob %', '', ['12', '25', '37', '50', '62', '75', '87', '100']), row('div', '', ['1', '2', '3', '4', '6', '8', '12', '16']), row('octave', '', nums(1, 8)),
+		row('range', '', ['0', '2', '4', '7', '10', '12', '16', '24']), row('lock %', '', ['0', '15', '30', '45', '60', '75', '90', '100'])],
+		foot: ['white = current value · < > = previous / next track', 'double tap on the right column = open Edit on that track'] },
+	{ title: 'Harmony', sub: 'press Pattern again', press: [93], sel: 3, rows: [...setRows('Home set'), ...setRows('Away set'),
+		row('Options', 'thirds / sets on 1-3', ['Open', 'Mirror', 'In scale', null, null, 'Sets\n1', 'Sets\n2', 'Sets\n3']), row('Home / Away', 'from the next bar', ['Home', 'Home', 'Home', 'Home', 'Away', 'Away', 'Away', 'Away'])],
+		foot: ['white = set in use · Home / Away: bright = playing, half = coming at the next bar', '< > = previous / next track'] },
+	{ title: 'Phase', sub: 'press Edit again: here 2 follows 1', press: [94, 94], sel: 2, set: ['src', 1, 'every', 4, 'slip', 1, 'offs', 5, 'phase', 1], rows: [
+		row('source', 'track to follow', ['1', null, '3', '4', '5', '6', '7', '8']), row('every', 'turns', ['1', '2', '3', '4', '6', '8', '12', '16']), row('slip', 'steps', ['-4', '-3', '-2', '-1', '+1', '+2', '+3', '+4']),
+		row('offset', '0-7', nums(0, 8)), row('', '8-15', nums(8, 8)), row('', '16-23', none(8)), row('', '24-31', none(8)), row('commands', '', ['Hold', 'Resync', 'Stop\nat 0', ...none(5)])],
+		foot: ['white = current value · the current source again = phasing off', 'offsets up to the length of the source · < > = previous / next track'] }
 ];
-const TOP = ['Play', 'Reset', 'Pat', 'Edit', 'Solo', '<', '>', 'Mute'];
 
-const P = 34, G = 5, R = 6;   // lato pad, spazio, raggio angoli
-const isHit = (l, k, r, s) => k > 0 && (((s + r) * k) % l) < k;
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// ---------- il finto Launchpad ----------
+function start(v) {
+	const led = new Array(100).fill(null).map(() => [0, 0, 0]), out = [];
+	const w = { post: s => error(s), inlet: 0, messagename: '', arrayfromargs: a => Array.from(a),
+		outlet: (n, ...a) => {
+			if (n) { out.push(a.flat().join(' ')); return; }
+			const b = a.flat(); if (b[6] === 3) for (let i = 7; i < b.length - 1; i += 5) led[b[i + 1]] = b.slice(i + 2, i + 5);
+		} };
+	const c = vm.createContext(w), run = s => vm.runInContext(s, c); vm.runInContext(SCRIPT, c);
+	const midi = (...b) => { w.inlet = 1; b.forEach(x => run(`msg_int(${x})`)); w.inlet = 0; };
+	TR.forEach(([l, h, r], i) => run(`list(${i + 1},"len","set",${l});list(${i + 1},"hits","set",${h});list(${i + 1},"rot","set",${r})`));
+	run('list(3,"sets","set",1);list(5,"mute","set",1);h("home","set",4);h("away","set",16)');
+	for (let i = 0; v.set && i < v.set.length; i += 2) run(`list(${v.sel},"${v.set[i]}","set",${v.set[i + 1]})`);
+	run(`sel(${v.sel});init();transport(1);play(3,3,3,3,3,3,3,3,0,0,0,1,0,0,0,0)`);
+	v.press.forEach(cc => midi(0xB0, cc, 127, cc, 0));
+	return { led, out, midi, page: () => run('page+view+holdSolo+holdMute') };
+}
+const padNote = (r, c) => (8 - r) * 10 + c + 1, sideCC = r => (8 - r) * 10 + 9;
 
-function grid(x0, y0, view) {
-	let s = '';
-	const cell = (c, r) => [x0 + c * (P + G), y0 + r * (P + G)];
-	// riga in alto (tonda)
-	TOP.forEach((t, c) => {
-		const [x, y] = cell(c, 0);
-		let fill = '#3a3a3c';
-		if (c === 0) fill = '#1D9E75';
-		if ((view === 'pat' && c === 2) || (view === 'edit' && c === 3)) fill = '#f2f2f2';
-		if (c === 4) fill = '#6b5320';
-		if (c === 7) fill = '#6e2222';
-		s += `<circle cx="${x + P / 2}" cy="${y + P / 2}" r="${P / 2 - 2}" fill="${fill}"/>`;
-		if (t) s += `<text x="${x + P / 2}" y="${y + P / 2 + 3.5}" class="b ${fill === '#f2f2f2' ? 'dk' : ''}">${esc(t)}</text>`;
+// ---------- ogni pad e ogni tasto viene premuto ----------
+VIEWS.forEach(v => {
+	const press = (st, d) => { const L = start(v); L.out.length = 0; const a = L.page(); L.midi(st, d, 127); const ch = L.page() !== a; L.midi(st, d, 0); return { out: L.out.slice(), ch }; };
+	if (CHECK) console.log('\n' + v.title);
+	v.rows.forEach((R, r) => {
+		const said = R.p.map((t, c) => {
+			const q = press(0x90, padNote(r, c)), does = q.out.length > 0 || q.ch;
+			if (does !== (t !== null)) error(`${v.title}, riga ${r + 1}, pad ${c + 1} (${t}): ${does ? 'manda ' + q.out : 'non fa niente'}`);
+			return q.out.join(' ; ') || '-';
+		});
+		if (CHECK) console.log(`  riga ${r + 1} ${R.l}: ${said.join(' | ')}`);
 	});
-	// logo
-	{ const [x, y] = cell(8, 0); s += `<rect x="${x + 4}" y="${y + 4}" width="${P - 8}" height="${P - 8}" rx="4" fill="${view === 'pat' ? KCOL[3] : KCOL[3]}"/>`; }
-	for (let r = 0; r < 8; r++) {
-		for (let c = 0; c < 8; c++) {
-			const [x, y] = cell(c, r + 1);
-			let fill = '#2c2c2e', txt = '';
-			if (view === 'pat') {
-				const [l, k, ro] = TR[r];
-				if (c < l) fill = isHit(l, k, ro, c) ? KCOL[r] + (r === 4 ? '55' : '') : KCOL[r] + '33';   // traccia 5 in mute: attenuata
-				if (c === 3) fill = '#f2f2f2';
-			} else {
-				const [, vals, cur] = EDIT[r];
-				let idx = -1; vals.forEach((v, i) => { if (v <= cur) idx = i; });
-				fill = c <= idx ? (c === idx && vals[c] === cur ? '#f2f2f2' : KCOL[3]) : KCOL[3] + '22';
-				txt = String(vals[c]);
-			}
-			s += `<rect x="${x}" y="${y}" width="${P}" height="${P}" rx="${R}" fill="${fill}"/>`;
-			if (txt) s += `<text x="${x + P / 2}" y="${y + P / 2 + 3.5}" class="v ${fill === '#f2f2f2' ? 'dk' : ''}">${txt}</text>`;
-		}
-		// colonna destra (tonda)
-		const [x, y] = cell(8, r + 1);
-		let fill, t = '';
-		// selezione (bianco) in entrambe le viste; traccia 5 in mute = attenuata
-		fill = r === 3 ? '#f2f2f2' : KCOL[r] + (r === 4 ? '33' : '99');
-		t = r === 3 ? 'sel' : '';
-		s += `<circle cx="${x + P / 2}" cy="${y + P / 2}" r="${P / 2 - 2}" fill="${fill}"/>`;
-		if (t) s += `<text x="${x + P / 2}" y="${y + P / 2 + 3.5}" class="b ${fill === '#f2f2f2' ? 'dk' : ''}">${t}</text>`;
-	}
-	return s;
+	for (let r = 0; r < 8; r++) { const q = press(0xB0, sideCC(r)); if (q.out.join() !== 'sel ' + (r + 1)) error(`${v.title}, tasto a destra ${r + 1}: ${q.out}`); }
+	const top = TOP.map((t, i) => { const q = press(0xB0, 91 + i); if (!q.out.length && !q.ch && t !== '<') error(`${v.title}, tasto in alto ${t}: non fa niente`); return `${t}: ${q.out.join(' ; ') || (q.ch ? '(vista, pagina)' : '-')}`; });
+	if (CHECK) console.log('  in alto ' + top.join(' | '));
+});
+
+// ---------- disegno ----------
+const P = 44, G = 6, S = P + G, LX = 124, PANE = LX + 9 * S + 34, HP = 66 + 9 * S + 58, W = 2 * PANE + 10, H = 2 * HP + 6;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// un LED a bassa intensità si vede più di quanto dica il numero: la tinta resta, la luminosità segue una radice
+const BASE = [35, 35, 38], rgb = c => { const m = Math.max(...c) / 127, f = m ? Math.sqrt(m) / m : 0; return c.map((v, i) => Math.round(BASE[i] * (1 - Math.sqrt(m)) + 255 * v / 127 * f)); };
+function cell(x, y, led, t, round) {
+	const c = rgb(led), dark = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] > 150, L = t ? t.split('\n') : [], n = Math.max(0, ...L.map(l => l.length)), fs = n > 7 ? 8.5 : 10;
+	return `<rect x="${x}" y="${y}" width="${P}" height="${P}" rx="${round ? P / 2 : 6}" fill="rgb(${c})"/>` +
+		L.map((l, i) => `<text x="${x + P / 2}" y="${y + P / 2 + 3.5 + (i - (L.length - 1) / 2) * 11}" class="b${dark ? ' k' : ''}" font-size="${fs}">${esc(l)}</text>`).join('');
 }
-
-function labels(x0, y0, items) {
-	return items.map((t, r) => `<text x="${x0}" y="${y0 + (r + 1) * (P + G) + P / 2 + 4}" class="l">${esc(t)}</text>`).join('');
+if (!CHECK) {
+	let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Cex_GenPerf_001, Launchpad Mini MK3</title>
+<style>.b{fill:#f2f2f2;text-anchor:middle}.k{fill:#111}.l{font-size:13px;fill:#eee;text-anchor:end}.n{font-size:11px;fill:#a5a5ab;text-anchor:end}.t{font-size:18px;fill:#fff;font-weight:600}.s{font-size:13px;fill:#a5a5ab;font-weight:400}.f{font-size:12px;fill:#a5a5ab}</style>
+<rect width="${W}" height="${H}" rx="14" fill="#18181a"/>
+`;
+	VIEWS.forEach((v, k) => {
+		const D = start(v).led, x0 = 14 + (k % 2) * PANE + LX, y0 = 66 + (k >> 1) * HP;
+		s += `<text x="${x0}" y="${y0 - 34}" class="t">${v.title} <tspan class="s" dx="8">${esc(v.sub)}</tspan></text><rect x="${x0 - 8}" y="${y0 - 8}" width="${9 * S + 10}" height="${9 * S + 10}" rx="12" fill="#0d0d0f"/>\n`;
+		TOP.forEach((t, c) => { s += cell(x0 + c * S, y0, D[91 + c], t, true); });
+		s += cell(x0 + 8 * S, y0, D[99], 'logo');
+		v.rows.forEach((R, r) => {
+			const y = y0 + (r + 1) * S, yy = y + P / 2;
+			R.p.forEach((t, c) => { s += cell(x0 + c * S, y, D[padNote(r, c)], t || ''); });
+			s += cell(x0 + 8 * S, y, D[sideCC(r)], 'Track\n' + (r + 1), true);
+			if (R.l) s += `<text x="${x0 - 16}" y="${yy + (R.s ? -2 : 4)}" class="l">${esc(R.l)}</text>`;
+			if (R.s) s += `<text x="${x0 - 16}" y="${yy + (R.l ? 13 : 4)}" class="n">${esc(R.s)}</text>`;
+		});
+		v.foot.forEach((t, i) => { s += `<text x="${x0}" y="${y0 + 9 * S + 20 + i * 17}" class="f">${esc(t)}</text>`; });
+		s += '\n';
+	});
+	fs.writeFileSync(OUT, s + '</svg>\n', 'utf8');
+	console.log('scritto', OUT);
 }
-
-const W = 9 * (P + G) - G;                  // larghezza griglia
-const H = 9 * (P + G) - G;
-const LX = 118;                             // spazio etichette a sinistra
-const pane = 20 + LX + W + 40;
-const width = pane * 2;
-const height = H + 128;
-
-let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<style>
-.b{font-size:9px;fill:#eee;text-anchor:middle}.v{font-size:10px;fill:#eee;text-anchor:middle}.dk{fill:#111}
-.l{font-size:12px;fill:#ccc;text-anchor:end}.t{font-size:16px;fill:#fff;font-weight:600}.s{font-size:12px;fill:#aaa}
-</style>
-<rect width="${width}" height="${height}" rx="14" fill="#18181a"/>`;
-
-// vista Pattern
-let x0 = 20 + LX, y0 = 58;
-svg += `<text x="20" y="28" class="t">Pattern view</text><text x="20" y="46" class="s">rows = tracks · right column = select track</text>`;
-svg += `<rect x="${x0 - 8}" y="${y0 - 8}" width="${W + 16}" height="${H + 16}" rx="12" fill="#0e0e10"/>`;
-svg += grid(x0, y0, 'pat') + labels(x0 - 10, y0, NAMES);
-svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">white = playhead · full colour = hit · &lt; &gt; = pages of 8 steps</text><text x="${x0}" y="${y0 + H + 52}" class="s">hold Mute / Solo + right column = mute / solo · Solo + Reset = clear solos</text>`;
-
-// vista Edit
-x0 = pane + 20 + LX;
-svg += `<text x="${pane + 20}" y="28" class="t">Edit view</text><text x="${pane + 20}" y="46" class="s">selected track (example: 4 Kick) · pad = set value</text>`;
-svg += `<rect x="${x0 - 8}" y="${y0 - 8}" width="${W + 16}" height="${H + 16}" rx="12" fill="#0e0e10"/>`;
-svg += grid(x0, y0, 'edit') + labels(x0 - 10, y0, EDIT.map(e => e[0]));
-svg += `<text x="${x0}" y="${y0 + H + 34}" class="s">white = current value · &lt; &gt; = previous / next track</text><text x="${x0}" y="${y0 + H + 52}" class="s">double tap on the right column = open Edit on that track</text>`;
-svg += '</svg>\n';
-
-fs.writeFileSync(OUT, svg, 'utf8');
-console.log('scritto', OUT);
+console.log(errors + ' errori');
+process.exit(errors ? 1 : 0);

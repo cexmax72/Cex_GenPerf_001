@@ -137,6 +137,10 @@ Dettagli tecnici, dal Programmer's Reference Manual di Novation:
 
 Vista **Harmony** (`view = "harm"`, tasto Pattern premuto due volte): righe 1–3 Home set, 4–6 Away set, 7 opzioni e thirds / sets, 8 Home / Away (`harmColor()`, `harmPad()`).
 
+Vista **Phase** (`view = "phase"`, tasto Edit premuto due volte): riga 1 source, 2 every, 3 slip, 4–7 offset, 8 Hold, Resync e Stop at 0 (`phaseColor()`, `phasePad()`).
+
+`other/genera_schema_launchpad.js` esegue `gp_launchpad.js` con un finto Launchpad, disegna le quattro viste e controlla che ogni pad attivo abbia una scritta (`--check` = solo controllo).
+
 `gp_launchpad.js` ha due inlet: 0 riceve i messaggi del motore più `transport` e `init`, 1 i byte di `[midiin]`. Ha tre outlet: 0 i byte verso `[midiout]`, 1 i messaggi verso il motore, 2 `transport` verso il toggle Play.
 
 ### Controller Roto-Control: `code/gp_roto.js`
@@ -325,3 +329,4 @@ Idee da fare (30/12/2026; idee da J. Anthony Allen, *Advanced Music Theory*, 202
 - 29/12/2026: matrice → slot FX: `FX_DESTS` in gp_engine.js, in fondo a `dests()` (gli slot salvano l'indice, quindi le destinazioni nuove vanno solo aggiunte in fondo). Messaggi `<t> fxm m_fx… <amount>` e `<t> fxm modv <v>`: in main `route fxm` li manda al gen~ gp_fx e il resto alla voce (i gen~ delle voci non conoscono questi Param). Nomi da gp_sound.js con `fxlabels <t> <a> <b> <c>`. `eng()` riallinea gli slot su Seq e FX quando cambia il numero di manopole.
 - 30/12/2026: phasing "In place" (mockup C). `other/test/phasing_test.js`: uscita identica al motore vecchio con phasing spento (60 sequenze, 454.379 messaggi), copia = originale spostato in 60 configurazioni. In Max: 88 passi su 88 corretti, clic veri, preset salvato e richiamato, console pulita. Max carica un `.maxproj` solo se la cartella ha lo stesso nome del progetto.
 - 30/12/2026: accordi da insiemi, "Harmony strip" (mockup A). `other/test/harmony_test.js`: 9.600 accordi giusti sui 20 insiemi, scala, cambi, arpeggio, phasing, preset, Launchpad. `phasing_test.js` con il motore di 8dd5bd9: uscita identica con thirds. In Max: 56 accordi giusti, cambi a inizio battuta, clic veri, preset nuovo e vecchio, console pulita. Le righe di aiuto su sampler e CV sono passate nei tooltip.
+- 30/12/2026: schema del Launchpad con le quattro viste, luci prese da `gp_launchpad.js`.

@@ -561,7 +561,9 @@ La patch funziona anche solo col mouse. Questi due controller sono facoltativi: 
 
 Il Launchpad Novation Mini MK3 è un controller del sequencer. La griglia mostra i pattern in tempo reale con i colori del pannello, e i pad selezionano e modificano le tracce.
 
-![Mappatura del Launchpad Mini MK3: vista Pattern e vista Edit](media/launchpad_mappatura.svg)
+![Mappatura del Launchpad Mini MK3: viste Pattern, Edit, Harmony e Phase](media/launchpad_mappatura.svg)
+
+Le quattro viste si aprono con due tasti in alto: **Pattern** (di nuovo = Harmony) ed **Edit** (di nuovo = Phase). Lo schema mostra uno stato di esempio.
 
 #### Collegamento
 
@@ -574,7 +576,7 @@ La patch usa la **seconda** interfaccia USB del Launchpad: `MIDIIN2 (LPMiniMK3 M
 
 #### Colonna destra: selezione, mute e solo
 
-La colonna destra di tasti tondi funziona allo stesso modo in entrambe le viste.
+La colonna destra di tasti tondi funziona allo stesso modo in tutte le viste.
 
 | Azione | Come |
 |---|---|
@@ -595,8 +597,8 @@ Mute e Solo funzionano come Shift: agiscono solo finché li tieni premuti, quind
 | 3 **Pattern** | passa alla vista Pattern (bianco = vista attiva) · premuto di nuovo: vista Harmony (ambra) |
 | 4 **Edit** | passa alla vista Edit · premuto di nuovo: vista Phase (ambra) |
 | 5 **Solo** | da tenere premuto: la colonna destra mette in solo le tracce |
-| 6 **<** | Pattern: pagina precedente · Edit: traccia precedente |
-| 7 **>** | Pattern: pagina successiva · Edit: traccia successiva |
+| 6 **<** | Pattern: pagina precedente · altre viste: traccia precedente |
+| 7 **>** | Pattern: pagina successiva · altre viste: traccia successiva |
 | 8 **Mute** | da tenere premuto: la colonna destra mette in mute le tracce |
 | logo | si colora come la traccia selezionata |
 
@@ -668,7 +670,7 @@ Nella vista Edit di una copia restano accese solo le righe che usa: prob % e oct
 | colonna destra | CC 19–89 |
 | riga in alto | CC 91–98 · logo = indice 99 |
 
-I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`.
+I LED vengono aggiornati solo quando cambiano. Lo schema `media/launchpad_mappatura.svg` si rigenera con `node other/genera_schema_launchpad.js`: prende le luci da `gp_launchpad.js` e segnala i pad senza scritta. Le tabelle qui sopra si aggiornano a mano.
 
 ### Roto-Control: `code/gp_roto.js`
 
@@ -766,3 +768,4 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **29/12/2026**: i parametri dello slot FX sono destinazioni della matrice di modulazione (Amount, Shape, Mix, Damp / Sweep, Sync). Cambiando Engine gli slot su Seq e FX non si spostano più su un'altra destinazione. I preset di prima restano validi. Verificato in Node, da provare in Max.
 - **30/12/2026**: **phasing** (tasto P, source, every, slip, offset, Hold, Resync, Stop at 0), vista Phase del Launchpad, pagina rhythm del Roto-Control. Con il phasing spento il motore dà gli stessi messaggi di prima. Verificato in Node e in Max con clic veri; Provato poi dall'utente: funziona tutto.
 - **30/12/2026**: **accordi da insiemi** (thirds / sets), **fascia Harmony** con Home e Away al posto delle righe di aiuto, vista Harmony del Launchpad. Il pulsante init del Launchpad è ora in basso a destra. Con thirds il motore dà gli stessi messaggi di prima. Verificato in Node e in Max con clic veri; Provato poi dall'utente: funziona tutto.
+- **30/12/2026**: schema del Launchpad rifatto con tutte e quattro le viste (Pattern, Edit, Harmony, Phase); le luci vengono dallo script e ogni pad è controllato in simulazione.
