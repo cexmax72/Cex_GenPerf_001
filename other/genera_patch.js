@@ -522,7 +522,7 @@ const HINTS = {
 	lock: '100 = the phrase repeats, lower = it slowly mutates, 0 = random',
 	chord: 'Chord: notes per hit, stacked in thirds of the scale or taken from a set, see thirds / sets (1 = single note). Synth tracks 1-3 only',
 	sets: 'Chord built from thirds of the scale, or from the Home / Away sets of the Harmony strip. Synth tracks 1-3 only',
-	harmony: 'Harmony: chords from note sets, in semitones above the melody note · < > or drag the name = choose the set · Home / Away = change at the next bar · - + = bars before the automatic change (off = by hand) · Open = wide voicing · Mirror = every other chord upside down · In scale = notes moved to the scale',
+	harmony: 'Harmony: chords from note sets, in semitones above the melody note · < > or drag the name = choose the set · Home / Away = change at the next bar · - + = bars before the automatic change (off = by hand) · Open = wide voicing · Mirror = every other chord upside down · In scale = notes moved to the scale · Twins = Away with the same intervals as Home in another shape',
 	lpinit: 'Launchpad Mini MK3 (port MIDIIN2/MIDIOUT2): press init after reconnecting it',
 	arp: 'Arpeggiator (synth tracks 1-3): each hit plays the next note of the chord instead of the whole chord, a new chord at every turn · up, down, up/dn, rand, up x2 and u/d x2 (two octaves)',
 	src: 'Phasing: the track to follow. This track plays its hits and notes with its own sound, octave, gate, probability and modulation',

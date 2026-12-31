@@ -10,6 +10,7 @@
 //   g scale <0..9>       scala globale (vedi SCALES; 9 = custom, le note scelte sulla tastiera)
 //   g key <0..11>        accende o spegne una nota della scala (tastiera dell'interfaccia, C = 0)
 //   h home|away <i>      armonia: insieme "casa" e insieme "lontano" (indice in SETS)
+//   h twin 1             Away = gemello di Home; se lo è già, o se Home non ne ha, la coppia di gemelli successiva
 //   h where <0|1>        0 = Home, 1 = Away: dalla prossima battuta (subito se il clock è fermo); h toggle = l'altro
 //   h hb|ab <0..16>      battute di Home e di Away prima del cambio automatico (0 in uno dei due = cambio solo a mano)
 //   h open|flip|fit <0|1>   accordo largo · un accordo su due a specchio · note avvicinate alla scala
@@ -151,7 +152,10 @@ const glob = { root: 0, scale: 0, mask: new Array(12).fill(1) };   // cromatica:
 // ---- armonia: accordi da insiemi di note, in semitoni sopra la nota della melodia (Allen, Advanced Music Theory, cap. 10) ----
 // I preset salvano l'indice: gli insiemi nuovi vanno in fondo. Stessa tabella in gp_harmony.js
 const SETS = [[0, 1, 2], [0, 1, 3], [0, 1, 4], [0, 1, 5], [0, 1, 6], [0, 2, 4], [0, 2, 5], [0, 2, 6], [0, 2, 7], [0, 3, 6],
-	[0, 3, 7], [0, 4, 8], [0, 1, 3, 7], [0, 1, 4, 6], [0, 1, 4, 8], [0, 1, 6, 7], [0, 2, 4, 7], [0, 2, 5, 7], [0, 2, 6, 8], [0, 3, 6, 9]];
+	[0, 3, 7], [0, 4, 8], [0, 1, 3, 7], [0, 1, 4, 6], [0, 1, 4, 8], [0, 1, 6, 7], [0, 2, 4, 7], [0, 2, 5, 7], [0, 2, 6, 8], [0, 3, 6, 9],
+	[0, 1, 3, 4, 8], [0, 3, 4, 5, 8], [0, 1, 4, 5, 7], [0, 1, 2, 5, 8]];
+// insiemi gemelli: stessi intervalli, forma diversa (né trasportati né capovolti l'uno nell'altro; Amiot, Music Through Fourier Space)
+const TWINS = [[12, 13], [20, 21], [22, 23]];
 const HLIM = { home: SETS.length - 1, away: SETS.length - 1, where: 1, hb: 16, ab: 16, open: 1, flip: 1, fit: 1 };
 const HDEF = { home: 4, away: 16, where: 0, hb: 2, ab: 2, open: 1, flip: 1, fit: 0 };   // (016) e (0247)
 const BAR = 16;
@@ -268,6 +272,7 @@ function chordNotes(tr, v, range, cnt, st) {
 		return ch;
 	}
 	const root = noteFor(tr, v, range), set = SETS[st.i], L = set.length, top = set[L - 1];
+	if (cnt === LIMITS.chord[1]) cnt = Math.max(cnt, L);   // chord al massimo = tutto l'insieme, anche di cinque note
 	const tones = [], used = [];
 	for (let k = 0; k < L; k++) {
 		let n = root + (st.flip ? top - set[L - 1 - k] : set[k]);
@@ -457,7 +462,15 @@ function sendHarm() {
 	for (const n in HLIM) outlet(1, "h", n, "set", harm[n]);
 	sendLeft(true);
 }
+function twin() {
+	const k = TWINS.findIndex(p => p.includes(harm.home));
+	const mate = k < 0 ? -1 : TWINS[k][1 - TWINS[k].indexOf(harm.home)];
+	if (mate >= 0 && harm.away !== mate) { h("away", mate); return; }
+	const p = TWINS[(k + 1) % TWINS.length];
+	h("home", p[0]); h("away", p[1]);
+}
 function h(name, v) {
+	if (name === "twin") { twin(); return; }
 	if (name === "toggle") { name = "where"; v = 1 - (hpend >= 0 ? hpend : harm.where); }
 	if (!(name in HLIM)) { post("gp_engine: unknown harmony parameter " + name + "\n"); return; }
 	v = clamp(Math.round(+v) || 0, 0, HLIM[name]);

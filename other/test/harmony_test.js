@@ -26,7 +26,7 @@ function step(e) {
 // 1. ogni accordo contiene le classi di altezza dell'insieme (diritto o a specchio), trasportato sulla nota della melodia
 {
 	let bad = 0, tot = 0, mirrored = 0;
-	for (let i = 0; i < 20; i++) for (const open of [0, 1]) for (const flip of [0, 1]) for (const cnt of [2, 3, 4]) {
+	for (let i = 0; i < 24; i++) for (const open of [0, 1]) for (const flip of [0, 1]) for (const cnt of [2, 3, 4]) {
 		const e = engine(), S = e.c.S()[i], top = S[S.length - 1], inv = S.map(x => top - x).reverse();
 		e.c.g('scale', 2);
 		set(e, 3, { hits: 16, range: 14, lock: 60, oct: 4, chord: cnt, sets: 1 });
@@ -34,18 +34,18 @@ function step(e) {
 		for (let n = 0; n < 40; n++) {
 			const r = step(e), a = r.notes[3], root = r.note[3][0]; tot++;
 			const u = flip && n % 2; if (u) mirrored++;
-			const want = new Set((u ? inv : S).slice(0, cnt).map(x => (root + x) % 12));
+			const all = cnt === 4 ? Math.max(4, S.length) : cnt, want = new Set((u ? inv : S).slice(0, all).map(x => (root + x) % 12));
 			const got = new Set(a.map(x => x % 12));
-			if (a.length !== cnt || a[0] !== root || got.size !== want.size || [...want].some(x => !got.has(x))) bad++;
+			if (a.length !== all || a[0] !== root || got.size !== want.size || [...want].some(x => !got.has(x))) bad++;
 			if (a.some((x, k) => k && x <= a[k - 1]) || (!open && cnt <= S.length && a[a.length - 1] - root > 11)) bad++;
 		}
 	}
-	ok(!bad && mirrored > 1000, `chords match their set: ${tot} chords, 20 sets`);
+	ok(!bad && mirrored > 1000, `chords match their set: ${tot} chords, 24 sets`);
 }
 // 2. In scale
 {
 	let bad = 0;
-	for (let sc = 1; sc < 9; sc++) for (let i = 0; i < 20; i++) {
+	for (let sc = 1; sc < 9; sc++) for (let i = 0; i < 24; i++) {
 		const e = engine(); e.c.g('root', sc); e.c.g('scale', sc);
 		set(e, 2, { hits: 16, range: 14, sets: 1 }); e.c.h('home', i); e.c.h('hb', 0); e.c.h('fit', 1);
 		for (let n = 0; n < 30; n++) { const a = step(e).notes[2]; if (a.some(x => !e.c.G().mask[x % 12]) || new Set(a.map(x => x % 12)).size < e.c.S()[i].length) bad++; }
@@ -109,9 +109,17 @@ function step(e) {
 	press(0x90, 83); press(0x90, 64 - 10); press(0x90, 21); press(0x90, 27); press(0x90, 18);
 	const h = e.c.H();
 	ok(h.home === 2 && h.away === 3 && h.open === 0 && e.c.T()[1].p.sets === 1 && h.where === 1, 'pads choose sets, options, tracks and Away');
-	const F = l.c.F(); ok(F[83].join() === '127,127,127' && F[54].join() === '127,127,127' && F[65].join() === '0,0,0' && F[18].join() === '8,110,70', 'pads show the state');
+	const F = l.c.F(); ok(F[83].join() === '127,127,127' && F[54].join() === '127,127,127' && F[25].join() === '0,0,0' && F[18].join() === '8,110,70', 'pads show the state');
 	press(0xB0, 93); ok(l.c.V() === 'pat', 'and back to Pattern');
 	const tab = f => fs.readFileSync(path.join(CODE, f), 'utf8').match(/const SETS = ([\s\S]*?\]\]);/)[1].replace(/\s/g, '');
 	ok(tab('gp_engine.js') === tab('gp_harmony.js'), 'same table of sets in engine and strip');
+}
+// 7. insiemi gemelli
+{
+	const e = engine(), S = e.c.S(), iv = s => { const v = [0, 0, 0, 0, 0, 0]; s.forEach((a, i) => s.slice(i + 1).forEach(b => v[Math.min(b - a, 12 - b + a) - 1]++)); return v.join(''); };
+	const forms = s => [1, -1].flatMap(d => [...Array(12).keys()].map(t => s.map(x => mod(d * x + t, 12)).sort((a, b) => a - b).join()));
+	const seen = []; for (let n = 0; n < 4; n++) { e.c.h('twin', 1); seen.push([e.c.H().home, e.c.H().away]); }
+	ok(new Set(seen.map(String)).size === 3 && seen.every(([a, b]) => iv(S[a]) === iv(S[b]) && !forms(S[a]).includes(S[b].join())), 'Twins: same intervals, different shape: ' + seen.join(' | '));
+	e.c.h('home', 13); e.c.h('away', 2); e.c.h('twin', 1); ok(e.c.H().home === 13 && e.c.H().away === 12, 'Twins keeps a Home that has one');
 }
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

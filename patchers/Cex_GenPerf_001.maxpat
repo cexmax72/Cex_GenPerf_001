@@ -3104,7 +3104,7 @@
 						1370,
 						58
 					],
-					"hint": "Harmony: chords from note sets, in semitones above the melody note · < > or drag the name = choose the set · Home / Away = change at the next bar · - + = bars before the automatic change (off = by hand) · Open = wide voicing · Mirror = every other chord upside down · In scale = notes moved to the scale"
+					"hint": "Harmony: chords from note sets, in semitones above the melody note · < > or drag the name = choose the set · Home / Away = change at the next bar · - + = bars before the automatic change (off = by hand) · Open = wide voicing · Mirror = every other chord upside down · In scale = notes moved to the scale · Twins = Away with the same intervals as Home in another shape"
 				}
 			},
 			{

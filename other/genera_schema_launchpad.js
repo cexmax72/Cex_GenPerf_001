@@ -29,7 +29,7 @@ const VIEWS = [
 		row('range', '', ['0', '2', '4', '7', '10', '12', '16', '24']), row('lock %', '', ['0', '15', '30', '45', '60', '75', '90', '100'])],
 		foot: ['white = current value · < > = previous / next track', 'double tap on the right column = open Edit on that track'] },
 	{ title: 'Harmony', sub: 'press Pattern again', press: [93], sel: 3, rows: [...setRows('Home set'), ...setRows('Away set'),
-		row('Options', 'thirds / sets on 1-3', ['Open', 'Mirror', 'In scale', null, null, 'Sets\n1', 'Sets\n2', 'Sets\n3']), row('Home / Away', 'from the next bar', ['Home', 'Home', 'Home', 'Home', 'Away', 'Away', 'Away', 'Away'])],
+		row('Options', 'thirds / sets on 1-3', ['Open', 'Mirror', 'In scale', 'Twins', null, 'Sets\n1', 'Sets\n2', 'Sets\n3']), row('Home / Away', 'from the next bar', ['Home', 'Home', 'Home', 'Home', 'Away', 'Away', 'Away', 'Away'])],
 		foot: ['white = set in use · Home / Away: bright = playing, half = coming at the next bar', '< > = previous / next track'] },
 	{ title: 'Phase', sub: 'press Edit again: here 2 follows 1', press: [94, 94], sel: 2, set: ['src', 1, 'every', 4, 'slip', 1, 'offs', 5, 'phase', 1], rows: [
 		row('source', 'track to follow', ['1', null, '3', '4', '5', '6', '7', '8']), row('every', 'turns', ['1', '2', '3', '4', '6', '8', '12', '16']), row('slip', 'steps', ['-4', '-3', '-2', '-1', '+1', '+2', '+3', '+4']),

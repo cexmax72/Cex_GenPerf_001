@@ -14,8 +14,8 @@
 //            riga 1 originale (8 tracce; di nuovo sullo stesso pad = phasing spento), riga 2 every,
 //            riga 3 slip -4..-1 e +1..+4, righe 4-7 offset 0-31, riga 8 Hold, Resync, Stop at 0.
 //   Harmony  accordi da insiemi (si apre premendo Pattern una seconda volta):
-//            righe 1-3 insieme Home (20 pad, ambra), righe 4-6 insieme Away (verde), bianco = attuale;
-//            riga 7: Open, Mirror, In scale, poi pad 6-8 = thirds / sets sulle tracce synth 1-3;
+//            righe 1-3 insieme Home (24 pad, ambra), righe 4-6 insieme Away (verde), bianco = attuale;
+//            riga 7: Open, Mirror, In scale, Twins (insiemi gemelli), poi pad 6-8 = thirds / sets sulle tracce synth 1-3;
 //            riga 8: pad 1-4 Home, pad 5-8 Away (acceso = in uso, a metà = arriva alla prossima battuta).
 // Colonna destra (entrambe le viste): seleziona la traccia (bianco = selezionata),
 //   doppio tocco = apre la vista Edit su quella traccia.
@@ -58,7 +58,7 @@ const T = [];
 for (let i = 0; i < NT; i++) T.push({ len: 16, hits: 0, rot: 0, prob: 100, div: 1, oct: 3, range: 0, lock: 100, mute: 0, solo: 0,
 	phase: 0, src: 1, every: 4, slip: 1, offs: 0, hold: 0, stay: 0, sets: 0 });
 // vista Harmony: stato dell'armonia (h ... dal motore); NSETS = insiemi di gp_engine.js
-const H = { home: 4, away: 16, where: 0, open: 1, flip: 1, fit: 0 }, NSETS = 20;
+const H = { home: 4, away: 16, where: 0, open: 1, flip: 1, fit: 0 }, NSETS = 24;
 let pend = -1;
 // vista Phase
 const EVERY = [1, 2, 3, 4, 6, 8, 12, 16], SLIP = [-4, -3, -2, -1, 1, 2, 3, 4];
@@ -140,6 +140,7 @@ function frame() {
 	return F;
 }
 
+const TWINS = [[12, 13], [20, 21], [22, 23]];   // come in gp_engine.js
 // colore del pad nella vista Harmony
 function harmColor(r, c) {
 	if (r < 6) {
@@ -149,6 +150,7 @@ function harmColor(r, c) {
 	}
 	if (r === 6) {
 		if (c < 3) return scale(AMBER, [H.open, H.flip, H.fit][c] ? 1 : 0.12);
+		if (c === 3) return scale(TEAL, TWINS.some(p => p.includes(H.home) && p.includes(H.away)) && H.home !== H.away ? 1 : 0.12);
 		if (c < 5) return OFF;
 		const p = T[c - 5];
 		return p.phase ? OFF : p.sets ? tcol(c - 4, 1) : tcol(c - 4, 0.12);
@@ -162,6 +164,7 @@ function harmPad(r, c) {
 		if (i < NSETS) outlet(1, "h", r < 3 ? "home" : "away", i);
 	} else if (r === 7) outlet(1, "h", "where", c < 4 ? 0 : 1);
 	else if (c < 3) { const n = ["open", "flip", "fit"][c]; outlet(1, "h", n, H[n] ? 0 : 1); }
+	else if (c === 3) outlet(1, "h", "twin", 1);
 	else if (c > 4 && !T[c - 5].phase) outlet(1, "p", c - 4, "sets", T[c - 5].sets ? 0 : 1);
 }
 

@@ -7,7 +7,8 @@
 // Uscita (verso gp_engine.js): h <param> <v>
 //
 // Mouse: frecce < > = insieme precedente / successivo; trascinare in verticale il nome = scorrere gli insiemi;
-//   Home / Away = cambio alla prossima battuta; - + = battute (0 = off, cambio solo a mano); Open, Mirror, In scale.
+//   Home / Away = cambio alla prossima battuta; - + = battute (0 = off, cambio solo a mano); Open, Mirror, In scale;
+//   Twins = Away con gli stessi intervalli di Home ma forma diversa (di nuovo = un'altra coppia).
 
 autowatch = 1;
 inlets = 1;
@@ -19,7 +20,8 @@ mgraphics.autofill = 0;
 
 // stessa tabella di gp_engine.js
 const SETS = [[0, 1, 2], [0, 1, 3], [0, 1, 4], [0, 1, 5], [0, 1, 6], [0, 2, 4], [0, 2, 5], [0, 2, 6], [0, 2, 7], [0, 3, 6],
-	[0, 3, 7], [0, 4, 8], [0, 1, 3, 7], [0, 1, 4, 6], [0, 1, 4, 8], [0, 1, 6, 7], [0, 2, 4, 7], [0, 2, 5, 7], [0, 2, 6, 8], [0, 3, 6, 9]];
+	[0, 3, 7], [0, 4, 8], [0, 1, 3, 7], [0, 1, 4, 6], [0, 1, 4, 8], [0, 1, 6, 7], [0, 2, 4, 7], [0, 2, 5, 7], [0, 2, 6, 8], [0, 3, 6, 9],
+	[0, 1, 3, 4, 8], [0, 3, 4, 5, 8], [0, 1, 4, 5, 7], [0, 1, 2, 5, 8]];
 const AMBER = [0.94, 0.64, 0.11], TEAL = [0.18, 0.71, 0.54], GREY = [0.6, 0.6, 0.6], CELL = [0.29, 0.29, 0.31];
 const H = { home: 4, away: 16, where: 0, hb: 2, ab: 2, open: 1, flip: 1, fit: 0 };
 const useSets = new Array(8).fill(0);
@@ -123,12 +125,14 @@ function paint() {
 	barsBox(745, "hb", "home bars");
 	barsBox(822, "ab", "away bars");
 	[["Open", "open"], ["Mirror", "flip"], ["In scale", "fit"]].forEach(([l, n], k) =>
-		cell(880 + k * 70, 19, 66, 20, l, 11, !!H[n], AMBER, () => send(n, H[n] ? 0 : 1)));
-	const q = contrast();
+		cell(876 + k * 56, 19, 53, 20, l, 11, !!H[n], AMBER, () => send(n, H[n] ? 0 : 1)));
+	const q = contrast(), twins = q < 0.02 && H.home !== H.away;
+	cell(1044, 19, 53, 20, "Twins", 11, twins, TEAL, () => send("twin", 1));
 	txt("Contrast between the sets", 1110, 17, 10, GREY);
 	rect(1110, 26, 160, 8, CELL);
 	if (q > 0.02) rect(1110, 26, Math.max(8, 160 * q), 8, AMBER);
-	txt((q < 0.34 ? "soft" : q < 0.67 ? "medium" : "strong") + "  " + Math.round(q * 100) + "%", 1280, 34, 11, LIGHT);
+	if (twins) txt("same intervals", 1280, 34, 11, TEAL);
+	else txt((q < 0.34 ? "soft" : q < 0.67 ? "medium" : "strong") + "  " + Math.round(q * 100) + "%", 1280, 34, 11, LIGHT);
 }
 
 // ---- mouse ----

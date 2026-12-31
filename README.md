@@ -86,15 +86,16 @@ Nel titolo del modulo Rhythm scegli **thirds** (terze della scala, come prima) o
 
 | Controllo | Funzione |
 |---|---|
-| **Home set**, **Away set** | i due insiemi, fra 20 di tre o quattro note: frecce < >, oppure trascina il nome in verticale |
+| **Home set**, **Away set** | i due insiemi, fra 24 di tre, quattro o cinque note: frecce < >, oppure trascina il nome in verticale |
 | **Home**, **Away** | insieme in uso; il cambio arriva alla battuta successiva (subito a sequencer fermo) |
 | **home bars**, **away bars** | battute prima del cambio automatico (1–16); **off** in uno dei due = cambi solo a mano |
 | **Open** | alza di un'ottava una nota su due: accordo più largo e meno impastato |
 | **Mirror** | un accordo su due è capovolto: stessi intervalli, disposti al contrario |
 | **In scale** | porta le note sulla scala accesa, senza doppioni quando la scala lo permette. L'accordo perde parte del suo colore |
+| **Twins** | mette in Away il **gemello** di Home: stessi intervalli, forma diversa. Le coppie sono tre: (0137)/(0146), (01348)/(03458), (01457)/(01258); premendo ancora si passa alla seguente. Il colore resta simile ma l'accordo è un altro |
 | **Contrast** | quanto sono diversi gli intervalli dei due insiemi |
 
-- `chord` decide quante note suonano: con meno note dell'insieme l'accordo è incompleto, con di più si ricomincia un'ottava sopra.
+- `chord` decide quante note suonano; a 4, il massimo, un insieme di cinque note suona intero. Con meno note dell'insieme l'accordo è incompleto, con di più si ricomincia un'ottava sopra.
 - L'**arpeggiatore** suona le note dell'insieme e riparte a ogni cambio fra Home e Away. Una copia in **phasing** ripete gli accordi dell'originale, quindi arriva "lontano" in ritardo.
 - `reset` torna a Home se il cambio è automatico. Insiemi e battute si salvano nei preset; quelli salvati prima restano su thirds.
 
@@ -640,9 +641,9 @@ Si apre premendo **Pattern** quando sei già in Pattern (premuto ancora, torna a
 
 | Riga | Funzione | Pad |
 |---|---|---|
-| 1–3 | Home set | i 20 insiemi, nell'ordine delle frecce (bianco = attuale) |
+| 1–3 | Home set | i 24 insiemi, nell'ordine delle frecce (bianco = attuale) |
 | 4–6 | Away set | come sopra, in verde |
-| 7 | opzioni | 1–3 **Open** · **Mirror** · **In scale**; 6–8 thirds / sets sulle tracce synth 1–3 (acceso = sets) |
+| 7 | opzioni | 1–3 **Open** · **Mirror** · **In scale** · **Twins**; 6–8 thirds / sets sulle tracce synth 1–3 (acceso = sets) |
 | 8 | cambio | 1–4 **Home** · 5–8 **Away** (a mezza luce = arriva alla prossima battuta) |
 
 #### Vista Phase
@@ -769,3 +770,4 @@ Cex_GenPerf_001 è software libero, distribuito con la **GNU General Public Lice
 - **30/12/2026**: **phasing** (tasto P, source, every, slip, offset, Hold, Resync, Stop at 0), vista Phase del Launchpad, pagina rhythm del Roto-Control. Con il phasing spento il motore dà gli stessi messaggi di prima. Verificato in Node e in Max con clic veri; Provato poi dall'utente: funziona tutto.
 - **30/12/2026**: **accordi da insiemi** (thirds / sets), **fascia Harmony** con Home e Away al posto delle righe di aiuto, vista Harmony del Launchpad. Il pulsante init del Launchpad è ora in basso a destra. Con thirds il motore dà gli stessi messaggi di prima. Verificato in Node e in Max con clic veri; Provato poi dall'utente: funziona tutto.
 - **30/12/2026**: schema del Launchpad rifatto con tutte e quattro le viste (Pattern, Edit, Harmony, Phase); le luci vengono dallo script e ogni pad è controllato in simulazione.
+- **30/12/2026**: **insiemi gemelli**: quattro insiemi di cinque note in fondo alla lista (24 in tutto) e tasto **Twins** nella fascia Harmony e sul Launchpad. I preset vecchi restano validi. Provato in simulazione, in Max e dall'utente.
